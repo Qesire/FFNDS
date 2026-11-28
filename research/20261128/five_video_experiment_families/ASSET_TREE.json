@@ -1,0 +1,5409 @@
+{
+  "schema": "FFNDS_FIVE_VIDEO_TASK_DAG_V1",
+  "suite_id": "topology_families_dev5_20261128_v1",
+  "suite_sha256": "342087455d11b016152363803b873016aaabc84fadb804d540cf4e981aee821a",
+  "quality_mode": "full",
+  "selected_families": [
+    "d4_frozen_reference",
+    "d4_c64_sidecar",
+    "d4_c64_decoded",
+    "d4_c128i8_sidecar",
+    "d4_c128i8_decoded",
+    "n40_dense",
+    "n40_layer_w4_host",
+    "n40_layer_w8_host",
+    "n40_flow_hold_s18",
+    "n40_flow_vgen_s18",
+    "n40_flow_scalar_s18",
+    "n40_flow_ms_r2_s18"
+  ],
+  "budget": {
+    "quality_slots": 60,
+    "max_archived_quality_reuse": 5,
+    "new_quality_originals_if_reuse_verified": 55,
+    "new_quality_originals_without_reuse": 60,
+    "candidate_timing_full_requests_if_all_pass": 50,
+    "reference_timing_full_requests_if_all_pass": 50,
+    "timing_is_additional_to_quality": true,
+    "warmups_calibration_diagnostics": "separate producer receipts; never counted as independent video sources"
+  },
+  "nodes": [
+    {
+      "id": "private_source_catalog",
+      "kind": "external_binding",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "execution-host original source registry",
+      "fields": [
+        "original prompt text",
+        "actual image path",
+        "image/prompt SHA",
+        "source cluster",
+        "seed"
+      ],
+      "public_prompt_available": false
+    },
+    {
+      "id": "metric_binding",
+      "kind": "external_binding",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "same existing seven-dimension VBench evaluator",
+      "expected_metric_scope_sha256": "bf008598e5183cf6b0c88a08f8b525b6341acc65e890b4bb620562883654de1d"
+    },
+    {
+      "id": "d4_model_binding",
+      "kind": "external_binding",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "current D4 model/runtime identity validation",
+      "expected_method_binding_sha256": "14bfc12b6bbfe6681cfc86f5e1013b9b10a0dc5708ceca5c5ad773d1a604b9a2"
+    },
+    {
+      "id": "d4_frozen_cal",
+      "kind": "external_binding",
+      "requires": [
+        "d4_model_binding"
+      ],
+      "status": "PLANNED",
+      "producer": "existing frozen per-expert/per-layer FFN and attention assets"
+    },
+    {
+      "id": "d4_frozen_runtime_binding",
+      "kind": "external_binding",
+      "requires": [
+        "d4_model_binding",
+        "d4_frozen_cal"
+      ],
+      "status": "PLANNED",
+      "producer": "existing frozen D4 runner with fresh execution identity",
+      "used_for": "fresh reference rendering and same-allocation timing"
+    },
+    {
+      "id": "d4_reference_archive",
+      "kind": "external_binding",
+      "requires": [
+        "private_source_catalog"
+      ],
+      "status": "PLANNED",
+      "producer": "hash-checked import of five centered originals",
+      "identity": {
+        "generation_job": "206224",
+        "generation_run_sha256": "83d930ff0498db91d8facd66b0108e020afe7a40e4dbfd3339f13e252a028a9f",
+        "private_cohort_sha256": "b49634f7e39eff8b76ffb6130129dd6316606f9ed703c8b13eab2d0a2333289f",
+        "public_cohort_sha256": "06544243be994b4e088172ef3ffd0d0013129d7dc789b060254029e1936ec6f1",
+        "method_binding_sha256": "14bfc12b6bbfe6681cfc86f5e1013b9b10a0dc5708ceca5c5ad773d1a604b9a2",
+        "metric_scope_sha256": "bf008598e5183cf6b0c88a08f8b525b6341acc65e890b4bb620562883654de1d",
+        "media_location": "relative paths in QUALITY_50_VIDEO_INDEX.json; physical archive root must be bound by execution host",
+        "current_physical_availability": "NOT_VERIFIED"
+      },
+      "historical_seconds_reusable": false
+    },
+    {
+      "id": "native40_model_binding",
+      "kind": "external_binding",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "native40 original checkpoint, condition, CFG and UniPC binding",
+      "contract": "protocol/NATIVE40_CONTRACT.json",
+      "D4_substitution_allowed": false
+    },
+    {
+      "id": "host_cache_capacity_binding",
+      "kind": "resource_preflight",
+      "requires": [
+        "native40_model_binding"
+      ],
+      "status": "PLANNED",
+      "producer": "actual host and GPU capacity probe",
+      "principal_state_GiB": 90.79163122177124,
+      "needs": [
+        "host state capacity",
+        "pinned-memory budget",
+        "bounded GPU layer staging",
+        "teacher weights",
+        "transfer counters"
+      ]
+    },
+    {
+      "id": "adapter:d4_codec",
+      "kind": "implementation",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "versioned adapter implementation with source receipt",
+      "implementation_status": "IMPLEMENTATION_REQUIRED",
+      "contract": "contracts/RUNTIME_CONTRACTS.md"
+    },
+    {
+      "id": "adapter:d4_capture",
+      "kind": "implementation",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "versioned adapter implementation with source receipt",
+      "implementation_status": "IMPLEMENTATION_REQUIRED",
+      "contract": "contracts/RUNTIME_CONTRACTS.md"
+    },
+    {
+      "id": "adapter:native40_dense",
+      "kind": "implementation",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "versioned adapter implementation with source receipt",
+      "implementation_status": "EXISTING_NATIVE_INTERFACE_REQUIRES_NEW_BINDING",
+      "contract": "contracts/RUNTIME_CONTRACTS.md"
+    },
+    {
+      "id": "adapter:native40_layer",
+      "kind": "implementation",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "versioned adapter implementation with source receipt",
+      "implementation_status": "IMPLEMENTATION_REQUIRED",
+      "contract": "contracts/RUNTIME_CONTRACTS.md"
+    },
+    {
+      "id": "adapter:guided_flow",
+      "kind": "implementation",
+      "requires": [],
+      "status": "PLANNED",
+      "producer": "versioned adapter implementation with source receipt",
+      "implementation_status": "IMPLEMENTATION_REQUIRED",
+      "contract": "contracts/RUNTIME_CONTRACTS.md"
+    },
+    {
+      "id": "acceptance:d4_codec",
+      "kind": "acceptance",
+      "requires": [
+        "adapter:d4_codec",
+        "d4_model_binding"
+      ],
+      "status": "PLANNED",
+      "producer": "CPU golden and actual target-device interface acceptance",
+      "recorded_model_or_GPU_acceptance": false
+    },
+    {
+      "id": "acceptance:native40_dense",
+      "kind": "acceptance",
+      "requires": [
+        "adapter:native40_dense",
+        "native40_model_binding"
+      ],
+      "status": "PLANNED",
+      "producer": "CPU golden and actual target-device interface acceptance",
+      "recorded_model_or_GPU_acceptance": false
+    },
+    {
+      "id": "acceptance:native40_layer",
+      "kind": "acceptance",
+      "requires": [
+        "adapter:native40_layer",
+        "native40_model_binding"
+      ],
+      "status": "PLANNED",
+      "producer": "CPU golden and actual target-device interface acceptance",
+      "recorded_model_or_GPU_acceptance": false
+    },
+    {
+      "id": "acceptance:guided_flow",
+      "kind": "acceptance",
+      "requires": [
+        "adapter:guided_flow",
+        "native40_model_binding"
+      ],
+      "status": "PLANNED",
+      "producer": "CPU golden and actual target-device interface acceptance",
+      "recorded_model_or_GPU_acceptance": false
+    },
+    {
+      "id": "capture:d4_cal",
+      "kind": "calibration_capture",
+      "requires": [
+        "private_source_catalog",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_capture"
+      ],
+      "status": "PLANNED",
+      "producer": "single pass on the three CAL sources",
+      "sources": [
+        "vbi_0032",
+        "vbi_0304",
+        "vbi_0456"
+      ],
+      "schema": "contracts/ASSET_CONTRACTS.md",
+      "outputs": [
+        "complete-token uncentered moments",
+        "P64+H448 panels",
+        "full-group INT8 scales",
+        "bound tail subsets"
+      ],
+      "raw_quality_video_outputs": 0
+    },
+    {
+      "id": "d4_c_moments",
+      "kind": "calibration_artifact",
+      "requires": [
+        "capture:d4_cal"
+      ],
+      "status": "PLANNED",
+      "producer": "capture:d4_cal",
+      "axes": "source,low-layer,head,channel128,channel128",
+      "dtype": "float64",
+      "centered": false
+    },
+    {
+      "id": "d4_c64_basis",
+      "kind": "compiled_asset",
+      "requires": [
+        "d4_c_moments"
+      ],
+      "status": "PLANNED",
+      "producer": "python builders/compile_c64.py",
+      "source_weighting": "equal-source C^T C / row_count",
+      "rank": 64,
+      "shared_consumers": [
+        "d4_c64_sidecar",
+        "d4_c64_decoded"
+      ],
+      "compiler_status": "IMPLEMENTED_CPU_VERIFIED",
+      "GPU_runtime_status": "separate acceptance required"
+    },
+    {
+      "id": "capture:d4_dev_panels",
+      "kind": "diagnostic_capture",
+      "requires": [
+        "private_source_catalog",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_capture"
+      ],
+      "status": "PLANNED",
+      "producer": "single frozen-background pass for five DEV sources",
+      "sources": [
+        "vbi_0632",
+        "vbi_0016",
+        "vbi_1095",
+        "vbi_0440",
+        "vbi_0616"
+      ],
+      "used_to_fit_basis": false,
+      "P_rows": 64,
+      "H_rows": 448,
+      "quality_latency_eligible": false
+    },
+    {
+      "id": "native40_layer_cal",
+      "kind": "calibration_capture",
+      "requires": [
+        "private_source_catalog",
+        "native40_model_binding",
+        "adapter:native40_layer"
+      ],
+      "status": "PLANNED",
+      "producer": "original40 selected/P64 asset builder",
+      "sources": [
+        "vbi_0032",
+        "vbi_0304",
+        "vbi_0456"
+      ],
+      "old_D4_or_old_UA_plus_C_asset_compatible": false,
+      "status_detail": "REQUIRES_ORIGINAL40_CURRENT_METHOD_CAL",
+      "training_recipe_binding": "OPEN: source version, objectives, sampling time/age, expert/branch/layer mapping and output validation must be frozen before DEV generation",
+      "shared_consumers": [
+        "n40_layer_w4_host",
+        "n40_layer_w8_host"
+      ]
+    },
+    {
+      "id": "capture:native40_dense_trace",
+      "kind": "shared_trace",
+      "requires": [
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "producer": "retain traces during n40_dense quality production",
+      "latent_states_per_source": 41,
+      "guided_flows_per_source": 40,
+      "dtype": "float32",
+      "principal_GiB": 3.057847023010254,
+      "allowed_use": "offline diagnostics only",
+      "forbidden_use": "candidate online labels/state"
+    },
+    {
+      "id": "gate:native40_w8",
+      "kind": "screen_decision",
+      "requires": [
+        "screen:n40_layer_w4_host",
+        "diagnostic:n40_layer_w4_host",
+        "host_cache_capacity_binding"
+      ],
+      "status": "PLANNED",
+      "producer": "W4 stability and resource review",
+      "requires_decision": "PASS",
+      "no_user_permission_request_implied": true
+    },
+    {
+      "id": "input:vbi_0632",
+      "kind": "external_input",
+      "requires": [
+        "private_source_catalog"
+      ],
+      "status": "PLANNED",
+      "source_id": "vbi_0632",
+      "identity": {
+        "image_sha256": "08a99f497a52e04f7378daa55980ce9a2302cb7c79c7e54346b484cee252ce01",
+        "prompt_sha256": "707313849d35206b78752fbd61fbd06962467aae119ce500c27738e40ef73927",
+        "seed": 42,
+        "source_cluster_id": "C00066"
+      }
+    },
+    {
+      "id": "input:vbi_0016",
+      "kind": "external_input",
+      "requires": [
+        "private_source_catalog"
+      ],
+      "status": "PLANNED",
+      "source_id": "vbi_0016",
+      "identity": {
+        "image_sha256": "373e45596c37e61347ffb01d25c1333251346c5dc976ad78f8dee179a3cba2f1",
+        "prompt_sha256": "028197a2693660ae7f572ec8a722bb3de23f453499eeb37e51db0ef9cade91d1",
+        "seed": 42,
+        "source_cluster_id": "C00031"
+      }
+    },
+    {
+      "id": "input:vbi_1095",
+      "kind": "external_input",
+      "requires": [
+        "private_source_catalog"
+      ],
+      "status": "PLANNED",
+      "source_id": "vbi_1095",
+      "identity": {
+        "image_sha256": "bdc2d6cc453c351dc08ca35780e1cc2c61c707594b23f2eda33c51aad7b16103",
+        "prompt_sha256": "882be44297c94f0e32f07ba1c8ca80bc7d3078d661ce9642227c73222c8a0aca",
+        "seed": 42,
+        "source_cluster_id": "C00012"
+      }
+    },
+    {
+      "id": "input:vbi_0440",
+      "kind": "external_input",
+      "requires": [
+        "private_source_catalog"
+      ],
+      "status": "PLANNED",
+      "source_id": "vbi_0440",
+      "identity": {
+        "image_sha256": "b278825b0a3ab4993e0cec361f7a1e4db933b2e8afcb2e7bf0c05d6874550cce",
+        "prompt_sha256": "9218acfa4c80542058d70e58fecfe7583ba437e15f96072b0068289bf0068907",
+        "seed": 42,
+        "source_cluster_id": "C00170"
+      }
+    },
+    {
+      "id": "input:vbi_0616",
+      "kind": "external_input",
+      "requires": [
+        "private_source_catalog"
+      ],
+      "status": "PLANNED",
+      "source_id": "vbi_0616",
+      "identity": {
+        "image_sha256": "0d50d15f018d8be92f467c3a103ec535a3c89c6fed4ae0115c5f7b83820fa019",
+        "prompt_sha256": "10e371cf47abc4411d24f342a3707ff107af867cceb149f6c578a012204c33d1",
+        "seed": 42,
+        "source_cluster_id": "C00166"
+      }
+    },
+    {
+      "id": "quality:d4_frozen_reference:vbi_0632",
+      "kind": "reference_import",
+      "requires": [
+        "input:vbi_0632",
+        "d4_reference_archive"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0632",
+      "model_namespace": "d4",
+      "method_sha256": "dee271656324348acb47924960d36cf5cab4de36ea24e91c052f3bf52ccd6faa",
+      "runner_contract": "D4_VERIFIED_REFERENCE_IMPORT_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": true
+    },
+    {
+      "id": "video:d4_frozen_reference:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_frozen_reference:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0632",
+      "path": "families/d4_frozen_reference/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "historical_generation_binding",
+        "final_latent_sha256_or_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "quality:d4_frozen_reference:vbi_0016",
+      "kind": "reference_import",
+      "requires": [
+        "input:vbi_0016",
+        "d4_reference_archive"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0016",
+      "model_namespace": "d4",
+      "method_sha256": "dee271656324348acb47924960d36cf5cab4de36ea24e91c052f3bf52ccd6faa",
+      "runner_contract": "D4_VERIFIED_REFERENCE_IMPORT_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": true
+    },
+    {
+      "id": "video:d4_frozen_reference:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_frozen_reference:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0016",
+      "path": "families/d4_frozen_reference/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "historical_generation_binding",
+        "final_latent_sha256_or_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "quality:d4_frozen_reference:vbi_1095",
+      "kind": "reference_import",
+      "requires": [
+        "input:vbi_1095",
+        "d4_reference_archive"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_1095",
+      "model_namespace": "d4",
+      "method_sha256": "dee271656324348acb47924960d36cf5cab4de36ea24e91c052f3bf52ccd6faa",
+      "runner_contract": "D4_VERIFIED_REFERENCE_IMPORT_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": true
+    },
+    {
+      "id": "video:d4_frozen_reference:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_frozen_reference:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_1095",
+      "path": "families/d4_frozen_reference/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "historical_generation_binding",
+        "final_latent_sha256_or_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "quality:d4_frozen_reference:vbi_0440",
+      "kind": "reference_import",
+      "requires": [
+        "input:vbi_0440",
+        "d4_reference_archive"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0440",
+      "model_namespace": "d4",
+      "method_sha256": "dee271656324348acb47924960d36cf5cab4de36ea24e91c052f3bf52ccd6faa",
+      "runner_contract": "D4_VERIFIED_REFERENCE_IMPORT_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": true
+    },
+    {
+      "id": "video:d4_frozen_reference:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_frozen_reference:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0440",
+      "path": "families/d4_frozen_reference/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "historical_generation_binding",
+        "final_latent_sha256_or_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "quality:d4_frozen_reference:vbi_0616",
+      "kind": "reference_import",
+      "requires": [
+        "input:vbi_0616",
+        "d4_reference_archive"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0616",
+      "model_namespace": "d4",
+      "method_sha256": "dee271656324348acb47924960d36cf5cab4de36ea24e91c052f3bf52ccd6faa",
+      "runner_contract": "D4_VERIFIED_REFERENCE_IMPORT_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": true
+    },
+    {
+      "id": "video:d4_frozen_reference:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_frozen_reference:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "source_id": "vbi_0616",
+      "path": "families/d4_frozen_reference/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "historical_generation_binding",
+        "final_latent_sha256_or_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "metrics:d4_frozen_reference",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:d4_frozen_reference:vbi_0632",
+        "video:d4_frozen_reference:vbi_0016",
+        "video:d4_frozen_reference:vbi_1095",
+        "video:d4_frozen_reference:vbi_0440",
+        "video:d4_frozen_reference:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_frozen_reference",
+      "reference_family": null,
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "quality:d4_c64_sidecar:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0632",
+      "model_namespace": "d4",
+      "method_sha256": "15e1549e999bd69eda6042a42428cc0e5322a358984fac77f916bb9da3939a3c",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_sidecar:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_sidecar:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0632",
+      "path": "families/d4_c64_sidecar/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_sidecar:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0016",
+      "model_namespace": "d4",
+      "method_sha256": "15e1549e999bd69eda6042a42428cc0e5322a358984fac77f916bb9da3939a3c",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_sidecar:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_sidecar:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0016",
+      "path": "families/d4_c64_sidecar/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_sidecar:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_1095",
+      "model_namespace": "d4",
+      "method_sha256": "15e1549e999bd69eda6042a42428cc0e5322a358984fac77f916bb9da3939a3c",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_sidecar:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_sidecar:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_1095",
+      "path": "families/d4_c64_sidecar/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_sidecar:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0440",
+      "model_namespace": "d4",
+      "method_sha256": "15e1549e999bd69eda6042a42428cc0e5322a358984fac77f916bb9da3939a3c",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_sidecar:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_sidecar:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0440",
+      "path": "families/d4_c64_sidecar/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_sidecar:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0616",
+      "model_namespace": "d4",
+      "method_sha256": "15e1549e999bd69eda6042a42428cc0e5322a358984fac77f916bb9da3939a3c",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_sidecar:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_sidecar:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0616",
+      "path": "families/d4_c64_sidecar/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:d4_c64_sidecar",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:d4_c64_sidecar:vbi_0632",
+        "video:d4_c64_sidecar:vbi_0016",
+        "video:d4_c64_sidecar:vbi_1095",
+        "video:d4_c64_sidecar:vbi_0440",
+        "video:d4_c64_sidecar:vbi_0616",
+        "video:d4_frozen_reference:vbi_0632",
+        "video:d4_frozen_reference:vbi_0016",
+        "video:d4_frozen_reference:vbi_1095",
+        "video:d4_frozen_reference:vbi_0440",
+        "video:d4_frozen_reference:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "reference_family": "d4_frozen_reference",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "diagnostic:d4_c64_sidecar",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:d4_dev_panels",
+        "adapter:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "scope": "same frozen current-input P64+H448 windows; codec/observation contrasts before and after actual block tail",
+      "windows": null,
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:d4_c64_sidecar",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:d4_c64_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:d4_c64_sidecar:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0632",
+        "screen:d4_c64_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_sidecar:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0016",
+        "screen:d4_c64_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_sidecar:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_1095",
+        "screen:d4_c64_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_sidecar:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0440",
+        "screen:d4_c64_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_sidecar:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0616",
+        "screen:d4_c64_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_sidecar",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:d4_c64_decoded:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0632",
+      "model_namespace": "d4",
+      "method_sha256": "20256b04ecabf847e3e682ed5c38ac355b0ffd73cc5c2997c6903e41aed9e483",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_decoded:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_decoded:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0632",
+      "path": "families/d4_c64_decoded/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_decoded:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0016",
+      "model_namespace": "d4",
+      "method_sha256": "20256b04ecabf847e3e682ed5c38ac355b0ffd73cc5c2997c6903e41aed9e483",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_decoded:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_decoded:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0016",
+      "path": "families/d4_c64_decoded/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_decoded:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_1095",
+      "model_namespace": "d4",
+      "method_sha256": "20256b04ecabf847e3e682ed5c38ac355b0ffd73cc5c2997c6903e41aed9e483",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_decoded:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_decoded:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_1095",
+      "path": "families/d4_c64_decoded/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_decoded:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0440",
+      "model_namespace": "d4",
+      "method_sha256": "20256b04ecabf847e3e682ed5c38ac355b0ffd73cc5c2997c6903e41aed9e483",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_decoded:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_decoded:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0440",
+      "path": "families/d4_c64_decoded/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c64_decoded:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0616",
+      "model_namespace": "d4",
+      "method_sha256": "20256b04ecabf847e3e682ed5c38ac355b0ffd73cc5c2997c6903e41aed9e483",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c64_decoded:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c64_decoded:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0616",
+      "path": "families/d4_c64_decoded/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:d4_c64_decoded",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:d4_c64_decoded:vbi_0632",
+        "video:d4_c64_decoded:vbi_0016",
+        "video:d4_c64_decoded:vbi_1095",
+        "video:d4_c64_decoded:vbi_0440",
+        "video:d4_c64_decoded:vbi_0616",
+        "video:d4_frozen_reference:vbi_0632",
+        "video:d4_frozen_reference:vbi_0016",
+        "video:d4_frozen_reference:vbi_1095",
+        "video:d4_frozen_reference:vbi_0440",
+        "video:d4_frozen_reference:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "reference_family": "d4_frozen_reference",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "diagnostic:d4_c64_decoded",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:d4_dev_panels",
+        "adapter:d4_codec",
+        "d4_c64_basis"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "scope": "same frozen current-input P64+H448 windows; codec/observation contrasts before and after actual block tail",
+      "windows": null,
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:d4_c64_decoded",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:d4_c64_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:d4_c64_decoded:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0632",
+        "screen:d4_c64_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_decoded:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0016",
+        "screen:d4_c64_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_decoded:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_1095",
+        "screen:d4_c64_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_decoded:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0440",
+        "screen:d4_c64_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c64_decoded:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_c64_basis",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0616",
+        "screen:d4_c64_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c64_decoded",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:d4_c128i8_sidecar:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0632",
+      "model_namespace": "d4",
+      "method_sha256": "1945df401fef952a5adff30913f051ffda6e9afc45409b96231ccf93f1d1431a",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_sidecar:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_sidecar:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0632",
+      "path": "families/d4_c128i8_sidecar/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_sidecar:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0016",
+      "model_namespace": "d4",
+      "method_sha256": "1945df401fef952a5adff30913f051ffda6e9afc45409b96231ccf93f1d1431a",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_sidecar:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_sidecar:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0016",
+      "path": "families/d4_c128i8_sidecar/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_sidecar:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_1095",
+      "model_namespace": "d4",
+      "method_sha256": "1945df401fef952a5adff30913f051ffda6e9afc45409b96231ccf93f1d1431a",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_sidecar:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_sidecar:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_1095",
+      "path": "families/d4_c128i8_sidecar/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_sidecar:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0440",
+      "model_namespace": "d4",
+      "method_sha256": "1945df401fef952a5adff30913f051ffda6e9afc45409b96231ccf93f1d1431a",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_sidecar:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_sidecar:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0440",
+      "path": "families/d4_c128i8_sidecar/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_sidecar:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0616",
+      "model_namespace": "d4",
+      "method_sha256": "1945df401fef952a5adff30913f051ffda6e9afc45409b96231ccf93f1d1431a",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_sidecar:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_sidecar:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0616",
+      "path": "families/d4_c128i8_sidecar/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:d4_c128i8_sidecar",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:d4_c128i8_sidecar:vbi_0632",
+        "video:d4_c128i8_sidecar:vbi_0016",
+        "video:d4_c128i8_sidecar:vbi_1095",
+        "video:d4_c128i8_sidecar:vbi_0440",
+        "video:d4_c128i8_sidecar:vbi_0616",
+        "video:d4_frozen_reference:vbi_0632",
+        "video:d4_frozen_reference:vbi_0016",
+        "video:d4_frozen_reference:vbi_1095",
+        "video:d4_frozen_reference:vbi_0440",
+        "video:d4_frozen_reference:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "reference_family": "d4_frozen_reference",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "diagnostic:d4_c128i8_sidecar",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:d4_dev_panels",
+        "adapter:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "scope": "same frozen current-input P64+H448 windows; codec/observation contrasts before and after actual block tail",
+      "windows": null,
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:d4_c128i8_sidecar",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:d4_c128i8_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:d4_c128i8_sidecar:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0632",
+        "screen:d4_c128i8_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_sidecar:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0016",
+        "screen:d4_c128i8_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_sidecar:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_1095",
+        "screen:d4_c128i8_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_sidecar:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0440",
+        "screen:d4_c128i8_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_sidecar:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0616",
+        "screen:d4_c128i8_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_sidecar",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:d4_c128i8_decoded:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0632",
+      "model_namespace": "d4",
+      "method_sha256": "9a67c158bfd1cf5ef22509a82b9bdea7970bc7dc1f8d967c988c02a7b1f72609",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_decoded:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_decoded:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0632",
+      "path": "families/d4_c128i8_decoded/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_decoded:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0016",
+      "model_namespace": "d4",
+      "method_sha256": "9a67c158bfd1cf5ef22509a82b9bdea7970bc7dc1f8d967c988c02a7b1f72609",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_decoded:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_decoded:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0016",
+      "path": "families/d4_c128i8_decoded/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_decoded:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_1095",
+      "model_namespace": "d4",
+      "method_sha256": "9a67c158bfd1cf5ef22509a82b9bdea7970bc7dc1f8d967c988c02a7b1f72609",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_decoded:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_decoded:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_1095",
+      "path": "families/d4_c128i8_decoded/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_decoded:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0440",
+      "model_namespace": "d4",
+      "method_sha256": "9a67c158bfd1cf5ef22509a82b9bdea7970bc7dc1f8d967c988c02a7b1f72609",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_decoded:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_decoded:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0440",
+      "path": "families/d4_c128i8_decoded/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:d4_c128i8_decoded:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "d4_model_binding",
+        "d4_frozen_cal",
+        "adapter:d4_codec",
+        "acceptance:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0616",
+      "model_namespace": "d4",
+      "method_sha256": "9a67c158bfd1cf5ef22509a82b9bdea7970bc7dc1f8d967c988c02a7b1f72609",
+      "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:d4_c128i8_decoded:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:d4_c128i8_decoded:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0616",
+      "path": "families/d4_c128i8_decoded/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:d4_c128i8_decoded",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:d4_c128i8_decoded:vbi_0632",
+        "video:d4_c128i8_decoded:vbi_0016",
+        "video:d4_c128i8_decoded:vbi_1095",
+        "video:d4_c128i8_decoded:vbi_0440",
+        "video:d4_c128i8_decoded:vbi_0616",
+        "video:d4_frozen_reference:vbi_0632",
+        "video:d4_frozen_reference:vbi_0016",
+        "video:d4_frozen_reference:vbi_1095",
+        "video:d4_frozen_reference:vbi_0440",
+        "video:d4_frozen_reference:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "reference_family": "d4_frozen_reference",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "diagnostic:d4_c128i8_decoded",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:d4_dev_panels",
+        "adapter:d4_codec"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "scope": "same frozen current-input P64+H448 windows; codec/observation contrasts before and after actual block tail",
+      "windows": null,
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:d4_c128i8_decoded",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:d4_c128i8_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:d4_c128i8_decoded:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0632",
+        "screen:d4_c128i8_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_decoded:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0016",
+        "screen:d4_c128i8_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_decoded:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_1095",
+        "screen:d4_c128i8_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_decoded:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0440",
+        "screen:d4_c128i8_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:d4_c128i8_decoded:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:d4_codec",
+        "adapter:d4_codec",
+        "d4_frozen_cal",
+        "d4_frozen_runtime_binding",
+        "d4_model_binding",
+        "input:vbi_0616",
+        "screen:d4_c128i8_decoded"
+      ],
+      "status": "PLANNED",
+      "family_id": "d4_c128i8_decoded",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "d4_frozen_reference",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:n40_dense:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0632",
+      "model_namespace": "native40",
+      "method_sha256": "3014642c76075baffc8ac0f039569b34cfc052f15719d0af60c0b7d072c58438",
+      "runner_contract": "NATIVE40_DENSE_REFERENCE_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_dense:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_dense:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0632",
+      "path": "families/n40_dense/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_dense:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0016",
+      "model_namespace": "native40",
+      "method_sha256": "3014642c76075baffc8ac0f039569b34cfc052f15719d0af60c0b7d072c58438",
+      "runner_contract": "NATIVE40_DENSE_REFERENCE_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_dense:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_dense:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0016",
+      "path": "families/n40_dense/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_dense:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_1095",
+      "model_namespace": "native40",
+      "method_sha256": "3014642c76075baffc8ac0f039569b34cfc052f15719d0af60c0b7d072c58438",
+      "runner_contract": "NATIVE40_DENSE_REFERENCE_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_dense:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_dense:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_1095",
+      "path": "families/n40_dense/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_dense:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0440",
+      "model_namespace": "native40",
+      "method_sha256": "3014642c76075baffc8ac0f039569b34cfc052f15719d0af60c0b7d072c58438",
+      "runner_contract": "NATIVE40_DENSE_REFERENCE_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_dense:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_dense:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0440",
+      "path": "families/n40_dense/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_dense:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0616",
+      "model_namespace": "native40",
+      "method_sha256": "3014642c76075baffc8ac0f039569b34cfc052f15719d0af60c0b7d072c58438",
+      "runner_contract": "NATIVE40_DENSE_REFERENCE_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_dense:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "source_id": "vbi_0616",
+      "path": "families/n40_dense/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:n40_dense",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_dense",
+      "reference_family": null,
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "quality:n40_layer_w4_host:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0632",
+      "model_namespace": "native40",
+      "method_sha256": "a299db84a1c3ba5dc0141e108d0ad881761a224160989eaaad4c966bd7097571",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w4_host:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w4_host:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0632",
+      "path": "families/n40_layer_w4_host/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w4_host:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0016",
+      "model_namespace": "native40",
+      "method_sha256": "a299db84a1c3ba5dc0141e108d0ad881761a224160989eaaad4c966bd7097571",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w4_host:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w4_host:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0016",
+      "path": "families/n40_layer_w4_host/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w4_host:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_1095",
+      "model_namespace": "native40",
+      "method_sha256": "a299db84a1c3ba5dc0141e108d0ad881761a224160989eaaad4c966bd7097571",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w4_host:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w4_host:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_1095",
+      "path": "families/n40_layer_w4_host/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w4_host:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0440",
+      "model_namespace": "native40",
+      "method_sha256": "a299db84a1c3ba5dc0141e108d0ad881761a224160989eaaad4c966bd7097571",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w4_host:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w4_host:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0440",
+      "path": "families/n40_layer_w4_host/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w4_host:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0616",
+      "model_namespace": "native40",
+      "method_sha256": "a299db84a1c3ba5dc0141e108d0ad881761a224160989eaaad4c966bd7097571",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w4_host:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w4_host:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0616",
+      "path": "families/n40_layer_w4_host/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:n40_layer_w4_host",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:n40_layer_w4_host:vbi_0632",
+        "video:n40_layer_w4_host:vbi_0016",
+        "video:n40_layer_w4_host:vbi_1095",
+        "video:n40_layer_w4_host:vbi_0440",
+        "video:n40_layer_w4_host:vbi_0616",
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "reference_family": "n40_dense",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "owner_trace:n40_layer_w4_host",
+      "kind": "candidate_owned_trace",
+      "requires": [
+        "video:n40_layer_w4_host:vbi_0632",
+        "video:n40_layer_w4_host:vbi_0016",
+        "video:n40_layer_w4_host:vbi_1095",
+        "video:n40_layer_w4_host:vbi_0440",
+        "video:n40_layer_w4_host:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_ids": [
+        "vbi_0632",
+        "vbi_0016",
+        "vbi_1095",
+        "vbi_0440",
+        "vbi_0616"
+      ],
+      "own_input_and_history_only": true,
+      "requires_native_history_mask": true,
+      "missing_trace_policy": "reproduce the same bound family; never substitute Dense trace"
+    },
+    {
+      "id": "diagnostic:n40_layer_w4_host",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "native40_model_binding",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "owner_trace:n40_layer_w4_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "scope": "same-current-input H rows through attention and FFN; exact host lifecycle and transfer ledger",
+      "windows": {
+        "layers": [
+          0,
+          19,
+          39
+        ],
+        "steps": [
+          1,
+          9,
+          16,
+          24,
+          36
+        ],
+        "CFG_branches": [
+          "unconditional",
+          "conditional"
+        ],
+        "P_rows": 64,
+        "H_rows": 256,
+        "separate_teacher_and_transfer_cost_ledger": true
+      },
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:n40_layer_w4_host",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:n40_layer_w4_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:n40_layer_w4_host:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "host_cache_capacity_binding",
+        "input:vbi_0632",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w4_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w4_host:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "host_cache_capacity_binding",
+        "input:vbi_0016",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w4_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w4_host:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "host_cache_capacity_binding",
+        "input:vbi_1095",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w4_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w4_host:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "host_cache_capacity_binding",
+        "input:vbi_0440",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w4_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w4_host:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "host_cache_capacity_binding",
+        "input:vbi_0616",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w4_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w4_host",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:n40_layer_w8_host:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding",
+        "gate:native40_w8"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0632",
+      "model_namespace": "native40",
+      "method_sha256": "45bd8775c5af236fbf328b566896acb93e757465922129f8d7f1de73406adf57",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w8_host:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w8_host:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0632",
+      "path": "families/n40_layer_w8_host/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w8_host:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding",
+        "gate:native40_w8"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0016",
+      "model_namespace": "native40",
+      "method_sha256": "45bd8775c5af236fbf328b566896acb93e757465922129f8d7f1de73406adf57",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w8_host:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w8_host:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0016",
+      "path": "families/n40_layer_w8_host/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w8_host:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding",
+        "gate:native40_w8"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_1095",
+      "model_namespace": "native40",
+      "method_sha256": "45bd8775c5af236fbf328b566896acb93e757465922129f8d7f1de73406adf57",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w8_host:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w8_host:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_1095",
+      "path": "families/n40_layer_w8_host/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w8_host:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding",
+        "gate:native40_w8"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0440",
+      "model_namespace": "native40",
+      "method_sha256": "45bd8775c5af236fbf328b566896acb93e757465922129f8d7f1de73406adf57",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w8_host:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w8_host:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0440",
+      "path": "families/n40_layer_w8_host/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_layer_w8_host:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "acceptance:native40_layer",
+        "host_cache_capacity_binding",
+        "gate:native40_w8"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0616",
+      "model_namespace": "native40",
+      "method_sha256": "45bd8775c5af236fbf328b566896acb93e757465922129f8d7f1de73406adf57",
+      "runner_contract": "NATIVE40_LAYERWISE_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_layer_w8_host:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_layer_w8_host:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0616",
+      "path": "families/n40_layer_w8_host/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:n40_layer_w8_host",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:n40_layer_w8_host:vbi_0632",
+        "video:n40_layer_w8_host:vbi_0016",
+        "video:n40_layer_w8_host:vbi_1095",
+        "video:n40_layer_w8_host:vbi_0440",
+        "video:n40_layer_w8_host:vbi_0616",
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "reference_family": "n40_dense",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "owner_trace:n40_layer_w8_host",
+      "kind": "candidate_owned_trace",
+      "requires": [
+        "video:n40_layer_w8_host:vbi_0632",
+        "video:n40_layer_w8_host:vbi_0016",
+        "video:n40_layer_w8_host:vbi_1095",
+        "video:n40_layer_w8_host:vbi_0440",
+        "video:n40_layer_w8_host:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_ids": [
+        "vbi_0632",
+        "vbi_0016",
+        "vbi_1095",
+        "vbi_0440",
+        "vbi_0616"
+      ],
+      "own_input_and_history_only": true,
+      "requires_native_history_mask": true,
+      "missing_trace_policy": "reproduce the same bound family; never substitute Dense trace"
+    },
+    {
+      "id": "diagnostic:n40_layer_w8_host",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "native40_model_binding",
+        "native40_layer_cal",
+        "adapter:native40_layer",
+        "owner_trace:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "scope": "same-current-input H rows through attention and FFN; exact host lifecycle and transfer ledger",
+      "windows": {
+        "layers": [
+          0,
+          19,
+          39
+        ],
+        "steps": [
+          1,
+          9,
+          16,
+          24,
+          36
+        ],
+        "CFG_branches": [
+          "unconditional",
+          "conditional"
+        ],
+        "P_rows": 64,
+        "H_rows": 256,
+        "separate_teacher_and_transfer_cost_ledger": true
+      },
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:n40_layer_w8_host",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:n40_layer_w8_host:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "gate:native40_w8",
+        "host_cache_capacity_binding",
+        "input:vbi_0632",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w8_host:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "gate:native40_w8",
+        "host_cache_capacity_binding",
+        "input:vbi_0016",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w8_host:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "gate:native40_w8",
+        "host_cache_capacity_binding",
+        "input:vbi_1095",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w8_host:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "gate:native40_w8",
+        "host_cache_capacity_binding",
+        "input:vbi_0440",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_layer_w8_host:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:native40_dense",
+        "acceptance:native40_layer",
+        "adapter:native40_dense",
+        "adapter:native40_layer",
+        "gate:native40_w8",
+        "host_cache_capacity_binding",
+        "input:vbi_0616",
+        "native40_layer_cal",
+        "native40_model_binding",
+        "screen:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_layer_w8_host",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:n40_flow_hold_s18:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0632",
+      "model_namespace": "native40",
+      "method_sha256": "41a4d80e129ae4ca5c8309aa5859c0d1e8d9d78230dfedb5afb66f0034740a3f",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_hold_s18:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_hold_s18:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0632",
+      "path": "families/n40_flow_hold_s18/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_hold_s18:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0016",
+      "model_namespace": "native40",
+      "method_sha256": "41a4d80e129ae4ca5c8309aa5859c0d1e8d9d78230dfedb5afb66f0034740a3f",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_hold_s18:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_hold_s18:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0016",
+      "path": "families/n40_flow_hold_s18/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_hold_s18:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_1095",
+      "model_namespace": "native40",
+      "method_sha256": "41a4d80e129ae4ca5c8309aa5859c0d1e8d9d78230dfedb5afb66f0034740a3f",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_hold_s18:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_hold_s18:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_1095",
+      "path": "families/n40_flow_hold_s18/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_hold_s18:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0440",
+      "model_namespace": "native40",
+      "method_sha256": "41a4d80e129ae4ca5c8309aa5859c0d1e8d9d78230dfedb5afb66f0034740a3f",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_hold_s18:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_hold_s18:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0440",
+      "path": "families/n40_flow_hold_s18/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_hold_s18:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0616",
+      "model_namespace": "native40",
+      "method_sha256": "41a4d80e129ae4ca5c8309aa5859c0d1e8d9d78230dfedb5afb66f0034740a3f",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_hold_s18:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_hold_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0616",
+      "path": "families/n40_flow_hold_s18/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:n40_flow_hold_s18",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:n40_flow_hold_s18:vbi_0632",
+        "video:n40_flow_hold_s18:vbi_0016",
+        "video:n40_flow_hold_s18:vbi_1095",
+        "video:n40_flow_hold_s18:vbi_0440",
+        "video:n40_flow_hold_s18:vbi_0616",
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "reference_family": "n40_dense",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "owner_trace:n40_flow_hold_s18",
+      "kind": "candidate_owned_trace",
+      "requires": [
+        "video:n40_flow_hold_s18:vbi_0632",
+        "video:n40_flow_hold_s18:vbi_0016",
+        "video:n40_flow_hold_s18:vbi_1095",
+        "video:n40_flow_hold_s18:vbi_0440",
+        "video:n40_flow_hold_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_ids": [
+        "vbi_0632",
+        "vbi_0016",
+        "vbi_1095",
+        "vbi_0440",
+        "vbi_0616"
+      ],
+      "own_input_and_history_only": true,
+      "requires_native_history_mask": true,
+      "missing_trace_policy": "reproduce the same bound family; never substitute Dense trace"
+    },
+    {
+      "id": "diagnostic:n40_flow_hold_s18",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:native40_dense_trace",
+        "native40_model_binding",
+        "adapter:guided_flow",
+        "owner_trace:n40_flow_hold_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "scope": "same current input and same native history; cross-replay all four predictor formulas; teacher does not update generation",
+      "windows": {
+        "steps": [
+          6,
+          21,
+          32
+        ],
+        "owner": "this family own closed-loop trajectory",
+        "teacher_windows_per_family": 15,
+        "native_CFG_branch_calls_per_family": 30,
+        "same_window_predictors": [
+          "hold",
+          "velocity_generator_reference",
+          "scalar_input_response_control",
+          "input_multisecant_rank2"
+        ],
+        "aggregation_group": "S18_primary_four_owner"
+      },
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:n40_flow_hold_s18",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:n40_flow_hold_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:n40_flow_hold_s18:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0632",
+        "native40_model_binding",
+        "screen:n40_flow_hold_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_hold_s18:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0016",
+        "native40_model_binding",
+        "screen:n40_flow_hold_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_hold_s18:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_1095",
+        "native40_model_binding",
+        "screen:n40_flow_hold_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_hold_s18:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0440",
+        "native40_model_binding",
+        "screen:n40_flow_hold_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_hold_s18:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0616",
+        "native40_model_binding",
+        "screen:n40_flow_hold_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_hold_s18",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:n40_flow_vgen_s18:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0632",
+      "model_namespace": "native40",
+      "method_sha256": "e7cdf3efb7ad7963077795b08f72b956710334751657e0bddc216d2afac450da",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_vgen_s18:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_vgen_s18:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0632",
+      "path": "families/n40_flow_vgen_s18/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_vgen_s18:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0016",
+      "model_namespace": "native40",
+      "method_sha256": "e7cdf3efb7ad7963077795b08f72b956710334751657e0bddc216d2afac450da",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_vgen_s18:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_vgen_s18:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0016",
+      "path": "families/n40_flow_vgen_s18/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_vgen_s18:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_1095",
+      "model_namespace": "native40",
+      "method_sha256": "e7cdf3efb7ad7963077795b08f72b956710334751657e0bddc216d2afac450da",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_vgen_s18:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_vgen_s18:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_1095",
+      "path": "families/n40_flow_vgen_s18/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_vgen_s18:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0440",
+      "model_namespace": "native40",
+      "method_sha256": "e7cdf3efb7ad7963077795b08f72b956710334751657e0bddc216d2afac450da",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_vgen_s18:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_vgen_s18:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0440",
+      "path": "families/n40_flow_vgen_s18/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_vgen_s18:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0616",
+      "model_namespace": "native40",
+      "method_sha256": "e7cdf3efb7ad7963077795b08f72b956710334751657e0bddc216d2afac450da",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_vgen_s18:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_vgen_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0616",
+      "path": "families/n40_flow_vgen_s18/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:n40_flow_vgen_s18",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:n40_flow_vgen_s18:vbi_0632",
+        "video:n40_flow_vgen_s18:vbi_0016",
+        "video:n40_flow_vgen_s18:vbi_1095",
+        "video:n40_flow_vgen_s18:vbi_0440",
+        "video:n40_flow_vgen_s18:vbi_0616",
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "reference_family": "n40_dense",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "owner_trace:n40_flow_vgen_s18",
+      "kind": "candidate_owned_trace",
+      "requires": [
+        "video:n40_flow_vgen_s18:vbi_0632",
+        "video:n40_flow_vgen_s18:vbi_0016",
+        "video:n40_flow_vgen_s18:vbi_1095",
+        "video:n40_flow_vgen_s18:vbi_0440",
+        "video:n40_flow_vgen_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_ids": [
+        "vbi_0632",
+        "vbi_0016",
+        "vbi_1095",
+        "vbi_0440",
+        "vbi_0616"
+      ],
+      "own_input_and_history_only": true,
+      "requires_native_history_mask": true,
+      "missing_trace_policy": "reproduce the same bound family; never substitute Dense trace"
+    },
+    {
+      "id": "diagnostic:n40_flow_vgen_s18",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:native40_dense_trace",
+        "native40_model_binding",
+        "adapter:guided_flow",
+        "owner_trace:n40_flow_vgen_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "scope": "same current input and same native history; cross-replay all four predictor formulas; teacher does not update generation",
+      "windows": {
+        "steps": [
+          6,
+          21,
+          32
+        ],
+        "owner": "this family own closed-loop trajectory",
+        "teacher_windows_per_family": 15,
+        "native_CFG_branch_calls_per_family": 30,
+        "same_window_predictors": [
+          "hold",
+          "velocity_generator_reference",
+          "scalar_input_response_control",
+          "input_multisecant_rank2"
+        ],
+        "aggregation_group": "S18_primary_four_owner"
+      },
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:n40_flow_vgen_s18",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:n40_flow_vgen_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:n40_flow_vgen_s18:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0632",
+        "native40_model_binding",
+        "screen:n40_flow_vgen_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_vgen_s18:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0016",
+        "native40_model_binding",
+        "screen:n40_flow_vgen_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_vgen_s18:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_1095",
+        "native40_model_binding",
+        "screen:n40_flow_vgen_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_vgen_s18:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0440",
+        "native40_model_binding",
+        "screen:n40_flow_vgen_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_vgen_s18:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0616",
+        "native40_model_binding",
+        "screen:n40_flow_vgen_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_vgen_s18",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:n40_flow_scalar_s18:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0632",
+      "model_namespace": "native40",
+      "method_sha256": "458c9ad6ca0c619ba770ec8e363f9ccee85adbc8478e10d372b656fb9d407af3",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_scalar_s18:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_scalar_s18:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0632",
+      "path": "families/n40_flow_scalar_s18/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_scalar_s18:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0016",
+      "model_namespace": "native40",
+      "method_sha256": "458c9ad6ca0c619ba770ec8e363f9ccee85adbc8478e10d372b656fb9d407af3",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_scalar_s18:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_scalar_s18:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0016",
+      "path": "families/n40_flow_scalar_s18/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_scalar_s18:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_1095",
+      "model_namespace": "native40",
+      "method_sha256": "458c9ad6ca0c619ba770ec8e363f9ccee85adbc8478e10d372b656fb9d407af3",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_scalar_s18:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_scalar_s18:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_1095",
+      "path": "families/n40_flow_scalar_s18/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_scalar_s18:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0440",
+      "model_namespace": "native40",
+      "method_sha256": "458c9ad6ca0c619ba770ec8e363f9ccee85adbc8478e10d372b656fb9d407af3",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_scalar_s18:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_scalar_s18:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0440",
+      "path": "families/n40_flow_scalar_s18/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_scalar_s18:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0616",
+      "model_namespace": "native40",
+      "method_sha256": "458c9ad6ca0c619ba770ec8e363f9ccee85adbc8478e10d372b656fb9d407af3",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_scalar_s18:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_scalar_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0616",
+      "path": "families/n40_flow_scalar_s18/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:n40_flow_scalar_s18",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:n40_flow_scalar_s18:vbi_0632",
+        "video:n40_flow_scalar_s18:vbi_0016",
+        "video:n40_flow_scalar_s18:vbi_1095",
+        "video:n40_flow_scalar_s18:vbi_0440",
+        "video:n40_flow_scalar_s18:vbi_0616",
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "reference_family": "n40_dense",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "owner_trace:n40_flow_scalar_s18",
+      "kind": "candidate_owned_trace",
+      "requires": [
+        "video:n40_flow_scalar_s18:vbi_0632",
+        "video:n40_flow_scalar_s18:vbi_0016",
+        "video:n40_flow_scalar_s18:vbi_1095",
+        "video:n40_flow_scalar_s18:vbi_0440",
+        "video:n40_flow_scalar_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_ids": [
+        "vbi_0632",
+        "vbi_0016",
+        "vbi_1095",
+        "vbi_0440",
+        "vbi_0616"
+      ],
+      "own_input_and_history_only": true,
+      "requires_native_history_mask": true,
+      "missing_trace_policy": "reproduce the same bound family; never substitute Dense trace"
+    },
+    {
+      "id": "diagnostic:n40_flow_scalar_s18",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:native40_dense_trace",
+        "native40_model_binding",
+        "adapter:guided_flow",
+        "owner_trace:n40_flow_scalar_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "scope": "same current input and same native history; cross-replay all four predictor formulas; teacher does not update generation",
+      "windows": {
+        "steps": [
+          6,
+          21,
+          32
+        ],
+        "owner": "this family own closed-loop trajectory",
+        "teacher_windows_per_family": 15,
+        "native_CFG_branch_calls_per_family": 30,
+        "same_window_predictors": [
+          "hold",
+          "velocity_generator_reference",
+          "scalar_input_response_control",
+          "input_multisecant_rank2"
+        ],
+        "aggregation_group": "S18_primary_four_owner"
+      },
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:n40_flow_scalar_s18",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:n40_flow_scalar_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:n40_flow_scalar_s18:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0632",
+        "native40_model_binding",
+        "screen:n40_flow_scalar_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_scalar_s18:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0016",
+        "native40_model_binding",
+        "screen:n40_flow_scalar_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_scalar_s18:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_1095",
+        "native40_model_binding",
+        "screen:n40_flow_scalar_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_scalar_s18:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0440",
+        "native40_model_binding",
+        "screen:n40_flow_scalar_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_scalar_s18:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0616",
+        "native40_model_binding",
+        "screen:n40_flow_scalar_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_scalar_s18",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "quality:n40_flow_ms_r2_s18:vbi_0632",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0632",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0632",
+      "model_namespace": "native40",
+      "method_sha256": "2c69985886523539214025f976d083c26f4f0013e0986d2a7a84f6b729ee35b5",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_ms_r2_s18:vbi_0632",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_ms_r2_s18:vbi_0632"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0632",
+      "path": "families/n40_flow_ms_r2_s18/quality/vbi_0632.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_ms_r2_s18:vbi_0016",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0016",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0016",
+      "model_namespace": "native40",
+      "method_sha256": "2c69985886523539214025f976d083c26f4f0013e0986d2a7a84f6b729ee35b5",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_ms_r2_s18:vbi_0016",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_ms_r2_s18:vbi_0016"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0016",
+      "path": "families/n40_flow_ms_r2_s18/quality/vbi_0016.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_ms_r2_s18:vbi_1095",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_1095",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_1095",
+      "model_namespace": "native40",
+      "method_sha256": "2c69985886523539214025f976d083c26f4f0013e0986d2a7a84f6b729ee35b5",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_ms_r2_s18:vbi_1095",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_ms_r2_s18:vbi_1095"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_1095",
+      "path": "families/n40_flow_ms_r2_s18/quality/vbi_1095.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_ms_r2_s18:vbi_0440",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0440",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0440",
+      "model_namespace": "native40",
+      "method_sha256": "2c69985886523539214025f976d083c26f4f0013e0986d2a7a84f6b729ee35b5",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_ms_r2_s18:vbi_0440",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_ms_r2_s18:vbi_0440"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0440",
+      "path": "families/n40_flow_ms_r2_s18/quality/vbi_0440.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "quality:n40_flow_ms_r2_s18:vbi_0616",
+      "kind": "quality_full_request",
+      "requires": [
+        "input:vbi_0616",
+        "native40_model_binding",
+        "adapter:native40_dense",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "acceptance:guided_flow"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0616",
+      "model_namespace": "native40",
+      "method_sha256": "2c69985886523539214025f976d083c26f4f0013e0986d2a7a84f6b729ee35b5",
+      "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+      "quality_originals": 1,
+      "official_request_latency_eligible": false,
+      "archive_reuse": false
+    },
+    {
+      "id": "video:n40_flow_ms_r2_s18:vbi_0616",
+      "kind": "video_artifact",
+      "requires": [
+        "quality:n40_flow_ms_r2_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0616",
+      "path": "families/n40_flow_ms_r2_s18/quality/vbi_0616.mp4",
+      "must_record": [
+        "mp4_sha256",
+        "decoded_rgb24_sha256",
+        "recipe_sha256",
+        "source_binding",
+        "initial_noise_sha256",
+        "step_trace",
+        "actual_counters",
+        "final_latent_sha256"
+      ]
+    },
+    {
+      "id": "metrics:n40_flow_ms_r2_s18",
+      "kind": "source_paired_scoring",
+      "requires": [
+        "metric_binding",
+        "video:n40_flow_ms_r2_s18:vbi_0632",
+        "video:n40_flow_ms_r2_s18:vbi_0016",
+        "video:n40_flow_ms_r2_s18:vbi_1095",
+        "video:n40_flow_ms_r2_s18:vbi_0440",
+        "video:n40_flow_ms_r2_s18:vbi_0616",
+        "video:n40_dense:vbi_0632",
+        "video:n40_dense:vbi_0016",
+        "video:n40_dense:vbi_1095",
+        "video:n40_dense:vbi_0440",
+        "video:n40_dense:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "reference_family": "n40_dense",
+      "score_cache_key": [
+        "video_sha256",
+        "image_sha256",
+        "dimension",
+        "metric_scope_sha256",
+        "evaluator_sha256",
+        "weight_sha256",
+        "preprocess_version",
+        "scoring_seed"
+      ],
+      "statistical_unit": "source_cluster",
+      "expected_rows": 5
+    },
+    {
+      "id": "owner_trace:n40_flow_ms_r2_s18",
+      "kind": "candidate_owned_trace",
+      "requires": [
+        "video:n40_flow_ms_r2_s18:vbi_0632",
+        "video:n40_flow_ms_r2_s18:vbi_0016",
+        "video:n40_flow_ms_r2_s18:vbi_1095",
+        "video:n40_flow_ms_r2_s18:vbi_0440",
+        "video:n40_flow_ms_r2_s18:vbi_0616"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_ids": [
+        "vbi_0632",
+        "vbi_0016",
+        "vbi_1095",
+        "vbi_0440",
+        "vbi_0616"
+      ],
+      "own_input_and_history_only": true,
+      "requires_native_history_mask": true,
+      "missing_trace_policy": "reproduce the same bound family; never substitute Dense trace"
+    },
+    {
+      "id": "diagnostic:n40_flow_ms_r2_s18",
+      "kind": "untimed_mechanism_replay",
+      "requires": [
+        "capture:native40_dense_trace",
+        "native40_model_binding",
+        "adapter:guided_flow",
+        "owner_trace:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "scope": "same current input and same native history; cross-replay all four predictor formulas; teacher does not update generation",
+      "windows": {
+        "steps": [
+          6,
+          21,
+          32
+        ],
+        "owner": "this family own closed-loop trajectory",
+        "teacher_windows_per_family": 15,
+        "native_CFG_branch_calls_per_family": 30,
+        "same_window_predictors": [
+          "hold",
+          "velocity_generator_reference",
+          "scalar_input_response_control",
+          "input_multisecant_rank2"
+        ],
+        "aggregation_group": "S18_primary_four_owner"
+      },
+      "actual_candidate_teacher_calls_must_be_counted": true
+    },
+    {
+      "id": "screen:n40_flow_ms_r2_s18",
+      "kind": "screen_decision",
+      "requires": [
+        "metrics:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "policy": "protocol/METRIC_POLICY.json",
+      "requires_decision": "PASS",
+      "producer": "five-source quality and identity screen; no default promotion"
+    },
+    {
+      "id": "timing:n40_flow_ms_r2_s18:vbi_0632",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0632",
+        "native40_model_binding",
+        "screen:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0632",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_ms_r2_s18:vbi_0016",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0016",
+        "native40_model_binding",
+        "screen:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0016",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_ms_r2_s18:vbi_1095",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_1095",
+        "native40_model_binding",
+        "screen:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_1095",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_ms_r2_s18:vbi_0440",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0440",
+        "native40_model_binding",
+        "screen:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0440",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "timing:n40_flow_ms_r2_s18:vbi_0616",
+      "kind": "fresh_paired_full_requests",
+      "requires": [
+        "acceptance:guided_flow",
+        "acceptance:native40_dense",
+        "adapter:guided_flow",
+        "adapter:native40_dense",
+        "input:vbi_0616",
+        "native40_model_binding",
+        "screen:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_id": "n40_flow_ms_r2_s18",
+      "source_id": "vbi_0616",
+      "candidate_full_requests": 1,
+      "reference_full_requests": 1,
+      "reference_family": "n40_dense",
+      "activation": "predeclared_screen_pass",
+      "same_allocation": true,
+      "order": "AB for even source index; BA for odd source index",
+      "archive_seconds_eligible": false,
+      "prefix_fork_eligible": false
+    },
+    {
+      "id": "comparison:cg_d4_observation",
+      "kind": "comparison_report",
+      "requires": [
+        "metrics:d4_c64_decoded",
+        "metrics:d4_c64_sidecar",
+        "metrics:d4_c128i8_decoded",
+        "metrics:d4_c128i8_sidecar",
+        "diagnostic:d4_c64_decoded",
+        "diagnostic:d4_c64_sidecar",
+        "diagnostic:d4_c128i8_decoded",
+        "diagnostic:d4_c128i8_sidecar"
+      ],
+      "status": "PLANNED",
+      "family_ids": [
+        "d4_c64_decoded",
+        "d4_c64_sidecar",
+        "d4_c128i8_decoded",
+        "d4_c128i8_sidecar"
+      ],
+      "contrasts": [
+        [
+          "d4_c64_decoded",
+          "d4_c64_sidecar"
+        ],
+        [
+          "d4_c128i8_decoded",
+          "d4_c128i8_sidecar"
+        ]
+      ],
+      "coverage": "FULL",
+      "reference_only": true,
+      "extra_quality_renders": 0
+    },
+    {
+      "id": "comparison:cg_d4_codec",
+      "kind": "comparison_report",
+      "requires": [
+        "metrics:d4_c128i8_sidecar",
+        "metrics:d4_c64_sidecar",
+        "metrics:d4_c128i8_decoded",
+        "metrics:d4_c64_decoded",
+        "diagnostic:d4_c128i8_sidecar",
+        "diagnostic:d4_c64_sidecar",
+        "diagnostic:d4_c128i8_decoded",
+        "diagnostic:d4_c64_decoded"
+      ],
+      "status": "PLANNED",
+      "family_ids": [
+        "d4_c128i8_sidecar",
+        "d4_c64_sidecar",
+        "d4_c128i8_decoded",
+        "d4_c64_decoded"
+      ],
+      "contrasts": [
+        [
+          "d4_c128i8_sidecar",
+          "d4_c64_sidecar"
+        ],
+        [
+          "d4_c128i8_decoded",
+          "d4_c64_decoded"
+        ]
+      ],
+      "coverage": "FULL",
+      "reference_only": true,
+      "extra_quality_renders": 0
+    },
+    {
+      "id": "comparison:n40_layer_reuse",
+      "kind": "comparison_report",
+      "requires": [
+        "metrics:n40_dense",
+        "metrics:n40_layer_w4_host",
+        "metrics:n40_layer_w8_host",
+        "diagnostic:n40_layer_w4_host",
+        "diagnostic:n40_layer_w8_host"
+      ],
+      "status": "PLANNED",
+      "family_ids": [
+        "n40_dense",
+        "n40_layer_w4_host",
+        "n40_layer_w8_host"
+      ],
+      "contrasts": [],
+      "coverage": "FULL",
+      "reference_only": true,
+      "extra_quality_renders": 0
+    },
+    {
+      "id": "comparison:n40_flow_direction",
+      "kind": "comparison_report",
+      "requires": [
+        "metrics:n40_dense",
+        "metrics:n40_flow_hold_s18",
+        "metrics:n40_flow_vgen_s18",
+        "metrics:n40_flow_scalar_s18",
+        "metrics:n40_flow_ms_r2_s18",
+        "diagnostic:n40_flow_hold_s18",
+        "diagnostic:n40_flow_vgen_s18",
+        "diagnostic:n40_flow_scalar_s18",
+        "diagnostic:n40_flow_ms_r2_s18"
+      ],
+      "status": "PLANNED",
+      "family_ids": [
+        "n40_dense",
+        "n40_flow_hold_s18",
+        "n40_flow_vgen_s18",
+        "n40_flow_scalar_s18",
+        "n40_flow_ms_r2_s18"
+      ],
+      "contrasts": [],
+      "coverage": "FULL",
+      "reference_only": true,
+      "extra_quality_renders": 0
+    }
+  ],
+  "topological_order": [
+    "adapter:d4_capture",
+    "adapter:d4_codec",
+    "adapter:guided_flow",
+    "adapter:native40_dense",
+    "adapter:native40_layer",
+    "d4_model_binding",
+    "metric_binding",
+    "native40_model_binding",
+    "private_source_catalog",
+    "acceptance:d4_codec",
+    "acceptance:guided_flow",
+    "acceptance:native40_dense",
+    "acceptance:native40_layer",
+    "d4_frozen_cal",
+    "d4_reference_archive",
+    "host_cache_capacity_binding",
+    "input:vbi_0016",
+    "input:vbi_0440",
+    "input:vbi_0616",
+    "input:vbi_0632",
+    "input:vbi_1095",
+    "native40_layer_cal",
+    "capture:d4_cal",
+    "capture:d4_dev_panels",
+    "d4_frozen_runtime_binding",
+    "quality:d4_c128i8_decoded:vbi_0016",
+    "quality:d4_c128i8_decoded:vbi_0440",
+    "quality:d4_c128i8_decoded:vbi_0616",
+    "quality:d4_c128i8_decoded:vbi_0632",
+    "quality:d4_c128i8_decoded:vbi_1095",
+    "quality:d4_c128i8_sidecar:vbi_0016",
+    "quality:d4_c128i8_sidecar:vbi_0440",
+    "quality:d4_c128i8_sidecar:vbi_0616",
+    "quality:d4_c128i8_sidecar:vbi_0632",
+    "quality:d4_c128i8_sidecar:vbi_1095",
+    "quality:d4_frozen_reference:vbi_0016",
+    "quality:d4_frozen_reference:vbi_0440",
+    "quality:d4_frozen_reference:vbi_0616",
+    "quality:d4_frozen_reference:vbi_0632",
+    "quality:d4_frozen_reference:vbi_1095",
+    "quality:n40_dense:vbi_0016",
+    "quality:n40_dense:vbi_0440",
+    "quality:n40_dense:vbi_0616",
+    "quality:n40_dense:vbi_0632",
+    "quality:n40_dense:vbi_1095",
+    "quality:n40_flow_hold_s18:vbi_0016",
+    "quality:n40_flow_hold_s18:vbi_0440",
+    "quality:n40_flow_hold_s18:vbi_0616",
+    "quality:n40_flow_hold_s18:vbi_0632",
+    "quality:n40_flow_hold_s18:vbi_1095",
+    "quality:n40_flow_ms_r2_s18:vbi_0016",
+    "quality:n40_flow_ms_r2_s18:vbi_0440",
+    "quality:n40_flow_ms_r2_s18:vbi_0616",
+    "quality:n40_flow_ms_r2_s18:vbi_0632",
+    "quality:n40_flow_ms_r2_s18:vbi_1095",
+    "quality:n40_flow_scalar_s18:vbi_0016",
+    "quality:n40_flow_scalar_s18:vbi_0440",
+    "quality:n40_flow_scalar_s18:vbi_0616",
+    "quality:n40_flow_scalar_s18:vbi_0632",
+    "quality:n40_flow_scalar_s18:vbi_1095",
+    "quality:n40_flow_vgen_s18:vbi_0016",
+    "quality:n40_flow_vgen_s18:vbi_0440",
+    "quality:n40_flow_vgen_s18:vbi_0616",
+    "quality:n40_flow_vgen_s18:vbi_0632",
+    "quality:n40_flow_vgen_s18:vbi_1095",
+    "quality:n40_layer_w4_host:vbi_0016",
+    "quality:n40_layer_w4_host:vbi_0440",
+    "quality:n40_layer_w4_host:vbi_0616",
+    "quality:n40_layer_w4_host:vbi_0632",
+    "quality:n40_layer_w4_host:vbi_1095",
+    "d4_c_moments",
+    "diagnostic:d4_c128i8_decoded",
+    "diagnostic:d4_c128i8_sidecar",
+    "video:d4_c128i8_decoded:vbi_0016",
+    "video:d4_c128i8_decoded:vbi_0440",
+    "video:d4_c128i8_decoded:vbi_0616",
+    "video:d4_c128i8_decoded:vbi_0632",
+    "video:d4_c128i8_decoded:vbi_1095",
+    "video:d4_c128i8_sidecar:vbi_0016",
+    "video:d4_c128i8_sidecar:vbi_0440",
+    "video:d4_c128i8_sidecar:vbi_0616",
+    "video:d4_c128i8_sidecar:vbi_0632",
+    "video:d4_c128i8_sidecar:vbi_1095",
+    "video:d4_frozen_reference:vbi_0016",
+    "video:d4_frozen_reference:vbi_0440",
+    "video:d4_frozen_reference:vbi_0616",
+    "video:d4_frozen_reference:vbi_0632",
+    "video:d4_frozen_reference:vbi_1095",
+    "video:n40_dense:vbi_0016",
+    "video:n40_dense:vbi_0440",
+    "video:n40_dense:vbi_0616",
+    "video:n40_dense:vbi_0632",
+    "video:n40_dense:vbi_1095",
+    "video:n40_flow_hold_s18:vbi_0016",
+    "video:n40_flow_hold_s18:vbi_0440",
+    "video:n40_flow_hold_s18:vbi_0616",
+    "video:n40_flow_hold_s18:vbi_0632",
+    "video:n40_flow_hold_s18:vbi_1095",
+    "video:n40_flow_ms_r2_s18:vbi_0016",
+    "video:n40_flow_ms_r2_s18:vbi_0440",
+    "video:n40_flow_ms_r2_s18:vbi_0616",
+    "video:n40_flow_ms_r2_s18:vbi_0632",
+    "video:n40_flow_ms_r2_s18:vbi_1095",
+    "video:n40_flow_scalar_s18:vbi_0016",
+    "video:n40_flow_scalar_s18:vbi_0440",
+    "video:n40_flow_scalar_s18:vbi_0616",
+    "video:n40_flow_scalar_s18:vbi_0632",
+    "video:n40_flow_scalar_s18:vbi_1095",
+    "video:n40_flow_vgen_s18:vbi_0016",
+    "video:n40_flow_vgen_s18:vbi_0440",
+    "video:n40_flow_vgen_s18:vbi_0616",
+    "video:n40_flow_vgen_s18:vbi_0632",
+    "video:n40_flow_vgen_s18:vbi_1095",
+    "video:n40_layer_w4_host:vbi_0016",
+    "video:n40_layer_w4_host:vbi_0440",
+    "video:n40_layer_w4_host:vbi_0616",
+    "video:n40_layer_w4_host:vbi_0632",
+    "video:n40_layer_w4_host:vbi_1095",
+    "capture:native40_dense_trace",
+    "d4_c64_basis",
+    "metrics:d4_c128i8_decoded",
+    "metrics:d4_c128i8_sidecar",
+    "metrics:d4_frozen_reference",
+    "metrics:n40_dense",
+    "metrics:n40_flow_hold_s18",
+    "metrics:n40_flow_ms_r2_s18",
+    "metrics:n40_flow_scalar_s18",
+    "metrics:n40_flow_vgen_s18",
+    "metrics:n40_layer_w4_host",
+    "owner_trace:n40_flow_hold_s18",
+    "owner_trace:n40_flow_ms_r2_s18",
+    "owner_trace:n40_flow_scalar_s18",
+    "owner_trace:n40_flow_vgen_s18",
+    "owner_trace:n40_layer_w4_host",
+    "diagnostic:d4_c64_decoded",
+    "diagnostic:d4_c64_sidecar",
+    "diagnostic:n40_flow_hold_s18",
+    "diagnostic:n40_flow_ms_r2_s18",
+    "diagnostic:n40_flow_scalar_s18",
+    "diagnostic:n40_flow_vgen_s18",
+    "diagnostic:n40_layer_w4_host",
+    "quality:d4_c64_decoded:vbi_0016",
+    "quality:d4_c64_decoded:vbi_0440",
+    "quality:d4_c64_decoded:vbi_0616",
+    "quality:d4_c64_decoded:vbi_0632",
+    "quality:d4_c64_decoded:vbi_1095",
+    "quality:d4_c64_sidecar:vbi_0016",
+    "quality:d4_c64_sidecar:vbi_0440",
+    "quality:d4_c64_sidecar:vbi_0616",
+    "quality:d4_c64_sidecar:vbi_0632",
+    "quality:d4_c64_sidecar:vbi_1095",
+    "screen:d4_c128i8_decoded",
+    "screen:d4_c128i8_sidecar",
+    "screen:n40_flow_hold_s18",
+    "screen:n40_flow_ms_r2_s18",
+    "screen:n40_flow_scalar_s18",
+    "screen:n40_flow_vgen_s18",
+    "screen:n40_layer_w4_host",
+    "comparison:n40_flow_direction",
+    "gate:native40_w8",
+    "timing:d4_c128i8_decoded:vbi_0016",
+    "timing:d4_c128i8_decoded:vbi_0440",
+    "timing:d4_c128i8_decoded:vbi_0616",
+    "timing:d4_c128i8_decoded:vbi_0632",
+    "timing:d4_c128i8_decoded:vbi_1095",
+    "timing:d4_c128i8_sidecar:vbi_0016",
+    "timing:d4_c128i8_sidecar:vbi_0440",
+    "timing:d4_c128i8_sidecar:vbi_0616",
+    "timing:d4_c128i8_sidecar:vbi_0632",
+    "timing:d4_c128i8_sidecar:vbi_1095",
+    "timing:n40_flow_hold_s18:vbi_0016",
+    "timing:n40_flow_hold_s18:vbi_0440",
+    "timing:n40_flow_hold_s18:vbi_0616",
+    "timing:n40_flow_hold_s18:vbi_0632",
+    "timing:n40_flow_hold_s18:vbi_1095",
+    "timing:n40_flow_ms_r2_s18:vbi_0016",
+    "timing:n40_flow_ms_r2_s18:vbi_0440",
+    "timing:n40_flow_ms_r2_s18:vbi_0616",
+    "timing:n40_flow_ms_r2_s18:vbi_0632",
+    "timing:n40_flow_ms_r2_s18:vbi_1095",
+    "timing:n40_flow_scalar_s18:vbi_0016",
+    "timing:n40_flow_scalar_s18:vbi_0440",
+    "timing:n40_flow_scalar_s18:vbi_0616",
+    "timing:n40_flow_scalar_s18:vbi_0632",
+    "timing:n40_flow_scalar_s18:vbi_1095",
+    "timing:n40_flow_vgen_s18:vbi_0016",
+    "timing:n40_flow_vgen_s18:vbi_0440",
+    "timing:n40_flow_vgen_s18:vbi_0616",
+    "timing:n40_flow_vgen_s18:vbi_0632",
+    "timing:n40_flow_vgen_s18:vbi_1095",
+    "timing:n40_layer_w4_host:vbi_0016",
+    "timing:n40_layer_w4_host:vbi_0440",
+    "timing:n40_layer_w4_host:vbi_0616",
+    "timing:n40_layer_w4_host:vbi_0632",
+    "timing:n40_layer_w4_host:vbi_1095",
+    "video:d4_c64_decoded:vbi_0016",
+    "video:d4_c64_decoded:vbi_0440",
+    "video:d4_c64_decoded:vbi_0616",
+    "video:d4_c64_decoded:vbi_0632",
+    "video:d4_c64_decoded:vbi_1095",
+    "video:d4_c64_sidecar:vbi_0016",
+    "video:d4_c64_sidecar:vbi_0440",
+    "video:d4_c64_sidecar:vbi_0616",
+    "video:d4_c64_sidecar:vbi_0632",
+    "video:d4_c64_sidecar:vbi_1095",
+    "metrics:d4_c64_decoded",
+    "metrics:d4_c64_sidecar",
+    "quality:n40_layer_w8_host:vbi_0016",
+    "quality:n40_layer_w8_host:vbi_0440",
+    "quality:n40_layer_w8_host:vbi_0616",
+    "quality:n40_layer_w8_host:vbi_0632",
+    "quality:n40_layer_w8_host:vbi_1095",
+    "comparison:cg_d4_codec",
+    "comparison:cg_d4_observation",
+    "screen:d4_c64_decoded",
+    "screen:d4_c64_sidecar",
+    "video:n40_layer_w8_host:vbi_0016",
+    "video:n40_layer_w8_host:vbi_0440",
+    "video:n40_layer_w8_host:vbi_0616",
+    "video:n40_layer_w8_host:vbi_0632",
+    "video:n40_layer_w8_host:vbi_1095",
+    "metrics:n40_layer_w8_host",
+    "owner_trace:n40_layer_w8_host",
+    "timing:d4_c64_decoded:vbi_0016",
+    "timing:d4_c64_decoded:vbi_0440",
+    "timing:d4_c64_decoded:vbi_0616",
+    "timing:d4_c64_decoded:vbi_0632",
+    "timing:d4_c64_decoded:vbi_1095",
+    "timing:d4_c64_sidecar:vbi_0016",
+    "timing:d4_c64_sidecar:vbi_0440",
+    "timing:d4_c64_sidecar:vbi_0616",
+    "timing:d4_c64_sidecar:vbi_0632",
+    "timing:d4_c64_sidecar:vbi_1095",
+    "diagnostic:n40_layer_w8_host",
+    "screen:n40_layer_w8_host",
+    "comparison:n40_layer_reuse",
+    "timing:n40_layer_w8_host:vbi_0016",
+    "timing:n40_layer_w8_host:vbi_0440",
+    "timing:n40_layer_w8_host:vbi_0616",
+    "timing:n40_layer_w8_host:vbi_0632",
+    "timing:n40_layer_w8_host:vbi_1095"
+  ]
+}

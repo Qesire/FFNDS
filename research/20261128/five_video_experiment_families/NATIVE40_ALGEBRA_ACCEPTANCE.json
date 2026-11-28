@@ -1,0 +1,72 @@
+{
+  "schema": "FFNDS_NATIVE40_ALGEBRA_ACCEPTANCE_V1",
+  "status": "PASS_CPU_ALGEBRA_ONLY",
+  "scope": "small-dimensional float64 synthetic algebra; no model or GPU adapter loaded",
+  "seed": 251128,
+  "vector_dtype": "float64",
+  "small_matrix_dtype": "float64",
+  "implementation": "builders/verify_native40_algebra.py",
+  "implementation_sha256": "d39f2c1ce0152a4230d23b80c2eada8a53b7c3a75ee2e5f47d9070b696f52a18",
+  "predictor_contract": "contracts/NATIVE40_PREDICTORS.md",
+  "predictor_contract_sha256": "c49c2ebb3d6f14bcfd5f9baa02e3c685abc4a31d7cdc542bd33ae66a51db3a88",
+  "versions": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "reproduce": "python builders/verify_native40_algebra.py",
+  "checks": [
+    {
+      "name": "low_rank_exponential_action_matches_same_fitted_dense_generator",
+      "status": "PASS",
+      "max_absolute_error": 3.3306690738754696e-16,
+      "absolute_tolerance": 1e-10,
+      "action_max_absolute_error": 3.3306690738754696e-16,
+      "affine_coordinate": 1.0,
+      "effective_generator_rank": 3,
+      "vector_dimension": 9
+    },
+    {
+      "name": "four_point_quadratic_OLS_recovers_known_temporal_direction",
+      "status": "PASS",
+      "max_absolute_error": 9.43689570931383e-16,
+      "absolute_tolerance": 1e-10,
+      "observations": 4,
+      "coefficients_per_output": 3,
+      "output_dimension": 8,
+      "fitting_semantics": "equal-weight OLS; direction p(next_time)-p(anchor_time)"
+    },
+    {
+      "name": "rank2_multisecant_recovers_linear_response_in_observed_span",
+      "status": "PASS",
+      "max_absolute_error": 4.440892098500626e-15,
+      "absolute_tolerance": 1e-10,
+      "input_dimension": 10,
+      "output_dimension": 7,
+      "secant_columns": 3,
+      "effective_input_rank": 2
+    },
+    {
+      "name": "constant_output_reduces_all_four_core_predictors_to_hold",
+      "status": "PASS",
+      "max_absolute_error": 1.1102230246251565e-16,
+      "absolute_tolerance": 1e-10,
+      "per_predictor_max_absolute_error": {
+        "hold": 0.0,
+        "velocity_generator_reference": 1.1102230246251565e-16,
+        "scalar_input_response_control": 0.0,
+        "input_multisecant_rank2": 0.0
+      },
+      "output_dimension": 8
+    }
+  ],
+  "new_GPU_jobs": 0,
+  "actual_model_acceptance": false,
+  "actual_runtime_adapter_acceptance": false,
+  "quality_or_speed_claim": false,
+  "notes": [
+    "Reference formulas only; float32 storage, native cast, CFG, and UniPC integration still require adapter acceptance.",
+    "Generator test compares the same finite-difference fitted L; it does not claim exact recovery of a continuous ODE generator.",
+    "Numerical last digits can depend on library/BLAS builds; the recorded tolerance defines algebra acceptance."
+  ]
+}

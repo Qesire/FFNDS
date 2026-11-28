@@ -20,6 +20,7 @@
 |---|---|
 | 当前方法到底覆盖哪些变化，P64 信息怎样跨模块传播？ | [方法定义与时间因果图](20261128/method_causal_formalization/METHOD_AND_CAUSAL_GRAPH.md) |
 | 怎样让缓存压缩接受当前教师校正，并研究真实原始40步？ | [功能拓扑、恢复几何与40步重设计](20261128/topology_geometry_40step/README.md)；包含推导、源码绑定与CPU证书，尚无新GPU质量或速度结果。 |
+| 怎样按每族五条视频检验新机制并复用资产？ | [五视频实验族与资产树](20261128/five_video_experiment_families/README.md)；12个主族、3个条件族，含配置、依赖规划、离线编译和CPU验收，目标设备接口与新视频待执行。 |
 
 ## 按问题查历史研究
 
@@ -31,4 +32,5 @@
 | G20 中 Q1r2、ICC、Chipmunk 怎样复现比较？ | [严格复现结果](../reports/20261117/ffnds_strict_reproduction/README.md) · [G20 两条研究线](../reports/20261114/g20_two_track_core/README.md) |
 | 早期少数层的局部改善能否迁移？ | [六站点状态条件 FFN](../reports/20261118/state_conditioned_ffn_operator/README.md) · [全 80 站点状态调制割线](../reports/20261119/state_coupled_secant_ffn_operator/README.md) |
 | 更早的研究目标、队列和审批上下文来自哪里？ | [历史入口的归档映射](../archive/20261121/handoff/README.md) · [历史实验与证据索引](EXPERIMENT_EVIDENCE_INDEX.md) · [逐 scope 状态记录](ACTIVE_RESEARCH.json) |
+
 

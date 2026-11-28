@@ -1,0 +1,107 @@
+{
+  "schema": "FFNDS_EXPERIMENT_SUITE_DELIVERY_VALIDATION_V1",
+  "status": "PASS_CPU_PROTOCOL_AND_ALGEBRA",
+  "new_GPU_jobs": 0,
+  "new_model_forwards": 0,
+  "new_quality_videos": 0,
+  "real_CAL_captures": 0,
+  "checks": {
+    "planner": {
+      "passed": 13,
+      "failed": 0
+    },
+    "C64_producer": {
+      "status": "PASS_NUMPY_OFFLINE_PRODUCER_ACCEPTANCE",
+      "golden": {
+        "oracle": "SVD of explicitly source-balanced stacked C rows",
+        "unequal_source_row_counts": [
+          37,
+          61,
+          83
+        ],
+        "projector_max_abs": 6.944098074335159e-15,
+        "reconstruction_energy_abs_error": 3.552713678800501e-15,
+        "equal_source_vs_equal_row_moment_difference": 3.588819723680958
+      },
+      "full_shape_fixture": {
+        "compiled_layers": 40,
+        "basis_shape": [
+          40,
+          128,
+          64
+        ],
+        "golden_diagonal_basis_max_abs": 0.0,
+        "deterministic_npz_bytes": true,
+        "eligible_for_model_runtime": false
+      }
+    },
+    "native40_algebra": {
+      "status": "PASS_CPU_ALGEBRA_ONLY",
+      "checks": [
+        {
+          "name": "low_rank_exponential_action_matches_same_fitted_dense_generator",
+          "status": "PASS",
+          "max_absolute_error": 3.3306690738754696e-16,
+          "absolute_tolerance": 1e-10,
+          "action_max_absolute_error": 3.3306690738754696e-16,
+          "affine_coordinate": 1.0,
+          "effective_generator_rank": 3,
+          "vector_dimension": 9
+        },
+        {
+          "name": "four_point_quadratic_OLS_recovers_known_temporal_direction",
+          "status": "PASS",
+          "max_absolute_error": 9.43689570931383e-16,
+          "absolute_tolerance": 1e-10,
+          "observations": 4,
+          "coefficients_per_output": 3,
+          "output_dimension": 8,
+          "fitting_semantics": "equal-weight OLS; direction p(next_time)-p(anchor_time)"
+        },
+        {
+          "name": "rank2_multisecant_recovers_linear_response_in_observed_span",
+          "status": "PASS",
+          "max_absolute_error": 4.440892098500626e-15,
+          "absolute_tolerance": 1e-10,
+          "input_dimension": 10,
+          "output_dimension": 7,
+          "secant_columns": 3,
+          "effective_input_rank": 2
+        },
+        {
+          "name": "constant_output_reduces_all_four_core_predictors_to_hold",
+          "status": "PASS",
+          "max_absolute_error": 1.1102230246251565e-16,
+          "absolute_tolerance": 1e-10,
+          "per_predictor_max_absolute_error": {
+            "hold": 0.0,
+            "velocity_generator_reference": 1.1102230246251565e-16,
+            "scalar_input_response_control": 0.0,
+            "input_multisecant_rank2": 0.0
+          },
+          "output_dimension": 8
+        }
+      ]
+    }
+  },
+  "receipts": [
+    {
+      "path": "PLANNER_ACCEPTANCE.json",
+      "sha256": "73c8f820ecf95dc5debefa67e32162026a647f296cea62b24c9088754a401d63"
+    },
+    {
+      "path": "builders/COMPILE_C64_ACCEPTANCE.json",
+      "sha256": "ae113c35e1e3694fb682cb85d875b0b2105dcad48d1761d929ead4eb913d2a70"
+    },
+    {
+      "path": "NATIVE40_ALGEBRA_ACCEPTANCE.json",
+      "sha256": "b7b303c7e4ac4151581c5374e09435bbb7e9d972f867e890817f95d86bbd757d"
+    }
+  ],
+  "runtime_state": "CPU tools implemented; actual CAL capture and target-device adapters require separate bindings and acceptance",
+  "core_families": 12,
+  "conditional_families": 3,
+  "canonical_quality_slots_per_family": 5,
+  "core_quality_slots": 60,
+  "core_new_originals_if_five_D4_archives_verified": 55
+}
