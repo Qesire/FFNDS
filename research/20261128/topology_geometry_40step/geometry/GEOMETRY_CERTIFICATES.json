@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "scope": "Real frozen CAL bytes and source-bound topology; all activation/label/weight operands in certificates synthetic",
+  "new_model_forwards": 0,
+  "new_gpu_jobs": 0,
+  "calibration": {
+    "files": [
+      {
+        "path": "plan_assets/bases/P_v.npy",
+        "sha256": "cfc5a6febf99b37f04ba2989038546bda0d404d9e15db659793bbc88125ca3ff",
+        "bytes": 131200
+      },
+      {
+        "path": "calibration/self_high_transform.npz",
+        "sha256": "8d6f7651ce40d2f6f389ba7f981c573a84b2b3d3d9c8aa1fbeae95d9914ef864",
+        "bytes": 30126
+      },
+      {
+        "path": "calibration/self_low_transform.npz",
+        "sha256": "04c15a63f6e4ffd34b61714a1be79d2651c195d104e4007aa5c8c22e2dd356e1",
+        "bytes": 30126
+      }
+    ],
+    "reader_shape": [
+      128,
+      31
+    ],
+    "rank": 31,
+    "condition_number": 1.0659209894475479
+  },
+  "topology_geometry": {
+    "suffix_channel_translation_max_abs": 1.3322676295501878e-15,
+    "block_equivariance_max_abs": 8.881784197001252e-16,
+    "positive_rescaling_suffix_counterexample_norm": 1.443638181613316,
+    "LN_shift_JVP_max_abs": 1.6653345369377348e-16,
+    "LN_radial_epsilon_eigen_identity_max_abs": 4.031245789384765e-16,
+    "softmax_row_shift_max_abs": 1.1102230246251565e-16,
+    "finite_next_attention_logit_quotient_Gram_energy_error": 2.842170943040401e-14,
+    "meaning": "Real-arithmetic identities under pre-LN residual/final-LN topology, not BF16 numerical equivalence"
+  },
+  "observer_consistent_codec": {
+    "C_only_output_difference_identity_max_abs": 6.9111383282915995e-15,
+    "exact_sidecar_gamma_difference_max_abs": 0.0,
+    "exact_sidecar_identity_max_abs": 1.0269562977782698e-15,
+    "full_joint_design_change_identity_max_abs": 9.950373858202965e-15,
+    "synthetic_SVD64_consistent_error_norm": 75.47185489530737,
+    "synthetic_SVD64_protected_error_norm": 55.90618392017746,
+    "recoverable_defect_nonP_norm_ratio": 0.020116712951584948,
+    "probe_only_defect_induces_nonP_error_norm": 12.415131565516068,
+    "unpenalized_intercept_constant_field_identity_max_abs": 8.215650382226158e-15,
+    "penalized_intercept_constant_field_nonP_error_norm": 19.586263858609602,
+    "known_ingredient_note": "Unpenalized bias/centering already appear in SparsePR v1/v2; not claimed novel",
+    "meaning": "Refitting can remove feature-predictable storage defects but can amplify unrepresentative probe defects"
+  },
+  "full_coordinate_INT8": {
+    "group_token_rows": 128,
+    "scale_semantics_for_bound": "exact real-valued group max/127; actual FP32 scale rounding requires additive bound",
+    "max_abs_error_over_half_step": 0.9999720474824582,
+    "observer_refit_identity_max_abs": 5.80785419757035e-15,
+    "synthetic_nonP_output_error_norm": 1.1640328731816643,
+    "comparison_scope": "synthetic codec witness, not real Wan quality"
+  },
+  "static_payload": {
+    "N": 31668,
+    "H": 40,
+    "layers": 40,
+    "base_rho_C_A_GiB": 15.194857120513916,
+    "C64_BF16_A31_BF16_GiB_including_basis": 9.179079532623291,
+    "C128_INT8_A31_BF16_GiB_including_FP32_group_scales": 9.343874454498291,
+    "C64_main_bytes_per_token_head_including_rho_A": 194,
+    "C128_INT8_main_bytes_per_token_head_including_rho_A": 194,
+    "C64_anchor_encoding_TFLOP_40_layers": 0.8301576192,
+    "C64_hit_decoding_TFLOP_40_layers": 0.8301576192,
+    "INT8_codec_arithmetic": "pointwise quantize/dequantize plus token-group max; no extra N*64*128 GEMM",
+    "excludes": "routes, original model, current QKV, allocator, scratch, optional diagnostic sidecars and all execution latency"
+  }
+}

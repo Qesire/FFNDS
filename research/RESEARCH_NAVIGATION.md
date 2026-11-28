@@ -12,6 +12,15 @@
 | 怎样核查新片、缓冲复用与缓存编码？ | [本轮六份审片文件的指纹](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/审片文件指纹.csv) · [A100 缓冲计时](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/work/anchor_next_perf/A100_RESULT.json) · [固定 64/128 的整片配对](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/budget128/配对计时.json) · [无损编码核验](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/work/anchor_next_memory/GPU.json) |
 | 为什么保留某些反例？ | [去掉逐位置状态的三片盲审](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_zero_fused_DEV3/人工判读.md) · [0951 左摇跨种子人审补记](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_0951_seeds/跨种子人工复核.md) · [0951 同景分步、选层对照](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_0951_improvement/0951改进实测.md) |
 
+## 11 月 28 日：注意力研究分支的整体分析
+
+此处记录 BF16 wide8192＋high OUT-ABS＋low mass-centered OUT-D 的研究解释和候选构造，证据范围与根交接中的 FFN 默认方法分别保留。
+
+| 需要判断的问题 | 入口 |
+|---|---|
+| 当前方法到底覆盖哪些变化，P64 信息怎样跨模块传播？ | [方法定义与时间因果图](20261128/method_causal_formalization/METHOD_AND_CAUSAL_GRAPH.md) |
+| 怎样让缓存压缩接受当前教师校正，并研究真实原始40步？ | [功能拓扑、恢复几何与40步重设计](20261128/topology_geometry_40step/README.md)；包含推导、源码绑定与CPU证书，尚无新GPU质量或速度结果。 |
+
 ## 按问题查历史研究
 
 这些条目保留其当时的模型、输入与评测口径。历史目录中的“下一步”和设备配额对应原任务。它们对解释旧结果仍有用，当下工作的取舍见[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)。
@@ -22,3 +31,4 @@
 | G20 中 Q1r2、ICC、Chipmunk 怎样复现比较？ | [严格复现结果](../reports/20261117/ffnds_strict_reproduction/README.md) · [G20 两条研究线](../reports/20261114/g20_two_track_core/README.md) |
 | 早期少数层的局部改善能否迁移？ | [六站点状态条件 FFN](../reports/20261118/state_conditioned_ffn_operator/README.md) · [全 80 站点状态调制割线](../reports/20261119/state_coupled_secant_ffn_operator/README.md) |
 | 更早的研究目标、队列和审批上下文来自哪里？ | [历史入口的归档映射](../archive/20261121/handoff/README.md) · [历史实验与证据索引](EXPERIMENT_EVIDENCE_INDEX.md) · [逐 scope 状态记录](ACTIVE_RESEARCH.json) |
+
