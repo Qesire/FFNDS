@@ -7,6 +7,8 @@
 
 **2026-11-29 四步推导续篇：**[连续恢复、端点几何与条件缓存边界](20261129/d4_joint_readout_continuation/README.md)独立复核上述结果，给出无需 beta 网格的联合 PRESS 闭式强度、可选 Torch 接口、复用已有最终 latent 的 Gram 工具，以及条件 rank32 / 全坐标低精度的判别条件。
 
+**2026-11-29 接入与表示补充：**[四步续推与统一接口](20261129/d4_recovery_and_conditional_cache/CONTINUATION.md)与上述连续恢复采用同一 eta 方法，补充独立 Cholesky/LOO 核验、raw P 解码合同，以及直接创新码字的等价变换和有限精度构造。
+
 | 要回答的问题 | 先读什么 |
 |---|---|
 | 怎样推导一个读出算子，或从成片反例构造新方法？ | [算子与张量分析](../.agents/skills/operator-tensor-analysis/SKILL.md)可核对轴、收缩、误差传播与执行代价。[主动抽象与问题重构](../.agents/skills/active-abstraction/SKILL.md)可从观测不足的案例提出新的表示和可区分的预测。 |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recompute the frozen D4 dev5 result set; Python standard library only.
 
-Run: python round27_d4/statistics/recompute.py
+Run from repository root: python research/20261129/d4_recovery_and_conditional_cache/statistics/recompute.py
 No network, GPU, repository mutation, or significance claims. Every average
 is source-equal; no composite quality score is constructed. Relative error
 changes are ratios of source means, with per-source ratios also reported.
@@ -374,7 +374,7 @@ lines += ['', '## 决定性逐源证据与取舍', '',
     '- 当前结果给出质量与参考距离；正式配对时延、峰值显存、固定输入恢复缺陷仍需各自执行证据。',
     '- 五来源是统计单位，40 层或 7 指标均未充当独立样本扩充样本量。', '',
     '## 复算', '',
-    '运行 `python round27_d4/statistics/recompute.py`。脚本只读本目录 `source/` 快照，'
+    '在仓库根目录运行 `python research/20261129/d4_recovery_and_conditional_cache/statistics/recompute.py`。脚本只读本目录 `source/` 快照，'
     '输出 CSV 和 JSON；`PROVENANCE.json` 记录每个输入文件的提交固定 URL 和 SHA256。', '',
 ]
 (ROOT / 'FINDINGS.md').write_text('\n'.join(lines))

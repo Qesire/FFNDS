@@ -29,6 +29,9 @@ def main():
     run("runtime/recompute_runtime.py")
     run("methods/verify_two_source_recovery.py")
     run("statistics/review_two_source.py")
+    run("recovery_strength/verify_joint_strength.py")
+    run("runtime_extension/verify_codec_probe_contract.py")
+    run("conditional_gauge/verify_gauge.py")
     with tempfile.TemporaryDirectory(prefix="ffnds_d4_cal_") as directory:
         root = Path(directory)
         for item in json.loads((ROOT / "CAL_READER_BUNDLE.json").read_text())["files"]:

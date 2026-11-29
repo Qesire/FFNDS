@@ -71,4 +71,4 @@ DID = (INT8 decoded − INT8 sidecar) − (C64 decoded − C64 sidecar)。平均
 
 ## 复算
 
-运行 `python round27_d4/statistics/recompute.py`。脚本只读本目录 `source/` 快照，输出 CSV 和 JSON；`PROVENANCE.json` 记录每个输入文件的提交固定 URL 和 SHA256。
+在仓库根目录运行 `python research/20261129/d4_recovery_and_conditional_cache/statistics/recompute.py`。脚本只读本目录 `source/` 快照，输出 CSV 和 JSON；`PROVENANCE.json` 记录每个输入文件的提交固定 URL 和 SHA256。

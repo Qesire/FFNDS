@@ -1,0 +1,94 @@
+{
+  "status": "PASS_CLOSED_FORM_JOINT_STRENGTH_CPU",
+  "evidence_kind": "SYNTHETIC_ALGEBRA_NOT_WAN_OR_GPU_RESULT",
+  "seed": 20261129,
+  "axes": {
+    "token_rows": 512,
+    "probes": 64,
+    "features": 32,
+    "channels": 128
+  },
+  "alpha": 6.4,
+  "default_strength_interval": [
+    0.0,
+    1.0
+  ],
+  "identity_errors": {
+    "analytic_vs_64_deleted_refits_maxabs": 4.884981308350689e-15,
+    "coefficient_vs_independent_solve_maxabs": 1.7763568394002505e-15,
+    "sidecar_endpoint_loo_maxabs": 5.773159728050814e-15,
+    "decoded_endpoint_loo_maxabs": 5.218048215738236e-15,
+    "closed_eta_vs_deleted_refits_abs": 1.1102230246251565e-16,
+    "quadratic_score_selected_abs": 1.3877787807814457e-16,
+    "quadratic_score_sidecar_abs": 0.0,
+    "quadratic_score_decoded_abs": 2.7755575615628914e-16,
+    "exact_cancellation_eta_minus_one_abs": 0.0,
+    "exact_cancellation_full_readout_maxabs": 0.0,
+    "zero_codec_equals_original_ridge_maxabs": 1.7763568394002505e-15,
+    "nonzero_q_zero_loo_prediction_maxabs": 2.2204460492503126e-16,
+    "zero_prediction_endpoint_score_difference_abs": 2.220446049250313e-16,
+    "rank_deficient_loo_vs_64_refits_maxabs": 5.773159728050814e-15,
+    "wrapper_interpolates_endpoints_real_maxabs": 2.6645352591003757e-15,
+    "wrapper_native_probe_overwrite_maxabs": 0.0,
+    "zero_sigma_codec_coefficient_maxabs": 0.0
+  },
+  "interior_example": {
+    "eta": 0.7961432700803692,
+    "joint_press_mse": 0.12168728585156488,
+    "press_mse_polynomial": {
+      "eta_squared": 1.3372468024955335,
+      "eta_linear": -2.1292800844866235,
+      "constant": 0.9692932905416574
+    },
+    "sidecar_press_mse": 0.9692932905416574,
+    "decoded_press_mse": 0.17726000855056762,
+    "scope": "same P rows and fixed features/target construction; no non-P guarantee"
+  },
+  "rank_deficient_design": {
+    "rank": 31,
+    "eta": 0.804029852200806,
+    "valid_due_to_positive_alpha": true
+  },
+  "zero_codec_tie_eta": 1.0,
+  "exact_cancellation_eta": 1.0,
+  "explicit_wider_interval": {
+    "bounds": [
+      0.0,
+      4.0
+    ],
+    "eta": 1.5095667542822973,
+    "joint_press_mse": 0.7595158327664607
+  },
+  "difference_from_separate_beta": {
+    "gram_eigenvalues": [
+      1.0,
+      9.0
+    ],
+    "alpha": 6.4,
+    "beta": 1.6,
+    "spectral_gain_ratios": [
+      2.8461538461538463,
+      1.4528301886792454
+    ],
+    "best_scalar_coefficient_gap": 0.18344658930244323,
+    "structured_defect_default_eta_residual": 1.5173611609526199,
+    "structured_defect_beta_zero_residual": 1.4493783986558134e-16,
+    "meaning": "One scalar is simpler but does not reproduce general beta-dependent spectral shrinkage."
+  },
+  "fixed_conditions": [
+    "features and target construction are fixed during probe deletion",
+    "alpha=6.4 remains fixed when refitting on 63 rows",
+    "decoded base is fixed; only the codec recovery coefficient is scaled",
+    "the held-out row receives no final native overwrite",
+    "real arithmetic model does not skip or certify production BF16 casts"
+  ],
+  "remaining_evidence": [
+    "same-input non-P/tail replay",
+    "closed-loop generated videos",
+    "production FP32/BF16 numerical behavior and measured cost"
+  ],
+  "source_sha256": {
+    "joint_strength.py": "1b8c74785be330ab3f8af3f939f55414ebedba095215a878925f35465b5bb39f",
+    "verify_joint_strength.py": "0b19962d1ad79024b92e83dbb00aebeb95d94943be60bc61ac943006941f2a5d"
+  }
+}

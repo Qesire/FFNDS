@@ -22,3 +22,13 @@
 候选 B：已有历史特征包含可用于解码的条件信息；把码字预算分配给条件创新，可以减少额外状态。该命题需要真实条件谱、同预算独立表示、相同部署舍入与完整构建/命中成本对照。
 
 现阶段结论为“本框架中新构造、数学和 CPU 参考已建立”；真实效果与领域级新颖性继续由上述有区分力证据约束。
+
+## 本轮续推：闭式强度与等价码字
+
+新恢复器固定原 alpha，只沿 `Gamma_r+eta*Gamma_q` 选择 eta。其数学实质可视为相同原底座下两个端点预测的受约束组合，权重由联合留一预测误差闭式获得。[Breiman, Stacked Regressions (1996), 原文](https://statistics.berkeley.edu/sites/default/files/tech-reports/367.pdf) 第 1 节已经建立用交叉验证预测和约束最小二乘组合预测器的思想；本轮实际读取了作者原文第 1 节。交叉验证混合本身按已有工具归属。
+
+本轮具体结构在于：原误差和追加存储误差来自两种在线可见信息，码字和精确历史 P 可以同时保留；只缩放后者的恢复系数，保持既有 P 原生查询和一次全行读出，并由固定 decoded 底座推出正确联合留一目标。它把已有两个部署接口连成可计算候选，不能由此声称一般 stacking 的新原理或已取得视频收益。[完整推导](CONTINUATION.md)
+
+条件解码的 `(Z,M)->(Z-AT,M+TU^T)` 是直接的矩阵分配律恒等式。新研究问题是选择哪种等价实数表示去量化，以及是否值得相应的两阶段锚点构建；不是将这个恒等式本身登记为新定理。[等价表示证书](conditional_gauge/GAUGE.md)
+
+本轮重新读取 [SparsePR 作者项目页](https://pardistaghavi.github.io/SparsePR-website/) 的 Method，确认其当前调用的精确 probe 和残差重构；重新读取 [ERQ 的 PMLR 原始页面](https://proceedings.mlr.press/v235/zhong24a.html)，确认 Aqer 的 ridge/权重更新机制。以上来源支持组件归属，本轮未重新完整审查 SparsePR v2 全代码或以其性能作为本项目实测。

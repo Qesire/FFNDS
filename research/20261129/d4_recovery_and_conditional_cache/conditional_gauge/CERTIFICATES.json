@@ -1,0 +1,110 @@
+{
+  "status": "PASS_CONDITIONAL_GAUGE_CPU",
+  "evidence_kind": "SYNTHETIC_ALGEBRA_AND_CODE_QUANTIZATION_NOT_WAN_RESULT",
+  "seed": 20261129,
+  "axes": {
+    "tokens": 257,
+    "A_features": 31,
+    "channels": 128,
+    "code_rank": 32
+  },
+  "identity_errors": {
+    "generic_gauge_maxabs": 7.638334409421077e-14,
+    "innovation_code_identity_maxabs": 2.6020852139652106e-14,
+    "innovation_predictor_identity_maxabs": 4.440892098500626e-16,
+    "innovation_decode_identity_maxabs": 1.7763568394002505e-14,
+    "ideal_conditional_exact_reconstruction_maxabs": 4.618527782440651e-14,
+    "actual_code_refit_projection_identity_maxabs": 1.7763568394002505e-15,
+    "actual_code_rhs_contraction_maxabs": 4.547473508864641e-13,
+    "absmax_counterexample_values_maxabs": 1.1102230246251565e-16
+  },
+  "synthetic_favorable_example": {
+    "construction": "C=A M_true + a small rank32 innovation orthogonal to col(A)",
+    "input_precision": "A BF16; C float64 to isolate code quantization; U decoded as BF16",
+    "plain_code_frobenius": 727.6913679343569,
+    "innovation_code_frobenius": 8.499160485536565,
+    "plain_code_absmax": 46.100459950598086,
+    "innovation_code_absmax": 0.3849047368452623,
+    "plain_code_BF16_error_frobenius": 1.2312867839160972,
+    "innovation_code_BF16_error_frobenius": 0.013932346224772782,
+    "plain_decoder_refit_C_error_frobenius": 1.1467871471127566,
+    "innovation_decoder_refit_C_error_frobenius": 0.02113466799897559,
+    "plain_final_BF16_M_FP32_C_error_frobenius": 2.6368420704481683,
+    "innovation_final_BF16_M_FP32_C_error_frobenius": 2.3742383336807005,
+    "scope": "One deliberately favorable synthetic relation; no claim about Wan A/C or final task quality"
+  },
+  "absmax_counterexample": {
+    "A": [
+      [
+        1.0
+      ],
+      [
+        2.0
+      ]
+    ],
+    "Z": [
+      [
+        1.0
+      ],
+      [
+        -1.0
+      ]
+    ],
+    "projected_Z": [
+      [
+        1.2
+      ],
+      [
+        -0.6000000000000001
+      ]
+    ],
+    "energy_before": 2.0000000000000004,
+    "energy_after": 1.8,
+    "absmax_before": 1.0,
+    "absmax_after": 1.2,
+    "meaning": "Lower global Frobenius energy does not ensure smaller absmax for any token group."
+  },
+  "rank": {
+    "prefinal_conditional_rank": 63,
+    "upper_bound": 63,
+    "rank_one_before": [
+      [
+        1.0,
+        1.2
+      ],
+      [
+        1.1,
+        1.32
+      ]
+    ],
+    "rank_one_after_BF16": [
+      [
+        1.0,
+        1.203125
+      ],
+      [
+        1.1015625,
+        1.3203125
+      ]
+    ],
+    "rank_before": 1,
+    "rank_after": 2,
+    "meaning": "Rounding may raise algebraic rank but is deterministic from the same stored state."
+  },
+  "production_shape_additional_cost": {
+    "extra_full_token_A_M0U_TFLOP": 0.1005268992,
+    "extra_small_M0U_TFLOP": 0.0004063232,
+    "persistent_bytes_change": 0,
+    "hit_decoder_width_change": 0,
+    "additional_operations": [
+      "M0 RHS solve using the reusable A factorization",
+      "two-stage write: fit M0 before emitting innovation code",
+      "actual-code defect refit; casting, memory passes, workspace"
+    ],
+    "timing_status": "static arithmetic only; no GPU timing"
+  },
+  "source_sha256": {
+    "GAUGE.md": "98b4cfa1156811f6b70c953303288721db2d9de914bd860ac87d4c1216ef13f7",
+    "verify_gauge.py": "ea74a26ba651d8864fd165b5f95c36ba074e4ece890f97cee93fd8f1926dcbbb"
+  }
+}
