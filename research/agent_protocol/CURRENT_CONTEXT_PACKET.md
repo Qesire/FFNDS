@@ -1,5 +1,15 @@
 # 逐位置锚点联合读出 · 接手说明
 
+## 2026-11-30 当前研究任务
+
+已认可的完整四步研究基线是 **BF16 wide8192＋high OUT-ABS＋low mass-centered OUT-D，C128 BF16、P64、HHLL**；它已有50源完整质量与12源三轮计时。相对Dense4的完整请求速度为1.16721×，五维非劣通过，美学／成像仍为INCONCLUSIVE；相对FFN-only的W，七维非劣通过。[方法族与主基线](../20261129/global_video_review/METHOD_FAMILY_AND_D4_BASELINE.md)
+
+按用户选择，新候选组合 **`wide8192_u0_int8`＋low-attention `C128 INT8 / decoded-P`**。FFN只压输入历史u0，保留BF16 y0、z0k和精确u0-P64；attention让恢复器使用解码C，当前P教师仍为原生。此选择替代上一轮对attention exact-C_P的工作偏好，旧比较证据保持原归属。主历史字段合计33.62343GiB，较M的45.39582GiB少25.93%；联合峰值、速度、质量尚未实测。[完整方案与ICML判断](../20261130/partial_int8_joint/README.md)
+
+已准备同一50源的F10/A01/J11三新臂、J/M和J/Dense4比较、D/M/J的12×3×3计时、独立进程峰值和全片打包。先交付**vbi_1095**，再完成固定50源；没有局部误差通过才生成的门槛。当前状态为**代码与协议准备完成，新增联合视频0**。原生40的1095 m-Hold是独立待执行路线，本轮四步准备不登记为其完成。[执行协议](../20261130/partial_int8_joint/EVALUATION_SPEC.json)
+
+## 既有FFN部署入口与历史证据
+
 默认四步配置使用 BF16 锚点缓存。需要降低峰值显存时可选 `wide8192_all_int8_joined`，三个缓存均用 INT8，W1/W2 保留原生 BF16 大矩阵乘法。学校 A100 的同卡十片中，两种方法整片均值分别为 37.900 和 37.935 秒，FFN 含后处理分别为 4.832 和 4.814 秒。单独运行的峰值分别为 47.57 和 32.77 GiB。[研究记录与逐片表](../../reports/20261123/wide8192-cache/README.md)
 
 四步成片默认采用 [`wide8192`](../../tools/ffnds_fourstep/README.md)。学校 A100 三个开发来源、每源两对，整片较原生 Dense 平均省 5.04%，六对节省时间的中位数为 1.437 秒。[逐次计时](../../reports/20261122/fourstep-wide8192-185220/timing.json)

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "scope": "SYNTHETIC_FP64_IDENTITY_CHECKS_ONLY",
+  "seed": 20261130,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "source_sha256": "7c43da0c023d1a55dd432ce6ddeb9952cbffe7c10e31e92015278a79efaa42b2",
+  "real_model_tensors_used": false,
+  "quantization_codec_executed": false,
+  "intermediate_or_final_casts_simulated": false,
+  "GPU_or_video_executed": false,
+  "fit_search_or_grid": false,
+  "ffn": {
+    "formula": "deltaY = H E (-A0 + J diag(g) V)",
+    "shapes": {
+      "tokens": 19,
+      "channels": 7,
+      "selected": 5,
+      "rank": 3,
+      "probes": 4
+    },
+    "exact_P_fit_fields_bitwise_unchanged": {
+      "base": true,
+      "q": true,
+      "x": true,
+      "target": true,
+      "gain": true,
+      "coeff": true
+    },
+    "probe_output_difference_max_abs": 0.0,
+    "identity": {
+      "max_abs_residual": 6.954614835408268e-16,
+      "expected_frobenius_norm": 0.20803979702516606,
+      "tolerance": 1.0006923921539232e-10,
+      "pass": true
+    },
+    "conditions": "fixed U, original z0k/y0/features/pack, original u0 P sidecar; real-arithmetic readout approximated in FP64"
+  },
+  "attention": {
+    "formula": "deltaY = H (I-KP) E_C D",
+    "shapes": {
+      "tokens": 23,
+      "channels": 6,
+      "features": 4,
+      "probes": 5
+    },
+    "alpha": 6.4,
+    "intercept_regularized": true,
+    "probe_output_difference_max_abs": 0.0,
+    "identity": {
+      "max_abs_residual": 7.095019016745141e-16,
+      "expected_frobenius_norm": 0.3357108793619318,
+      "tolerance": 1.0009112304092384e-10,
+      "pass": true
+    },
+    "conditions": "fixed current input/features/routing/D; both P fits read their actual deployed bases"
+  },
+  "noncontraction": {
+    "construction": "constant feature, one P row, defect only at P, alpha=6.4; no feature extrapolation needed",
+    "tokens": 100,
+    "probes": 1,
+    "alpha": 6.4,
+    "input_defect_norm": 1.0,
+    "input_defect_norm_outside_P": 0.0,
+    "output_difference_norm": 1.3445776177116484,
+    "closed_form_norm": 1.3445776177116484,
+    "amplifies_full_defect_norm": true,
+    "identity": {
+      "max_abs_residual": 0.0,
+      "expected_frobenius_norm": 1.3445776177116484,
+      "tolerance": 1.0013513513513514e-10,
+      "pass": true
+    },
+    "interpretation": "refutes unconditional contraction of the general ridge observer; does not establish this defect geometry in real FFNDS"
+  },
+  "all_checks_passed": true,
+  "limitations": [
+    "FP64 numerical certificates illustrate algebraic identities; their proofs and conditions are in MECHANISM.md.",
+    "No BF16 dub, FP32 roundoff, code/scales, solver, VAE or closed-loop quality are validated.",
+    "The examples do not establish a mechanism or performance advantage on real Wan tensors."
+  ]
+}

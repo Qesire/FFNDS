@@ -2,6 +2,8 @@
 
 从[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)开始。四步默认方法是固定 64 个探针的 [`wide8192`](../tools/ffnds_fourstep/README.md) 逐位置锚点联合读出。下表给出实际计算、独立评价和下一轮对照各自所依赖的材料。11 月 21 日的原始证据使用固定提交链接，切换分支后仍指向同一份实验。[11 月 21 日方法原文](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/当前方法.md)
 
+**2026-11-30 部分INT8 FFN与attention decoded-P组合：**[完整方法、50源评测与ICML潜力](20261130/partial_int8_joint/README.md)找回已接受的`wide8192_u0_int8`，按用户选择组合C128 INT8／decoded-P，主历史字段由45.40降至33.62GiB（静态账本）。已准备F/A/J三新臂50源、D/M/J的12源三轮完整计时、独立峰值和1095优先的完整视频包；新联合视频与GPU结果仍为0。论文判断以完整FFNDS机制和真实质量—速度—显存取舍为对象，纳入SparsePR、Chipmunk、ICC、DisCa及新近缓存压缩工作。
+
 **2026-11-29 方法族与四步基线：**[四步主基线与40步两条路线](20261129/global_video_review/METHOD_FAMILY_AND_D4_BASELINE.md)恢复50源D/W/M主实验和正式计时，明确完整 centered＋wide8192 为本研究四步主基线，INT8 为较小状态的已实测变体；已执行S18整网预测与未完成的40步模块恢复迁移分属不同位置。
 
 **2026-11-29 回到整体与完整视频：**[当前观测、完整生成与第一条 m-Hold 视频](20261129/global_video_review/README.md)接入已完成的260窗坐标回放，恢复“模块内当前观测／整网跳步”两条路线和完整状态分析。已按用户指定将单条真实在线生成改为 **vbi_1095**，复用原生40 Dense／Hold／VGen 的四路全片打包器也已同步。当前工作区没有 GPU、原 stage 或原片，新 m-Hold 视频尚未运行；不再增加局部门作为视频前置条件。
