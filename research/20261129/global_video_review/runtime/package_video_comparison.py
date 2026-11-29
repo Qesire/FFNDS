@@ -4,6 +4,7 @@ Dense/Hold/VGen reuse the published native40 originals, never the D4 cohort's
 old videos. mHold must be a completed single-source closed-loop run. An explicit
 --archived-only mode can package the existing three clips without claiming a
 new method video. The original clips remain byte-identical in the output.
+The fixed source is user-selected vbi_1095, seed 42.
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 FROZEN = REPO / "research/20261129/native40_synthesis/evidence/source"
-SOURCE = "vbi_0632"
+SOURCE = "vbi_1095"
 FAMILIES = dict(dense="n40_dense", hold="n40_flow_hold_s18", vgen="n40_flow_vgen_s18",
                 mhold="n40_flow_mhold_s18")
 
@@ -82,7 +83,10 @@ def condition_binding(receipts, records, catalog_path):
     if len(rows) != 1:
         raise ValueError("Input catalog lacks the fixed source")
     row = rows[0]
-    frozen = read(FROZEN / "COHORT.json")["sources"][0]
+    frozen_rows = [r for r in read(FROZEN / "COHORT.json")["sources"] if r["source_id"] == SOURCE]
+    if len(frozen_rows) != 1:
+        raise ValueError("Frozen cohort lacks the unique user-selected source")
+    frozen = frozen_rows[0]
     if any(row[key] != frozen[key] for key in ("source_id", "source_cluster_id", "seed", "image_sha256", "prompt_sha256")):
         raise ValueError("Input condition differs from the frozen source")
     if digest(Path(row["image_path"])) != row["image_sha256"]:
@@ -261,7 +265,7 @@ def main():
             if not receipt.get("no_shadow_teacher") or not receipt.get("own_closed_loop_history"):
                 raise ValueError("mHold must be the new online candidate, not fixed-window replay")
             if set(receipt["sources"]) != {SOURCE}:
-                raise ValueError("The first-video experiment must contain exactly the fixed source")
+                raise ValueError("The user-selected video experiment must contain exactly vbi_1095")
             if record["condition"]["seed"] != 42:
                 raise ValueError("Wrong candidate seed")
         expected_branches = 80 if name == "dense" else 36
@@ -311,7 +315,7 @@ def main():
     videos = "\n".join(f'<section><h2>{name}</h2><video controls preload="metadata" src="{name}.mp4"></video></section>' for name in roots)
     (args.out/"index.html").write_text('<!doctype html><meta charset="utf-8"><title>Native40 full video comparison</title>'
         '<style>body{font:16px system-ui;max-width:1200px;margin:32px auto;background:#151719;color:#eee}video{width:100%}section{margin:24px 0}a{color:#80bfff}</style>'
-        '<h1>vbi_0632 · seed 42 · all 81 frames</h1><p>Each original retains its full 832×464 content at 16 fps. '
+        f'<h1>{SOURCE} · seed 42 · all 81 frames</h1><p>Each original retains its full 832×464 content at 16 fps. '
         'The comparison adds labels outside the image. This is one development source.</p>'
         '<video controls preload="metadata" src="complete_comparison.mp4"></video>'
         '<p><a href="VIDEO_MANIFEST.json">Verified video manifest</a></p>'+videos)

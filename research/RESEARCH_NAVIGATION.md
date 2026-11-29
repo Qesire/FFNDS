@@ -2,7 +2,9 @@
 
 从[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)开始。四步默认方法是固定 64 个探针的 [`wide8192`](../tools/ffnds_fourstep/README.md) 逐位置锚点联合读出。下表给出实际计算、独立评价和下一轮对照各自所依赖的材料。11 月 21 日的原始证据使用固定提交链接，切换分支后仍指向同一份实验。[11 月 21 日方法原文](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/当前方法.md)
 
-**2026-11-29 回到整体与完整视频：**[当前观测、完整生成与第一条 m-Hold 视频](20261129/global_video_review/README.md)接入已完成的260窗坐标回放，恢复“模块内当前观测／整网跳步”两条路线和完整状态分析。m-Hold 的局部收益较小，不能代替新片；已提供固定 vbi_0632 的单条真实在线生成入口，以及复用原生40 Dense／Hold／VGen 的四路全片打包器。当前工作区没有 GPU、原 stage 或原片，新 m-Hold 视频尚未运行；不再增加局部门作为视频前置条件。
+**2026-11-29 方法族与四步基线：**[四步主基线与40步两条路线](20261129/global_video_review/METHOD_FAMILY_AND_D4_BASELINE.md)恢复50源D/W/M主实验和正式计时，明确完整 centered＋wide8192 为本研究四步主基线，INT8 为较小状态的已实测变体；已执行S18整网预测与未完成的40步模块恢复迁移分属不同位置。
+
+**2026-11-29 回到整体与完整视频：**[当前观测、完整生成与第一条 m-Hold 视频](20261129/global_video_review/README.md)接入已完成的260窗坐标回放，恢复“模块内当前观测／整网跳步”两条路线和完整状态分析。已按用户指定将单条真实在线生成改为 **vbi_1095**，复用原生40 Dense／Hold／VGen 的四路全片打包器也已同步。当前工作区没有 GPU、原 stage 或原片，新 m-Hold 视频尚未运行；不再增加局部门作为视频前置条件。
 
 
 **2026-11-29 四步新评分与方法推导：**[D4 恢复接口、信息保存与条件缓存](20261129/d4_recovery_and_conditional_cache/README.md)复算五源 175 个评分，核对等码字配对与低层容量，并给出分离恢复、条件创新两条 CPU 已验证候选。

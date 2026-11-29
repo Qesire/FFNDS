@@ -1,10 +1,10 @@
-# 首个完整视频：原生 N40 mHold 闭环入口
+# 用户指定 vbi_1095：原生 N40 mHold 完整视频入口
 
 本目录已经完成独立入口、CPU 状态语义核验和原片打包入口。**本轮没有执行新模型生成，也没有取得或打包真实 N40 MP4。** `ENVIRONMENT_CHECK.json` 记录当前工作区没有 GPU、Torch、Slurm 执行器、原始私有输入或 MP4；`CPU_SEMANTICS.json` 只证明小型状态/公式检查通过。学校原始 stage 与已有原片一旦可用，下面的入口只新增一条 mHold 视频。
 
 ## 固定比较与预算
 
-选择冻结 cohort 的第一源 **vbi_0632 / C00066、seed 42**。选择规则使用既有来源顺序；没有按局部 mHold 最优来源挑样。三个已有对照均为真正 Native40 原片，不能替换为 `COHORT.json` 中较早的四步 `dense`。
+按用户指定选择冻结 cohort 中的 **vbi_1095 / C00012、seed 42**（搅拌鸡蛋场景）。运行器与打包器均按 `source_id` 查找来源，不依赖 cohort 排列位置。这次选择不依据局部 mHold 评分。三个已有对照均为真正 Native40 原片，不能替换为 `COHORT.json` 中较早的四步 `dense`。
 
 | 方法 | 完整视频来源 | 原生完整步骤 | cond/uncond 分支 |
 |---|---|---:|---:|
@@ -13,7 +13,7 @@
 | VGen | 既有作业 214751 | 18 | 36 |
 | mHold | 本入口待实际执行 | 18 | 36 |
 
-只生成 mHold 时，新增预算为 **40 个原生 solver 步、18 次完整 guided 查询、36 次 CFG 分支、22 次预测、1 条完整视频**。没有 skip-shadow 教师调用。所有原片为 832×464、81 帧、16 fps；完整时长为 81/16 秒。旧片 MP4、解码 RGB 与 trace 的精确身份在 `EXPECTED_NATIVE40_ORIGINALS.json`。
+只生成 mHold 时，新增预算为 **40 个原生 solver 步、18 次完整 guided 查询、36 次 CFG 分支、22 次预测、1 条完整视频**。没有 skip-shadow 教师调用。所有原片为 832×464、81 帧、16 fps；完整时长为 81/16 秒。该来源 MP4、解码 RGB 与 trace 的精确身份在 `EXPECTED_NATIVE40_ORIGINALS.json`，直接从原 N40 回执的 `vbi_1095` 项提取。此前拟选的 vbi_0632 尚未产生新 mHold 视频，其既有结果仍保留原有来源身份。
 
 `SOURCE_BINDING.json` 将七份依赖固定到 `a6906e8f69aaf3e2e3e80a9fc68bce0dd4942f90`。`run_native40_single.py` 由既有 `runtime_v1/native40_dense.py` 派生，`RUNNER_DIFF.patch` 给出全部差异；原执行器没有被改写。Flow Hold 仍调用原 `native40_flow.GuidedHistory`。像素与端点指标继续调用原 `family_metrics` / `eval_anchor10` 定义。
 
@@ -46,13 +46,13 @@ sigma 来自实际 `scheduler.sigmas[step]`，并与冻结 FP32 sigma 链逐位�
   "$N40_ORIGINAL_STAGE" "$N40_NEW_MHOLD_OUTPUT" --mode mhold
 ```
 
-这些变量须由执行主机绑定到实际位置。输出目录必须为空。成功会生成 `vbi_0632.mp4`、`vbi_0632.safetensors`、`RESULT.json` 和 `OUTPUT.sha256`；只有完整验收结束后 `RESULT.status` 才会变成 `complete`。receipt 保存原 scope、输入目录、源码、分支、真实 dtype、原生 m 对齐检查和输出身份。`instrumented_request_seconds` 是带 trace 的完整请求时长，不能当作干净速度基准。
+这些变量须由执行主机绑定到实际位置。输出目录必须为空。成功会生成 `vbi_1095.mp4`、`vbi_1095.safetensors`、`RESULT.json` 和 `OUTPUT.sha256`；只有完整验收结束后 `RESULT.status` 才会变成 `complete`。receipt 保存原 scope、输入目录、源码、分支、真实 dtype、原生 m 对齐检查和输出身份。`instrumented_request_seconds` 是带 trace 的完整请求时长，不能当作干净速度基准。
 
 可选 `--mode dense` / `--mode hold` 只用于必要时的同源诊断重跑；默认预算复用原三条对照片。原片打包器严格要求旧 Dense/Hold/VGen 与已公布作业和字节哈希相符。
 
 ## 保留完整原片并生成 2×2 对照
 
-每个 root 指向含原 `RESULT.json` 与 `vbi_0632.mp4` 的实际方法目录。打包器核对作业、family、分支、scope、完整 81 帧、MP4 与解码 RGB 哈希，然后保留三或四个逐字节相同的原片。
+每个 root 指向含原 `RESULT.json` 与 `vbi_1095.mp4` 的实际方法目录。打包器核对作业、family、分支、scope、完整 81 帧、MP4 与解码 RGB 哈希，然后保留三或四个逐字节相同的原片。
 
 ```sh
 "$N40_BOUND_PYTHON" "$FFNDS_REPO/research/20261129/global_video_review/runtime/package_video_comparison.py" \

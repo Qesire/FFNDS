@@ -3,6 +3,7 @@
 Original executor is unchanged. This file retains its model, runtime, CFG,
 solver, handoff, trace, and complete-video checks; it selects one source and
 adds an own-trajectory pre-UniC m-hold predictor. No teacher replay is used.
+The fixed source is user-selected vbi_1095, seed 42.
 """
 import argparse
 import hashlib
@@ -42,10 +43,10 @@ def verify_inputs():
             raise ValueError("Frozen input changed: " + row["path"])
 
 
-def main(stage, out, mode="mhold", source="vbi_0632"):
+def main(stage, out, mode="mhold", source="vbi_1095"):
     verify_inputs()
     assert mode in ("dense", "hold", "mhold")
-    assert source == "vbi_0632", "This first-video experiment fixes the cohort's first source"
+    assert source == "vbi_1095", "This video experiment fixes the user-selected source vbi_1095"
     if out.exists() and any(out.iterdir()):
         raise ValueError("Use an empty output directory; do not overwrite an existing run")
     scope = read(stage / "original_scope.json")
@@ -56,8 +57,9 @@ def main(stage, out, mode="mhold", source="vbi_0632"):
     assert [r["source_id"] for r in inputs] == [r["source_id"] for r in cohort["sources"]]
     inputs = [r for r in inputs if r["source_id"] == source]
     assert len(inputs) == 1
-    frozen_source = cohort["sources"][0]
-    assert frozen_source["source_id"] == source
+    frozen_sources = [r for r in cohort["sources"] if r["source_id"] == source]
+    assert len(frozen_sources) == 1
+    frozen_source = frozen_sources[0]
     assert all(inputs[0][key] == frozen_source[key] for key in ("source_id", "source_cluster_id", "seed", "image_sha256", "prompt_sha256"))
     assert contract == read(FROZEN / "NATIVE40_CONTRACT.json")
     assert os.environ["SLURM_JOB_PARTITION"] == "P107-A100"
@@ -127,7 +129,7 @@ def main(stage, out, mode="mhold", source="vbi_0632"):
     receipt = dict(status="running", family_id=family, job=os.environ["SLURM_JOB_ID"],
                    device_oracle_max_absolute_error=device_oracle,
                    contract_sha256=digest(stage / "suite/protocol/NATIVE40_CONTRACT.json"),
-                   spec_sha256=None, experiment="SINGLE_SOURCE_FIRST_COHORT_VIDEO",
+                   spec_sha256=None, experiment="SINGLE_SOURCE_USER_SELECTED_VBI_1095_VIDEO",
                    source_id=source, seed=42, native_steps=sorted(native_steps),
                    predictor_sha256=(digest(Path(__file__).with_name("mhold_history.py")) if mode == "mhold" else
                                      digest(ORIGINAL_RUNTIME / "native40_flow.py") if mode == "hold" else None),

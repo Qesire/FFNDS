@@ -110,6 +110,10 @@ def main():
             assert math.isclose(result['all']['hold_residual_energy_coverage_mean_of_window_ratios'][own_name], published['oracles'][published_name]['explained_hold_error_energy'], abs_tol=1e-12)
         results[sample] = result
     quality = data['N40_QUALITY_SCREEN.json']
+    plan_bytes = (HERE.parent/'runtime/RUN_PLAN.json').read_bytes()
+    plan = json.loads(plan_bytes)
+    selected_source = plan['source']
+    assert selected_source in sources and plan['seed'] == 42
     output = {
         'status': 'COMPLETE_LIGHTWEIGHT_COORDINATE_AUDIT',
         'new_evidence_commit': binding['new_evidence_commit'],
@@ -124,19 +128,20 @@ def main():
             for arm, values in quality.items()
         },
         'first_complete_video_decision': {
-            'source': data['COHORT.json']['sources'][0]['source_id'],
+            'source': selected_source,
             'seed': 42,
-            'selection_reason': 'original cohort first item; not selected by local mHold improvement',
+            'selection_reason': plan['selection'],
+            'execution_plan_sha256': hashlib.sha256(plan_bytes).hexdigest(),
             'new_candidate_video_budget': 1,
-            'existing_complete_controls': ['n40_dense', 'n40_flow_hold_s18'],
+            'existing_complete_controls': ['n40_dense', 'n40_flow_hold_s18', 'n40_flow_vgen_s18'],
             'coordinate_receipts_include_this_new_closed_loop_video': False,
         },
         'decision_boundary': [
             'mHold has zero complete generated videos in these receipts; local replay does not close its quality, recurrence or runtime question.',
             'Different owners supply different visited states. A mean advantage over four fixed owner trajectories is not performance on the mHold-generated state distribution.',
-            'The flow-Hold owner is the nearest existing baseline. The first complete video keeps the cohort first source vbi_0632, whose local mHold source mean regresses slightly.',
+            'The flow-Hold owner is the nearest existing baseline. The first complete video follows the current user-selected source '+selected_source+' recorded in runtime/RUN_PLAN.json; all historical source statistics retain their original identities.',
             'Full historical-Y teacher oracle assesses this history pool at frozen windows, not new histories or all possible representations.',
-            'A complete matched dense/flowHold/mHold video can resolve pipeline behavior for one selected source, but cannot pass a five-source quality or generalization gate.',
+            'A complete matched dense/flowHold/vgen/mHold video can resolve pipeline behavior for one selected source, but cannot pass a five-source quality or generalization gate.',
         ],
     }
     (HERE/'RECOMPUTED.json').write_text(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False)+'\n')

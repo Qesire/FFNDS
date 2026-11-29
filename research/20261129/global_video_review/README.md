@@ -4,6 +4,8 @@
 
 本次已完成整体复核、轻量复算、独立的完整生成入口和四路原片打包器。**当前工作区没有 GPU、学校执行入口、原始私有 stage 或相应 MP4；因此新 m-Hold 视频仍未运行，四路真实视频也尚未打包。** [执行状态与命令](runtime/README.md)、[环境实查](runtime/ENVIRONMENT_CHECK.json)分别列明可执行内容和仍需的实际资产；代码通过 CPU 检查不等于模型生成通过。
 
+**当前补充：**用户将完整视频来源指定为 **vbi_1095 / C00012、seed 42**，生成与打包入口已同步更新。[方法族与四步基线](METHOD_FAMILY_AND_D4_BASELINE.md)进一步恢复50源主实验：完整 centered＋wide8192 已有完整质量与计时依据，可作为本研究的四步主基线；已执行的 Native40 S18 是另一个算法族。
+
 ## 1. 新结果足以收住哪些局部工作
 
 下面的误差均为固定旧轨迹上的 guided-flow 相对 L2。
@@ -80,6 +82,7 @@ flowchart TD
 
 | 工作 | 已有证据 | 在整体研究中的位置 |
 |---|---|---|
+| D4 完整 centered＋wide8192、C128 BF16 | 50源D/W/M三臂150条视频；12源三轮正式配对计时；M/W七维非劣通过 | 本研究四步主基线；相对同四步Dense的速度与质量取舍有完整记录 |
 | D4 C64 / C128-INT8 × exact/decoded P | 四候选各五源完整生成和评分；同 P 下 INT8 的末端误差五源均低于 C64 | 支持“保存信息”与“恢复接口”分别影响结果；参照为冻结四步 FFNDS |
 | D4 联合 PRESS 恢复、A31 条件创新码 | 数学、CPU 和静态容量 | 尚不能宣称新视频保持质量；条件残差的真实统计仍缺 |
 | N40 Dense 与四种 S18 方法 | 五源25条完整视频和评分；四 S18 族原门均未通过 | 现有整片判断的主体；局部回放用于解释这些结果 |
@@ -92,7 +95,7 @@ flowchart TD
 
 ## 5. 立即可执行的最小完整视频对照
 
-固定原 cohort 第一源 **vbi_0632（壁炉火焰）、seed 42**。这一源在新局部回放中略退化，仍按既定顺序选择，不挑局部胜出来源。复用真正 Native40 的 Dense、Flow Hold、VGen 三条原片，只新增一条 m-Hold。旧 `COHORT.json` 的早期“dense”媒体属于四步归档，不能用作 Dense40；实际原片身份固定在 [EXPECTED_NATIVE40_ORIGINALS.json](runtime/EXPECTED_NATIVE40_ORIGINALS.json)。
+按用户指定，完整视频改为 **vbi_1095（搅拌鸡蛋）、C00012、seed 42**，取代先前拟选而尚未生成新片的 vbi_0632。复用真正 Native40 的 Dense、Flow Hold、VGen 三条1095原片，只新增一条 m-Hold；其媒体与trace身份均从1095的原生40回执重新提取。旧 `COHORT.json` 的早期“dense”媒体属于四步归档，不能用作 Dense40；实际原片身份固定在 [EXPECTED_NATIVE40_ORIGINALS.json](runtime/EXPECTED_NATIVE40_ORIGINALS.json)。
 
 | 项目 | 固定执行内容 |
 |---|---|

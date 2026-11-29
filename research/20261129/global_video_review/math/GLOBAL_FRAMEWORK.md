@@ -165,7 +165,7 @@ C_{\rm new\ observation}
 
 新片应回答一个具体问题：**m-Hold在不读取当前teacher、遵守18次原生双CFG与原生40步scheduler时，沿自己的状态闭环生成的视频，相对同源Dense40和已有S18预测片怎样？**它不需要先证明更大的局部优势。
 
-最小对照可固定原cohort第一项vbi_0632、seed42、81帧、832×464、16fps，避免根据新局部收益另挑最好案例。这一源在新skip汇总中并非受益源，正适合如实报告，不应因预期不利排除。若用户明确指定另一原来源则按用户选择；一源仍只是可执行性与个案比较，不是五源普适结论。
+最小对照现按用户指定使用 **vbi_1095 / C00012、seed42、81帧、832×464、16fps**，取代此前拟选但尚未生成新片的vbi_0632。来源选择不改变方法、采样预算和评价定义；一源仍是可执行性与个案比较，不是五源普适结论。
 
 复用同源**原生40**Dense、Hold、VGen视频与final latent作为对照。`COHORT.json`中早期job206224的dense/wide8192条目属于旧四步归档，不能只看“dense”文件名就当作Dense40。应从 [N40_GENERATION_VERIFIED.json](../../native40_synthesis/evidence/source/N40_GENERATION_VERIFIED.json) 取实际原生40媒体与latent身份。
 
