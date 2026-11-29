@@ -50,9 +50,11 @@ def main(stage, out, spec_path=None):
     import imageio_ffmpeg
     from normal_pipeline import build_normal_pipeline
     from runner_video import video_digest
+    from lightx2v.models.schedulers.scheduler import BaseScheduler
     from lightx2v.models.schedulers.wan.scheduler import WanScheduler
     from lightx2v.models.runners.wan.wan_runner import MultiModelStruct
     from lightx2v.models.networks.wan.model import WanModel
+    from lightx2v.utils.envs import GET_DTYPE, GET_SENSITIVE_DTYPE
     from safetensors.torch import save_file
     family = "n40_dense"
     native_steps = set(range(40))
@@ -73,7 +75,7 @@ def main(stage, out, spec_path=None):
     versions = dict(torch=torch.__version__, numpy=np.__version__, imageio_ffmpeg=imageio_ffmpeg.__version__)
     assert versions == scope["runtime_versions"]
     module_hashes = {}
-    for obj in (WanScheduler, MultiModelStruct, WanModel):
+    for obj in (BaseScheduler, WanScheduler, MultiModelStruct, WanModel, GET_DTYPE):
         path = Path(inspect.getfile(obj)).resolve()
         value = digest(path)
         assert value == scope["external_sources_sha256"][str(path)]
@@ -85,6 +87,13 @@ def main(stage, out, spec_path=None):
     dispatch = pipe.runner.model
     scheduler = pipe.runner.scheduler
     assert scheduler.solver_order == 2 and len(dispatch.model) == 2
+    native_dtype = GET_DTYPE()
+    sensitive_dtype = GET_SENSITIVE_DTYPE()
+    casts_between_steps = native_dtype == sensitive_dtype and not scheduler.keep_latents_dtype_in_scheduler
+    latent_boundary = dict(model_dtype=str(native_dtype), sensitive_dtype=str(sensitive_dtype),
+                           keep_scheduler_dtype=scheduler.keep_latents_dtype_in_scheduler,
+                           native_step_pre_cast=casts_between_steps)
+    print("N40_LATENT_BOUNDARY", latent_boundary, flush=True)
     init_s = time.perf_counter() - time_start
     out.mkdir(exist_ok=True)
     receipt = dict(status="running", family_id=family, job=os.environ["SLURM_JOB_ID"],
@@ -93,6 +102,7 @@ def main(stage, out, spec_path=None):
                    spec_sha256=digest(spec_path) if spec_path is not None else None,
                    predictor_sha256=digest(Path(__file__).with_name("native40_flow.py")) if spec_path is not None else None,
                    runner_sha256=digest(__file__), module_sha256=module_hashes,
+                   latent_boundary=latent_boundary,
                    scope_sha256=digest(stage / "original_scope.json"), model_init_s=init_s,
                    measurement="instrumented_quality_full_request", sources={})
     save(out / "RESULT.json", receipt)
@@ -105,6 +115,7 @@ def main(stage, out, spec_path=None):
         assert row["seed"] == 42 and digest(row["image_path"]) == row["image_sha256"]
         assert hashlib.sha256(row["prompt"].encode()).hexdigest() == row["prompt_sha256"]
         traces = {"latent_before": [], "guided": [], "latent_after": []}
+        before_dtypes, after_dtypes = [], []
         experts, branches, timesteps, sigmas, prediction = [], [], [], [], []
         history = GuidedHistory(kind, rank) if spec_path is not None else None
         forecast = None
@@ -120,6 +131,7 @@ def main(stage, out, spec_path=None):
                 torch.testing.assert_close(torch.tensor(sigmas), torch.tensor(contract["solver_sigmas_FP32"]), rtol=0, atol=1e-7)
             assert float(scheduler.sample_guide_scale) == 3.5
             experts.append(("high", "low")[dispatch.cur_model_index])
+            before_dtypes.append(scheduler.latents.dtype)
             traces["latent_before"].append(scheduler.latents.detach().float().cpu().clone())
             return result
 
@@ -159,6 +171,7 @@ def main(stage, out, spec_path=None):
                 history.observe(contract["model_timesteps"][step] / 1000, scheduler.latents, flow)
             traces["guided"].append(flow.detach().float().cpu().clone())
             result = original_post()
+            after_dtypes.append(scheduler.latents.dtype)
             traces["latent_after"].append(scheduler.latents.detach().float().cpu().clone())
             return result
 
@@ -186,7 +199,17 @@ def main(stage, out, spec_path=None):
                 model._infer_cond_uncond = original
         assert experts == contract["expert_schedule"]
         assert branches == [(step, condition) for step in sorted(native_steps) for condition in (True, False)]
-        assert all(torch.equal(a, b) for a, b in zip(traces["latent_after"][:-1], traces["latent_before"][1:], strict=True))
+        rounded_handoffs = []
+        handoffs = zip(traces["latent_after"][:-1], traces["latent_before"][1:],
+                       after_dtypes[:-1], before_dtypes[1:], strict=True)
+        for step, (solver_out, model_in, solver_dtype, model_dtype) in enumerate(handoffs, 1):
+            expected_dtype = native_dtype if casts_between_steps else solver_dtype
+            assert model_dtype == expected_dtype, (step, solver_dtype, model_dtype, expected_dtype)
+            # Apply the native policy to an audit copy only. The pipeline ran untouched.
+            expected_input = solver_out if solver_dtype == model_dtype else solver_out.to(model_dtype).float()
+            assert torch.equal(expected_input, model_in), ("unexpected latent handoff", step, solver_dtype, model_dtype)
+            if not torch.equal(solver_out, model_in):
+                rounded_handoffs.append(step)
         tensors = dict(latents=torch.stack(traces["latent_before"] + traces["latent_after"][-1:]),
                        guided=torch.stack(traces["guided"]))
         assert list(tensors["latents"].shape) == [41, *contract["latent_shape"]]
@@ -196,7 +219,9 @@ def main(stage, out, spec_path=None):
         save_file(tensors, str(trace))
         receipt["sources"][source] = dict(video=video_digest(video, scope["decoded_video_geometry"]),
             trace_sha256=digest(trace), expert_schedule=experts, model_timesteps=timesteps, solver_sigmas=sigmas,
-            native_branches=len(branches), instrumented_request_seconds=wall, predictions=prediction)
+            native_branches=len(branches), instrumented_request_seconds=wall, predictions=prediction,
+            model_input_dtypes=list(map(str, before_dtypes)), solver_output_dtypes=list(map(str, after_dtypes)),
+            audited_handoffs=39, native_rounded_handoff_steps=rounded_handoffs)
         save(out / "RESULT.json", receipt)
         print("N40_SOURCE_COMPLETE", source, flush=True)
     assert all((path.stat().st_size, path.stat().st_mtime_ns) == stamp for path, stamp in before.items())
