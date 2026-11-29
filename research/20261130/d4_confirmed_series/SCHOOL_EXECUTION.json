@@ -1,0 +1,35 @@
+{
+  "generation_job": "217764",
+  "scoring_job": "217765",
+  "inputs_sha256": "4beb118084b55bac572f0e0ff4edd861de5906663224032aa641cec493bfa8de",
+  "plan": {
+    "plan_commit": "4ca330a6e9de43a737cc0fc2307673b2f2b50f3b",
+    "sources": [
+      "vbi_0632",
+      "vbi_0016",
+      "vbi_1095",
+      "vbi_0440",
+      "vbi_0616"
+    ],
+    "seed": 42,
+    "warmup_source": "vbi_0392",
+    "arms": [
+      "dense",
+      "wide8192",
+      "centered",
+      "int8_sidecar"
+    ],
+    "frozen_generation_sha256": "83d930ff0498db91d8facd66b0108e020afe7a40e4dbfd3339f13e252a028a9f",
+    "scope": "fresh render verification on the same five development sources; four known methods",
+    "timing": "one warm full request per arm per source, paired by source within a shared-process A100 allocation; render and timing share the same request; synchronized encoders through VAE and MP4 write, symmetric device trace witnesses; no per-layer codec hash or terminal-latent copy inside timer; cold init and four warmups excluded, peak measured in shared process",
+    "budget": {
+      "fresh_quality_videos": 20,
+      "paired_timed_requests": 20,
+      "excluded_warmups": 20,
+      "vbench_source_observations": 140
+    }
+  },
+  "status": "SUBMITTED",
+  "expected_generation_tasks": 5,
+  "quality_vbench_dimensions": 7
+}
