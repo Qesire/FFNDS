@@ -5,6 +5,8 @@
 
 **2026-11-29 四步新评分与方法推导：**[D4 恢复接口、信息保存与条件缓存](20261129/d4_recovery_and_conditional_cache/README.md)复算五源 175 个评分，核对等码字配对与低层容量，并给出分离恢复、条件创新两条 CPU 已验证候选。
 
+**2026-11-29 四步推导续篇：**[连续恢复、端点几何与条件缓存边界](20261129/d4_joint_readout_continuation/README.md)独立复核上述结果，给出无需 beta 网格的联合 PRESS 闭式强度、可选 Torch 接口、复用已有最终 latent 的 Gram 工具，以及条件 rank32 / 全坐标低精度的判别条件。
+
 | 要回答的问题 | 先读什么 |
 |---|---|
 | 怎样推导一个读出算子，或从成片反例构造新方法？ | [算子与张量分析](../.agents/skills/operator-tensor-analysis/SKILL.md)可核对轴、收缩、误差传播与执行代价。[主动抽象与问题重构](../.agents/skills/active-abstraction/SKILL.md)可从观测不足的案例提出新的表示和可区分的预测。 |
@@ -35,6 +37,3 @@
 | G20 中 Q1r2、ICC、Chipmunk 怎样复现比较？ | [严格复现结果](../reports/20261117/ffnds_strict_reproduction/README.md) · [G20 两条研究线](../reports/20261114/g20_two_track_core/README.md) |
 | 早期少数层的局部改善能否迁移？ | [六站点状态条件 FFN](../reports/20261118/state_conditioned_ffn_operator/README.md) · [全 80 站点状态调制割线](../reports/20261119/state_coupled_secant_ffn_operator/README.md) |
 | 更早的研究目标、队列和审批上下文来自哪里？ | [历史入口的归档映射](../archive/20261121/handoff/README.md) · [历史实验与证据索引](EXPERIMENT_EVIDENCE_INDEX.md) · [逐 scope 状态记录](ACTIVE_RESEARCH.json) |
-
-
-
