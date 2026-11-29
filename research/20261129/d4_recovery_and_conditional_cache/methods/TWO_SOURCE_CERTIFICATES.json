@@ -1,0 +1,157 @@
+{
+  "status": "PASS_ALGEBRA_AND_CPU_REFERENCE",
+  "evidence_kind": "SYNTHETIC_NUMERICAL_CERTIFICATE_NOT_MODEL_RUN",
+  "seed": 20261129,
+  "dtype": "float64",
+  "axes": {
+    "token_rows": 512,
+    "probes": 64,
+    "features_with_bias": 32,
+    "output_channels": 128,
+    "c64_channels": 64
+  },
+  "native_deployment_geometry": {
+    "tokens": 31668,
+    "heads": 40,
+    "layers": 40
+  },
+  "alpha": 6.4,
+  "scale_r": 1.7,
+  "identity_errors": {
+    "beta_alpha_equals_decoded_max_abs": 4.440892098500626e-15,
+    "beta_infinity_equals_sidecar_max_abs": 5.329070518200751e-15,
+    "decoded_minus_sidecar_identity_max_abs": 2.609024107869118e-15,
+    "final_probe_overwrite_max_abs": 0.0,
+    "inactive_channel_codec_target_max_abs": 0.0,
+    "one_readout_coefficient_addition_max_abs": 8.326672684688674e-16,
+    "structured_codec_beta_zero_max_abs": 5.062616992290714e-14,
+    "ridge_shrink_identity_max_abs": 1.2434497875801753e-14,
+    "analytic_press_vs_64_refits_max_abs": 5.551115123125783e-17,
+    "joint_press_vs_64_refits_max_abs": 2.220446049250313e-16,
+    "joint_press_preserves_exact_cancellation_max_abs": 0.0,
+    "collision_same_c64_code_max_abs": 7.63226656306785e-16,
+    "collision_same_probe_history_max_abs": 0.0,
+    "collision_no_probe_recovery_max_abs": 0.0
+  },
+  "structured_defect": {
+    "beta_zero_residual_relative_l2": 4.022407467386577e-15,
+    "beta_alpha_residual_relative_l2": 0.5339117427135037,
+    "condition": "defect lies in col(X); X_P full column rank; common current input"
+  },
+  "press": {
+    "selected_beta": 0.4,
+    "candidates": [
+      {
+        "beta": 0.4,
+        "press_mse": 0.007071684769045258,
+        "max_leverage": 0.5569498849466807,
+        "eligible": true
+      },
+      {
+        "beta": 1.6,
+        "press_mse": 0.03265289297633951,
+        "max_leverage": 0.44937138342813177,
+        "eligible": true
+      },
+      {
+        "beta": 6.4,
+        "press_mse": 0.09933644162357805,
+        "max_leverage": 0.2799426218564044,
+        "eligible": true
+      },
+      {
+        "beta": 25.6,
+        "press_mse": 0.18990029736416544,
+        "max_leverage": 0.12483374461346872,
+        "eligible": true
+      },
+      {
+        "beta": 102.4,
+        "press_mse": 0.2677573359357571,
+        "max_leverage": 0.041222591460918216,
+        "eligible": true
+      },
+      {
+        "beta": "infinity",
+        "press_mse": 0.349309692437632,
+        "max_leverage": 0.0,
+        "eligible": true
+      }
+    ],
+    "scope": "codec defect prediction only; no claim of nonprobe/final-quality guarantee"
+  },
+  "joint_press": {
+    "selected_beta_synthetic": 0.4,
+    "candidates": [
+      {
+        "beta": 0.4,
+        "joint_press_mse": 1.1099341864839658,
+        "temporal_press_mse": 1.1041627813744115,
+        "codec_press_mse": 0.007071684769045258,
+        "cross_term": -0.0013002796594908396,
+        "max_codec_leverage": 0.5569498849466807,
+        "eligible": true
+      },
+      {
+        "beta": 1.6,
+        "joint_press_mse": 1.13311564432794,
+        "temporal_press_mse": 1.1041627813744115,
+        "codec_press_mse": 0.03265289297633951,
+        "cross_term": -0.003700030022810813,
+        "max_codec_leverage": 0.44937138342813177,
+        "eligible": true
+      },
+      {
+        "beta": 6.4,
+        "joint_press_mse": 1.197770461319129,
+        "temporal_press_mse": 1.1041627813744115,
+        "codec_press_mse": 0.09933644162357805,
+        "cross_term": -0.005728761678860663,
+        "max_codec_leverage": 0.2799426218564044,
+        "eligible": true
+      },
+      {
+        "beta": 25.6,
+        "joint_press_mse": 1.2876091809846177,
+        "temporal_press_mse": 1.1041627813744115,
+        "codec_press_mse": 0.18990029736416544,
+        "cross_term": -0.006453897753959082,
+        "max_codec_leverage": 0.12483374461346872,
+        "eligible": true
+      },
+      {
+        "beta": 102.4,
+        "joint_press_mse": 1.3652920617498485,
+        "temporal_press_mse": 1.1041627813744115,
+        "codec_press_mse": 0.2677573359357571,
+        "cross_term": -0.006628055560319847,
+        "max_codec_leverage": 0.041222591460918216,
+        "eligible": true
+      },
+      {
+        "beta": "infinity",
+        "joint_press_mse": 1.4467653991945943,
+        "temporal_press_mse": 1.1041627813744115,
+        "codec_press_mse": 0.349309692437632,
+        "cross_term": -0.006707074617449106,
+        "max_codec_leverage": 0.0,
+        "eligible": true
+      }
+    ],
+    "selection_scope": "fixed candidate set; total native-output LOO loss; frozen alpha",
+    "nonprobe_and_video_status": "Requires independent H/tail and closed-loop evidence"
+  },
+  "temporal_codec_cancellation_witness": {
+    "condition": "temporal_target=-codec_target; codec_target=X_P W",
+    "joint_press_selects": 6.4,
+    "beta_alpha_output_error": 0.0,
+    "beta_zero_output_error": 256.2434526639781,
+    "meaning": "Correcting codec error alone can break a useful joint cancellation; joint PRESS preserves it here"
+  },
+  "rank64_information_collision": {
+    "unseen_defect_frobenius": 21.73013747416544,
+    "same_code_and_same_exact_probe_sidecar": true,
+    "interpretation": "P recovery cannot distinguish histories differing in this token/channel direction"
+  },
+  "deployment_status": "CPU_REFERENCE_ONLY_GPU_ROUNDING_KERNEL_TIMING_AND_QUALITY_PENDING"
+}
