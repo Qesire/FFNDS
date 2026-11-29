@@ -76,7 +76,7 @@ def main(stage, out, spec_path=None):
     assert versions == scope["runtime_versions"]
     module_hashes = {}
     for obj in (BaseScheduler, WanScheduler, MultiModelStruct, WanModel, GET_DTYPE):
-        path = Path(inspect.getfile(obj)).resolve()
+        path = Path(inspect.getfile(inspect.unwrap(obj))).resolve()
         value = digest(path)
         assert value == scope["external_sources_sha256"][str(path)]
         module_hashes[obj.__name__] = value
