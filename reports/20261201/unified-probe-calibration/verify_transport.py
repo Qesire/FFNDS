@@ -37,6 +37,26 @@ def test_identifiability():
         same(f3,(1-p2)*z3+p2*v.mean(0)+c2*sig)
 
 
+def test_softmax_top_keys_and_mass_only():
+    values=np.array([[0.],[2.],[1.]])
+    kept=np.array([True,True,False])
+    for rho in (.10,.15):
+        for mixture in (.5,.25):
+            weights=np.array([[(1-rho)*mixture,(1-rho)*(1-mixture),rho]])
+            keys=np.eye(3)
+            query=np.sqrt(3)*np.log(weights)
+            actual=np.exp(query@keys.T/np.sqrt(3))
+            actual/=actual.sum(1,keepdims=True)
+            assert actual[:,kept].min()>actual[:,~kept].max()
+            o,z,*_=decompose(actual,values,kept)
+            same(o-z,0 if mixture==.5 else -rho*.5)
+    kept=np.array([True,False,False])
+    for w,expected in (([.5,.05,.45],.4),([.5,.45,.05],-.4)):
+        o,z,rho,*_=decompose(np.array([w]),np.array([[0.],[-1.],[1.]]),kept)
+        same(rho,.5)
+        same(o-z,expected)
+
+
 def test_drift_and_compression(rng):
     n,k,d=90,23,7
     kept=np.arange(k)%3==1
@@ -71,7 +91,34 @@ def test_drift_and_compression(rng):
         same(r*np.linalg.solve(gram,x_p.T@(target/r)),np.linalg.solve(gram,x_p.T@target))
 
 
+def test_conditional_target_and_affine_readout(rng):
+    # Finite conditional ensemble at a fixed currently observed selected output.
+    n,d=18,4
+    prob=rng.uniform(size=n)
+    prob/=prob.sum()
+    z,mu,sig=rng.normal(size=d),rng.normal(size=d),rng.uniform(.3,2.,size=d)
+    rho=rng.uniform(size=(n,1))
+    c=rng.normal(size=(n,d))+.4*rho
+    output=(1-rho)*z+rho*mu+c*sig
+    mean=(1-prob@rho)*z+(prob@rho)*mu+(prob@c)*sig
+    same(prob@output,mean)
+    observed=rng.normal(size=(n,3))
+    observed[:,2]=observed[:,0]+observed[:,1]
+    centered_p=observed-prob@observed
+    centered_h=output-mean
+    kpp=centered_p.T@(prob[:,None]*centered_p)
+    khp=centered_h.T@(prob[:,None]*centered_p)
+    readout=khp@np.linalg.pinv(kpp)
+    same(readout@kpp,khp)
+    error=centered_h-centered_p@readout.T
+    same(error.T@(prob[:,None]*centered_p),np.zeros_like(khp))
+    trial=centered_p@rng.normal(size=(3,d))
+    same(prob@np.sum((error+trial)**2,axis=1),prob@np.sum(error**2+trial**2,axis=1))
+
+
 if __name__=="__main__":
     test_identifiability()
+    test_softmax_top_keys_and_mass_only()
     test_drift_and_compression(np.random.default_rng(20261201))
-    print("Verified drift identity, indistinguishable old residuals, structured compression and refitted gain.")
+    test_conditional_target_and_affine_readout(np.random.default_rng(20261202))
+    print("Verified transport, counterexamples, fitted gains, conditional output and optimal affine probe readout.")

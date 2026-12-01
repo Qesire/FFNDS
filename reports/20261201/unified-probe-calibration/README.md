@@ -50,3 +50,5 @@ FFN 的遗漏写入是未选通道的非线性余量经第二层权重的投影�
 稀疏残差的探针岭回归已有 SparsePR，跨步保存稠稀残差已有 MC-Sparse，使用历史稠密修正与当前稀疏统计已有 RECAP。ALLOT 也已用终端输出指导层步的稀疏预算。FFNDS 更具体的注意力贡献是研究**按查询运输中心化遗漏写入，再由当步少量原生观测恢复剩余响应**的适用条件与代价。现有推导与受控实验支持这一机制，广泛领先的主张仍需要同模型、同墙钟的完整同行比较。[SparsePR](https://arxiv.org/abs/2608.18484) · [MC-Sparse](https://arxiv.org/abs/2610.06801) · [RECAP](https://arxiv.org/abs/2610.26244) · [ALLOT](https://arxiv.org/abs/2610.29441)
 
 完整运输推导给出旧残差不可辨识的反例、以遗漏概率和中心化写入构造的末步先验，以及重拟合探针后比较两种先验的判据。[推导与反例](COMPACT_TRANSPORT.md) · [数值验证](verify_transport.py)
+
+对分阶段修正和两种历史表示的同种子试验，记录成片指标、稳态开销以及可以保留的结论。[受控修正实验](COMPACT_INTERVENTION.md) · [以探针校正后的写入误差选参](CALIBRATION_OBJECTIVE.md)
