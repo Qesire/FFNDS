@@ -1,18 +1,18 @@
 # 逐位置锚点联合读出 · 接手说明
 
-## 2026-11-30 当前研究任务
+## 2026-12-01 保留的方法
 
-已认可的完整四步研究基线是 **BF16 wide8192＋high OUT-ABS＋low mass-centered OUT-D，C128 BF16、P64、HHLL**；它已有50源完整质量与12源三轮计时。相对Dense4的完整请求速度为1.16721×，五维非劣通过，美学／成像仍为INCONCLUSIVE；相对FFN-only的W，七维非劣通过。[方法族与主基线](../20261129/global_video_review/METHOD_FAMILY_AND_D4_BASELINE.md)
+Wan2.2 I2V 四步的联合主方法是 **J11**。它只量化 FFN 输入历史 u0，保留 BF16 的 y0、z0k 与精确 u0-P64，低噪声 attention 从 INT8 C128 解码后用当步原生探针恢复。M00 是较快的 BF16 联合参照，Dense4 是原生参照。三臂共 50 源、150 条原片，12 个来源各三轮正式计时。J11 对 Dense4 为 1.1743×，对 M00 七项 VBench 非劣，1095 单独测得峰值从 M00 的 64.20 降至 52.43 GiB。相对 Dense4，美学与成像两项的非劣结论仍未确定。48 组人工盲评待评分，F10、A01 消融暂停。[学校主对照](../20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.md)
 
-按用户选择，新候选组合 **`wide8192_u0_int8`＋low-attention `C128 INT8 / decoded-P`**。FFN只压输入历史u0，保留BF16 y0、z0k和精确u0-P64；attention让恢复器使用解码C，当前P教师仍为原生。此选择替代上一轮对attention exact-C_P的工作偏好，旧比较证据保持原归属。主历史字段合计33.62343GiB，较M的45.39582GiB少25.93%；联合峰值、速度、质量尚未实测。[完整方案与ICML判断](../20261130/partial_int8_joint/README.md)
+Wan2.1 T2V 四步以**重校双锚 J11**作为完整方法参照。FFN 保持双锚时可选两种 31 列 attention 历史。预测残差版每片 27.63 秒，较同卡 J11 快 4.48 秒，峰值少 7.39 GiB，三条视频的终端 latent 和 RGB 对 Dense 的偏差均增大。真残差版每片 35.45 秒，较另一组同卡 J11 慢 3.68 秒，峰值少 7.55 GiB。第 258、259 条为开发样本，第 260 条为预先锁定的单条确认。Chipmunk 是外部对照，其四步稳态及评分来自第 258 条单独配对。[新方法与逐片结果](../../reports/20261201/wan21-fourstep-methods/README.md) · [Chipmunk 四步稳态](../20261130/wan21_t2v_distill/CHIPMUNK_STEADY_TIMING.md)
 
-已准备同一50源的F10/A01/J11三新臂、J/M和J/Dense4比较、D/M/J的12×3×3计时、独立进程峰值和全片打包。先交付**vbi_1095**，再完成固定50源；没有局部误差通过才生成的门槛。当前状态为**代码与协议准备完成，新增联合视频0**。原生40的1095 m-Hold是独立待执行路线，本轮四步准备不登记为其完成。[执行协议](../20261130/partial_int8_joint/EVALUATION_SPEC.json)
+统一目录列出各方法的适用模型与证据级别。旧构造的归档表保留停用理由和原报告，原生多步及暂停消融按各自协议追踪。[方法目录](../20261201/methods/README.md) · [旧方法归档](../../archive/20261201/methods/README.md)
 
-## 既有FFN部署入口与历史证据
+## Wan2.2 I2V 的独立 FFN 部署入口与历史证据
 
 默认四步配置使用 BF16 锚点缓存。需要降低峰值显存时可选 `wide8192_all_int8_joined`，三个缓存均用 INT8，W1/W2 保留原生 BF16 大矩阵乘法。学校 A100 的同卡十片中，两种方法整片均值分别为 37.900 和 37.935 秒，FFN 含后处理分别为 4.832 和 4.814 秒。单独运行的峰值分别为 47.57 和 32.77 GiB。[研究记录与逐片表](../../reports/20261123/wide8192-cache/README.md)
 
-四步成片默认采用 [`wide8192`](../../tools/ffnds_fourstep/README.md)。学校 A100 三个开发来源、每源两对，整片较原生 Dense 平均省 5.04%，六对节省时间的中位数为 1.437 秒。[逐次计时](../../reports/20261122/fourstep-wide8192-185220/timing.json)
+独立 FFN 命令行仍默认采用 [`wide8192`](../../tools/ffnds_fourstep/README.md)。学校 A100 三个开发来源、每源两对，整片较原生 Dense 平均省 5.04%，六对节省时间的中位数为 1.437 秒。[逐次计时](../../reports/20261122/fourstep-wide8192-185220/timing.json)
 
 11 月 21 日的成片基线为 **`fast512`，每次近似调用使用固定 64 个真实观测位置**。A100 上复用末端缓冲已获单站提速，该单站记录用于隔离末端读出代价。当前 64 点、固定 128 点和轮换布局的证据都保存在 [PR #61 的固定版本](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/当前方法.md)。按主题查找原表、审片文件和历史方法，见[研究导航](../RESEARCH_NAVIGATION.md)。
 
@@ -45,7 +45,7 @@ git show "2c4aa753761194994ee25ea8caba76a29445912d:reports/20261121/anchored_vid
 
 **原生出片的前提。** 历史 `generate.py` 从封装好的学校 Slurm 作业目录读取 `base.json`、`cohort.json`、`reviewed.json` 及参考运行器，校验配置、图像和提示的哈希。还需要匹配的外部 Wan 模型与蒸馏权重、原始输入图、80 站 CAL 参数包及兼容的 LightX2V/CUDA 环境。先核对实际可用资产和绑定，再决定是否重建同环境。仓库中的运行记录、部署源码、旧环境清单和文件指纹各有用途，单独取出该脚本不能复现成片。[原运行入口](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/work/anchored_scale/generate.py) · [运行回执](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_scale24/RESULT.json)
 
-## 下一步如何判定
+## 11 月 21 日 FFN 工程与探针布局的历史判据
 
 1. **工程。** 固定 64 个坐标，仅切换末端缓冲复用。在同卡同输入、同噪声与同调度下先比对四步预测、四步潜变量和解码 RGB；逐位相符后交错重复计时。分别报告热整片墙钟（含解码、写出）、四步 GPU 事件、峰值显存和首次准备成本。这一对照用于隔离缓冲复用的贡献。[待整片验证的补丁](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/work/anchor_next_perf/reuse_base.patch)
 2. **能力。** 保留原 64 个位置，按相同的额外原生 FFN 行数，对比全局新增点与由首帧指定的动作区域邻点对。两臂使用同图、同提示、同种子。布局只读生成时可见的信息，Dense 跟踪只作事后评分。报同一可见支撑上的方向投影、角差、正交和共同／差分误差、跟踪覆盖、运动补偿纹理变化及代价。像素或局部 MSE 只作辅助。成片用同步盲审核查动作、轮廓与纹理。[已有成片对照](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/budget128/逐片方向与区域实测.md)

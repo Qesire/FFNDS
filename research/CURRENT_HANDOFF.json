@@ -1,11 +1,13 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "context_path": "research/agent_protocol/CURRENT_CONTEXT_PACKET.md",
   "navigation_path": "research/RESEARCH_NAVIGATION.md",
   "evidence_index_path": "research/EXPERIMENT_EVIDENCE_INDEX.md",
   "findings_path": "research/EXPERIMENT_FINDINGS_ATLAS.md",
   "archive_manifest_path": "archive/20261121/handoff/MANIFEST.json",
+  "methods_catalog_path": "research/20261201/methods/README.md",
+  "methods_archive_path": "archive/20261201/methods/README.md",
   "baseline": {
     "method": "wide8192",
     "anchor_cache_dtype": "bfloat16",
@@ -98,11 +100,11 @@
   "open_work": [
     {
       "candidate": "additional probe pairs in a first-frame region",
-      "status": "proposed; compare against equal additional global probe count"
+      "status": "historical I2V FFN-only proposal: compare against equal additional global probe count"
     },
     {
       "candidate": "fixed128 or rotated layout",
-      "status": "development comparisons; no default change"
+      "status": "historical I2V FFN-only development comparisons; fixed P64 retained"
     }
   ],
   "known_case": {
@@ -110,7 +112,7 @@
     "condition": "pan left",
     "decision": "cross-seed human observation recorded; focused investigation deferred"
   },
-  "quality_decision": "User visual review of paired videos",
+  "quality_decision": "Paired original videos, per-source end-to-end metrics, task-appropriate VBench scores, and user visual review",
   "legacy_scope_records": [
     "research/ACTIVE_RESEARCH.json",
     "research/CURRENT_DECISION.json",
@@ -151,21 +153,45 @@
   },
   "active_research_candidate": {
     "method": "wide8192_u0_int8_high_OUT-ABS_low_mass-centered_OUT-D_C128_INT8_decoded-P_P64_HHLL",
-    "status": "PREPARED_NOT_GPU_EXECUTED",
+    "status": "I2V_J11_MAIN_COMPARISON_COMPLETED",
     "requested_by": "user",
     "date": "2026-11-30",
     "report_path": "research/20261130/partial_int8_joint/README.md",
+    "results_path": "research/20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.json",
     "protocol_path": "research/20261130/partial_int8_joint/EVALUATION_SPEC.json",
-    "runner_path": "research/20261130/partial_int8_joint/runtime/run_joint_eval.py",
+    "runner_path": "research/20261130/partial_int8_joint/school_execution/runtime_overlay/runtime/run_joint_eval.py",
+    "execution_instructions_path": "research/20261130/partial_int8_joint/school_execution/MAIN_COMPARISON.md",
+    "selection_path": "research/20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_SELECTION.json",
     "ffn_variant": "wide8192_u0_int8",
     "attention_variant": "C128_INT8_decoded-P",
     "first_full_video_source": "vbi_1095",
-    "new_quality_requests": 150,
+    "original_plan_new_quality_requests": 150,
+    "selected_j11_quality_requests": 50,
+    "paused_ablation_arms": ["F10", "A01"],
     "formal_timing_requests": 108,
     "logical_main_history_gib": 33.623433113098145,
-    "logical_main_history_status": "CALCULATED_NOT_PEAK_MEASURED",
-    "new_joint_videos": 0,
-    "new_joint_quality_scores": 0,
-    "note": "User-selected decoded-P supersedes the previous working preference for an exact C_P sidecar. FFN exact u0 P64 remains. N40 m-Hold 1095 plan remains separate and pending."
+    "logical_main_history_status": "CALCULATED_FROM_TENSOR_SHAPES",
+    "new_joint_videos": 49,
+    "reused_joint_videos": 1,
+    "quality_sources": 50,
+    "new_joint_quality_scores": 350,
+    "human_review": "48 blind pairs packaged; ratings pending",
+    "note": "Wan2.2 I2V four-step joint method J11. M00 remains the BF16 joint reference and Dense4 the native reference. The school receipt records end-to-end timing, actual CUDA peaks and quality separately from the history size."
+  },
+  "wan21_t2v_four_step": {
+    "model": "Wan2.1-T2V-14B LightX2V four-step student",
+    "reference_method": "recalibrated J11, two full FFN and attention anchor steps",
+    "reference_arm": "recal",
+    "native_reference_arm": "dense",
+    "retained_attention_variants": [
+      {"arm": "compact", "role": "speed option with measured quality trade-off", "native_attention_steps": [0], "native_ffn_steps": [0, 2]},
+      {"arm": "pca31", "role": "lower-memory option with measured latency trade-off", "native_attention_steps": [0, 2], "native_ffn_steps": [0, 2]}
+    ],
+    "development_prompt_ids": [258, 259],
+    "confirmation_prompt_ids": [260],
+    "evidence_path": "reports/20261201/wan21-fourstep-methods/README.md",
+    "source_path": "reports/20261201/wan21-fourstep-methods/source/README.md",
+    "external_reference": "Chipmunk, four-step transfer pilot on prompt 258",
+    "external_reference_path": "research/20261130/wan21_t2v_distill/CHIPMUNK_STEADY_TIMING.md"
   }
 }

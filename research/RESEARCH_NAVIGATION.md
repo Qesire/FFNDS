@@ -1,8 +1,12 @@
 # FFNDS 研究导航
 
-从[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)开始。四步默认方法是固定 64 个探针的 [`wide8192`](../tools/ffnds_fourstep/README.md) 逐位置锚点联合读出。下表给出实际计算、独立评价和下一轮对照各自所依赖的材料。11 月 21 日的原始证据使用固定提交链接，切换分支后仍指向同一份实验。[11 月 21 日方法原文](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/当前方法.md)
+按模型和任务查阅[保留方法目录](20261201/methods/README.md)与[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)。Wan2.2 I2V 的独立 FFN 命令行默认使用固定 P64 的 [`wide8192`](../tools/ffnds_fourstep/README.md)。旧方案的停用理由、原始证据与适用范围见[归档目录](../archive/20261201/methods/README.md)。
 
-**2026-11-30 部分INT8 FFN与attention decoded-P组合：**[完整方法、50源评测与ICML潜力](20261130/partial_int8_joint/README.md)找回已接受的`wide8192_u0_int8`，按用户选择组合C128 INT8／decoded-P，主历史字段由45.40降至33.62GiB（静态账本）。已准备F/A/J三新臂50源、D/M/J的12源三轮完整计时、独立峰值和1095优先的完整视频包；新联合视频与GPU结果仍为0。论文判断以完整FFNDS机制和真实质量—速度—显存取舍为对象，纳入SparsePR、Chipmunk、ICC、DisCa及新近缓存压缩工作。
+**2026-12-01 · Wan2.1 T2V 四步。** 重校双锚 J11 为参照，31 列预测残差版与真残差版分别面向速度和显存，均保留双锚 FFN。两条开发视频、一条冻结确认视频和两组同卡完整计时已封存。Chipmunk 保留为外部对照。[T2V 成片与计时](../reports/20261201/wan21-fourstep-methods/README.md) · [Chipmunk 单源实测](20261130/wan21_t2v_distill/CHIPMUNK_STEADY_TIMING.md)
+
+**2026-11-30 · Wan2.2 I2V 四步联合主方法 J11。** Dense4、M00 与 J11 的 50 源质量和 12 源计时均已完成。J11 相对 M00 单片慢 0.346 秒，1095 实测峰值少 11.77 GiB，七项质量非劣。原计划中的 F10、A01 消融暂停，人工盲评待填写。[方法定义](20261130/partial_int8_joint/README.md) · [正式结果](20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.md)
+
+### 既有路线与当时的任务
 
 **2026-11-29 方法族与四步基线：**[四步主基线与40步两条路线](20261129/global_video_review/METHOD_FAMILY_AND_D4_BASELINE.md)恢复50源D/W/M主实验和正式计时，明确完整 centered＋wide8192 为本研究四步主基线，INT8 为较小状态的已实测变体；已执行S18整网预测与未完成的40步模块恢复迁移分属不同位置。
 
