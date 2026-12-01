@@ -1,0 +1,694 @@
+{
+  "study": "Frozen VBench RAFT pre-threshold motion amplitude and paired finished-video scores",
+  "prompts": 3,
+  "seeds_per_prompt": 1,
+  "clips": 27,
+  "pairs_per_clip": 40,
+  "pixels_per_top5_mean": 19968,
+  "units": "original pixels per two frames",
+  "statistic": "Mean of each clip's 40 native VBench top-5%-pixel pair scores, paired with the same source and seed's Dense amplitude; ratio requires Dense > 0.001.",
+  "frozen_precedent": "QUALITY_AND_COST main DEV11; full RAFT-Things, 20 iterations, float32, original OpenCV RGB decode, no optical-flow fallback.",
+  "local_hardware": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "local_libraries": {
+    "torch": "2.8.0+cu126",
+    "opencv": "4.12.0",
+    "numpy": "2.2.6",
+    "cuda": "12.6"
+  },
+  "school_frozen_library_versions": {
+    "torch": "2.7.1+cu118",
+    "vbench": "0.1.5",
+    "numpy": "1.26.4"
+  },
+  "source_code_scope_sha256": "49f2ca2c1499c00d26a18dce2ce234b61d54ff551c60100ec304ec168fa183ff",
+  "checkpoint_sha256": "fcfa4125d6418f4de95d84aec20a3c5f4e205101715a79f193243c186ac9a7e1",
+  "dynamic_degree_source_sha256": "2e93d3a7af38bfbe459c19c9d127894f687424a0bc534dbf7e6571d17b24dff7",
+  "cross_machine_control": {
+    "reference_clips": 1,
+    "mean_amplitude_tolerance_px": 0.01,
+    "absolute_mean_amplitude_difference_px": 6.579160690334263e-05,
+    "max_abs_five_window_difference_px": 0.00021448731422424316,
+    "binary_match": true
+  },
+  "primary_contrast": "structured-current_minus_raw-current",
+  "arms": {
+    "dense": {
+      "clips": 3,
+      "mean_px_per_two_frames": 15.161311312516531,
+      "median_px_per_two_frames": 14.169590675830841,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 1.0,
+      "median_dense_ratio": 1.0,
+      "mean_absolute_difference_to_dense_px": 0.0,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9871584927042325,
+        "motion_smoothness": 0.9836413052823515,
+        "dynamic_degree": 1.0,
+        "imaging_quality": 0.6271274243264532,
+        "aesthetic_quality": 0.6401094396909078
+      },
+      "native_dynamic_positives": 3,
+      "native_dynamic_matches_archived": 3
+    },
+    "recal": {
+      "clips": 3,
+      "mean_px_per_two_frames": 13.291074273983638,
+      "median_px_per_two_frames": 11.868182975053788,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.8597210666677256,
+      "median_dense_ratio": 0.8375812150521342,
+      "mean_absolute_difference_to_dense_px": 1.8702370385328926,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9888065498322248,
+        "motion_smoothness": 0.9840308558781197,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.6363088690989301,
+        "aesthetic_quality": 0.6318620443344116
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    },
+    "compact": {
+      "clips": 3,
+      "mean_px_per_two_frames": 12.181401180227597,
+      "median_px_per_two_frames": 10.28064784705639,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.7895795553975219,
+      "median_dense_ratio": 0.770695767661078,
+      "mean_absolute_difference_to_dense_px": 2.979910132288932,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9863463105012973,
+        "motion_smoothness": 0.9854058553053076,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.634955420945407,
+        "aesthetic_quality": 0.635617216428121
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    },
+    "raw-current": {
+      "clips": 3,
+      "mean_px_per_two_frames": 12.304352259635925,
+      "median_px_per_two_frames": 10.55830090045929,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.7984776887113307,
+      "median_dense_ratio": 0.7761415120520425,
+      "mean_absolute_difference_to_dense_px": 2.8569590528806046,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9863275536646445,
+        "motion_smoothness": 0.9852686727958634,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.634475375830882,
+        "aesthetic_quality": 0.6366526285807291
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    },
+    "structured-current": {
+      "clips": 3,
+      "mean_px_per_two_frames": 12.536980180939038,
+      "median_px_per_two_frames": 10.87673165500164,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.814268061543407,
+      "median_dense_ratio": 0.789577215373909,
+      "mean_absolute_difference_to_dense_px": 2.624331131577492,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.986307680234313,
+        "motion_smoothness": 0.9846951250813939,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.6350994047314051,
+        "aesthetic_quality": 0.6269354422887167
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    },
+    "ridge31": {
+      "clips": 3,
+      "mean_px_per_two_frames": 12.24995093693336,
+      "median_px_per_two_frames": 10.47491326779127,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.7940835008292596,
+      "median_dense_ratio": 0.7692202867339912,
+      "mean_absolute_difference_to_dense_px": 2.911360375583172,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9859401150296132,
+        "motion_smoothness": 0.9853114369156227,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.6340450928927449,
+        "aesthetic_quality": 0.6368299921353658
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    },
+    "last0": {
+      "clips": 3,
+      "mean_px_per_two_frames": 12.223013935486476,
+      "median_px_per_two_frames": 10.518082004785537,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.7920113578472848,
+      "median_dense_ratio": 0.7625885842655721,
+      "mean_absolute_difference_to_dense_px": 2.9382973770300542,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9864661208043496,
+        "motion_smoothness": 0.9854137384248348,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.634546209421668,
+        "aesthetic_quality": 0.6353502074877421
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    },
+    "refresh2": {
+      "clips": 3,
+      "mean_px_per_two_frames": 12.29120371391376,
+      "median_px_per_two_frames": 10.580595941841603,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.7929092200293023,
+      "median_dense_ratio": 0.7467114741633991,
+      "mean_absolute_difference_to_dense_px": 2.8701075986027704,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9865150850266219,
+        "motion_smoothness": 0.9850089699892376,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.6341352159790542,
+        "aesthetic_quality": 0.6370059251785278
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    },
+    "refresh40": {
+      "clips": 3,
+      "mean_px_per_two_frames": 13.042978341380755,
+      "median_px_per_two_frames": 11.450324842333794,
+      "eligible_dense_ratios": 3,
+      "mean_dense_ratio": 0.8432031704420958,
+      "median_dense_ratio": 0.8080914335701089,
+      "mean_absolute_difference_to_dense_px": 2.118332971135775,
+      "mean_archived_video_scores": {
+        "subject_consistency": 0.9878046597043673,
+        "motion_smoothness": 0.9842012301381556,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.6305870638560857,
+        "aesthetic_quality": 0.6290976802508036
+      },
+      "native_dynamic_positives": 2,
+      "native_dynamic_matches_archived": 3
+    }
+  },
+  "contrasts": {
+    "structured-current_minus_raw-current": {
+      "candidate": "structured-current",
+      "control": "raw-current",
+      "amplitude_px": {
+        "mean": 0.23262792130311225,
+        "median": 0.23979535102844096,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_amplitude_gap_reduction_px": {
+        "mean": 0.23262792130311225,
+        "median": 0.23979535102844096,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "dense_ratio_change": {
+        "mean": 0.0157903728320764,
+        "median": 0.013435703321866554,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_ratio_gap_reduction": {
+        "mean": 0.015790372832076367,
+        "median": 0.013435703321866499,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "relative_amplitude_change_pct": {
+        "mean": 2.0194320172870186,
+        "median": 1.731089384246931,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "within_prompt_smoothness_vs_motion": {
+        "higher_score_lower_amplitude": 0,
+        "lower_score_higher_amplitude": 3,
+        "same_direction": 0,
+        "either_tied": 0
+      },
+      "paired_archive_score_change_pp": {
+        "subject_consistency": {
+          "mean": -0.001987343033157026,
+          "median": 0.05037628114222814,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        },
+        "motion_smoothness": {
+          "mean": -0.057354771446949115,
+          "median": -0.04852281624455612,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "dynamic_degree": {
+          "mean": 0.0,
+          "median": 0.0,
+          "higher": 0,
+          "tie": 3,
+          "lower": 0
+        },
+        "imaging_quality": {
+          "mean": 0.06240289005232288,
+          "median": 0.5362388705029808,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        },
+        "aesthetic_quality": {
+          "mean": -0.9717186292012533,
+          "median": -0.606691837310791,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        }
+      }
+    },
+    "compact_minus_recal": {
+      "candidate": "compact",
+      "control": "recal",
+      "amplitude_px": {
+        "mean": -1.1096730937560395,
+        "median": -1.4286788225173943,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      },
+      "absolute_dense_amplitude_gap_reduction_px": {
+        "mean": -1.1096730937560395,
+        "median": -1.4286788225173943,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      },
+      "dense_ratio_change": {
+        "mean": -0.07014151127020374,
+        "median": -0.06829305675778409,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      },
+      "absolute_dense_ratio_gap_reduction": {
+        "mean": -0.07014151127020374,
+        "median": -0.06829305675778408,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      },
+      "relative_amplitude_change_pct": {
+        "mean": -8.131149021153972,
+        "median": -7.25909553578451,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      },
+      "within_prompt_smoothness_vs_motion": {
+        "higher_score_lower_amplitude": 3,
+        "lower_score_higher_amplitude": 0,
+        "same_direction": 0,
+        "either_tied": 0
+      },
+      "paired_archive_score_change_pp": {
+        "subject_consistency": {
+          "mean": -0.24602393309275014,
+          "median": -0.06713502109050307,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "motion_smoothness": {
+          "mean": 0.1374999427187995,
+          "median": 0.15957607335134183,
+          "higher": 3,
+          "tie": 0,
+          "lower": 0
+        },
+        "dynamic_degree": {
+          "mean": 0.0,
+          "median": 0.0,
+          "higher": 0,
+          "tie": 3,
+          "lower": 0
+        },
+        "imaging_quality": {
+          "mean": -0.1353448153523192,
+          "median": -0.08927460658697539,
+          "higher": 1,
+          "tie": 0,
+          "lower": 2
+        },
+        "aesthetic_quality": {
+          "mean": 0.37551720937093097,
+          "median": 0.4820585250854492,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        }
+      }
+    },
+    "structured-current_minus_compact": {
+      "candidate": "structured-current",
+      "control": "compact",
+      "amplitude_px": {
+        "mean": 0.3555790007114397,
+        "median": 0.2743896484374986,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_amplitude_gap_reduction_px": {
+        "mean": 0.3555790007114397,
+        "median": 0.2743896484374986,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "dense_ratio_change": {
+        "mean": 0.02468850614588511,
+        "median": 0.018881447712831054,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_ratio_gap_reduction": {
+        "mean": 0.024688506145885098,
+        "median": 0.018881447712831068,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "relative_amplitude_change_pct": {
+        "mean": 3.2504442865395777,
+        "median": 2.4499223305887385,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "within_prompt_smoothness_vs_motion": {
+        "higher_score_lower_amplitude": 0,
+        "lower_score_higher_amplitude": 3,
+        "same_direction": 0,
+        "either_tied": 0
+      },
+      "paired_archive_score_change_pp": {
+        "subject_consistency": {
+          "mean": -0.0038630266984326,
+          "median": 0.008548051118850708,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        },
+        "motion_smoothness": {
+          "mean": -0.07107302239137692,
+          "median": -0.05376882423642204,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "dynamic_degree": {
+          "mean": 0.0,
+          "median": 0.0,
+          "higher": 0,
+          "tie": 3,
+          "lower": 0
+        },
+        "imaging_quality": {
+          "mean": 0.014398378599818814,
+          "median": 0.42284332087010323,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        },
+        "aesthetic_quality": {
+          "mean": -0.8681774139404297,
+          "median": -0.8727550506591797,
+          "higher": 1,
+          "tie": 0,
+          "lower": 2
+        }
+      }
+    },
+    "raw-current_minus_compact": {
+      "candidate": "raw-current",
+      "control": "compact",
+      "amplitude_px": {
+        "mean": 0.1229510794083275,
+        "median": 0.05660588741302419,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_amplitude_gap_reduction_px": {
+        "mean": 0.1229510794083275,
+        "median": 0.05660588741302419,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "dense_ratio_change": {
+        "mean": 0.008898133313808712,
+        "median": 0.0054457443909644975,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_ratio_gap_reduction": {
+        "mean": 0.008898133313808732,
+        "median": 0.005445744390964569,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "relative_amplitude_change_pct": {
+        "mean": 1.19895580152601,
+        "median": 0.7066010505664799,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "within_prompt_smoothness_vs_motion": {
+        "higher_score_lower_amplitude": 0,
+        "lower_score_higher_amplitude": 3,
+        "same_direction": 0,
+        "either_tied": 0
+      },
+      "paired_archive_score_change_pp": {
+        "subject_consistency": {
+          "mean": -0.0018756836652755737,
+          "median": -0.011797212064268425,
+          "higher": 1,
+          "tie": 0,
+          "lower": 2
+        },
+        "motion_smoothness": {
+          "mean": -0.013718250944427801,
+          "median": -0.01760626643151353,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "dynamic_degree": {
+          "mean": 0.0,
+          "median": 0.0,
+          "higher": 0,
+          "tie": 3,
+          "lower": 0
+        },
+        "imaging_quality": {
+          "mean": -0.04800451145250406,
+          "median": -0.1055444788049753,
+          "higher": 1,
+          "tie": 0,
+          "lower": 2
+        },
+        "aesthetic_quality": {
+          "mean": 0.10354121526082356,
+          "median": 0.1849353313446045,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        }
+      }
+    },
+    "refresh2_minus_compact": {
+      "candidate": "refresh2",
+      "control": "compact",
+      "amplitude_px": {
+        "mean": 0.10980253368616122,
+        "median": 0.2895188093185439,
+        "higher": 2,
+        "tie": 0,
+        "lower": 1
+      },
+      "absolute_dense_amplitude_gap_reduction_px": {
+        "mean": 0.10980253368616122,
+        "median": 0.2895188093185439,
+        "higher": 2,
+        "tie": 0,
+        "lower": 1
+      },
+      "dense_ratio_change": {
+        "mean": 0.0033296646317804153,
+        "median": 0.013839446743109165,
+        "higher": 2,
+        "tie": 0,
+        "lower": 1
+      },
+      "absolute_dense_ratio_gap_reduction": {
+        "mean": 0.003329664631780379,
+        "median": 0.013839446743109107,
+        "higher": 2,
+        "tie": 0,
+        "lower": 1
+      },
+      "relative_amplitude_change_pct": {
+        "mean": 0.4191697295407952,
+        "median": 1.5861832589056268,
+        "higher": 2,
+        "tie": 0,
+        "lower": 1
+      },
+      "within_prompt_smoothness_vs_motion": {
+        "higher_score_lower_amplitude": 0,
+        "lower_score_higher_amplitude": 2,
+        "same_direction": 1,
+        "either_tied": 0
+      },
+      "paired_archive_score_change_pp": {
+        "subject_consistency": {
+          "mean": 0.016877452532448878,
+          "median": -0.003324300050733253,
+          "higher": 1,
+          "tie": 0,
+          "lower": 2
+        },
+        "motion_smoothness": {
+          "mean": -0.03968853160699245,
+          "median": -0.011775188340557019,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "dynamic_degree": {
+          "mean": 0.0,
+          "median": 0.0,
+          "higher": 0,
+          "tie": 3,
+          "lower": 0
+        },
+        "imaging_quality": {
+          "mean": -0.08202049663528221,
+          "median": -0.07947158813476074,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "aesthetic_quality": {
+          "mean": 0.1388708750406901,
+          "median": 0.329822301864624,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        }
+      }
+    },
+    "refresh40_minus_compact": {
+      "candidate": "refresh40",
+      "control": "compact",
+      "amplitude_px": {
+        "mean": 0.8615771611531571,
+        "median": 1.1696769952774044,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_amplitude_gap_reduction_px": {
+        "mean": 0.8615771611531571,
+        "median": 1.1696769952774044,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "dense_ratio_change": {
+        "mean": 0.05362361504457385,
+        "median": 0.05709385683156868,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "absolute_dense_ratio_gap_reduction": {
+        "mean": 0.0536236150445738,
+        "median": 0.057093856831568646,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "relative_amplitude_change_pct": {
+        "mean": 6.891881476440044,
+        "median": 6.543709555273991,
+        "higher": 3,
+        "tie": 0,
+        "lower": 0
+      },
+      "within_prompt_smoothness_vs_motion": {
+        "higher_score_lower_amplitude": 0,
+        "lower_score_higher_amplitude": 3,
+        "same_direction": 0,
+        "either_tied": 0
+      },
+      "paired_archive_score_change_pp": {
+        "subject_consistency": {
+          "mean": 0.1458349203070012,
+          "median": 0.042083412408833176,
+          "higher": 3,
+          "tie": 0,
+          "lower": 0
+        },
+        "motion_smoothness": {
+          "mean": -0.12046251671519552,
+          "median": -0.13093450337533508,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "dynamic_degree": {
+          "mean": 0.0,
+          "median": 0.0,
+          "higher": 0,
+          "tie": 3,
+          "lower": 0
+        },
+        "imaging_quality": {
+          "mean": -0.4368357089321262,
+          "median": -0.4740701369297273,
+          "higher": 1,
+          "tie": 0,
+          "lower": 2
+        },
+        "aesthetic_quality": {
+          "mean": -0.6519536177317301,
+          "median": -0.6453335285186768,
+          "higher": 1,
+          "tie": 0,
+          "lower": 2
+        }
+      }
+    }
+  },
+  "dynamic_flags_matching_school": 27,
+  "limits": "One historical 832x464 exact-file control compares hardware numerics; it is not a uniform error bound. All new clips are 832x480. The five existing calibrated VBench scores are rechecked against original video/generation/scorer hashes; native dynamic degree is also locally recomputed. No human preference or reference motion field accuracy is inferred."
+}
