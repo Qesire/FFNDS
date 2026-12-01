@@ -1,5 +1,7 @@
 # 逐位置锚点联合读出 · 接手说明
 
+最新的[校准与成片汇总](../../reports/20261201/unified-probe-calibration/README.md)汇总 I2V 的 FFN 四格对照、困难来源与 T2V 的嵌套正则和 compact 末步干预。各项证据的样本单位及默认方法取舍见报告结论。
+
 现行算子的输入输出及各版本边界见[方法定义](../../docs/method/DEFINITION.md)。复核公式时使用[推导](../../docs/method/DERIVATION.md)，核对实现的调用边界与锚点生命周期时使用[计算图](../../docs/method/COMPUTATION_GRAPH.md)。
 
 ## 2026-12-01 保留的方法

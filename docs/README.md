@@ -1,5 +1,7 @@
 # 方法、环境与技术文档
 
+两种算子共同恢复的对象、各自的历史以及探针足以确定残差的条件见[统一推导](method/UNIFIED_RECOVERY.md)。Wan2.1 第三步怎样写入预测、第四步能重新拟合几维，见[compact 推导](method/WAN21_COMPACT.md)。
+
 四步 FFNDS 的现行规范有三个独立入口。[方法定义](method/DEFINITION.md)给出各模型的算子、锚点与缓存合同，[数学推导](method/DERIVATION.md)给出有限差分、探针求解及误差项，[计算图](method/COMPUTATION_GRAPH.md)把它们定位到实际执行顺序。版本之间的速度、显存与质量比较见[成片证据](../research/20261201/methods/README.md)。
 
 ## 历史环境与实现记录

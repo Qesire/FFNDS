@@ -4,6 +4,7 @@
 
 | 要核查的主张 | 原始记录或实现 | 比较单位与边界 |
 |---|---|---|
+| FFN 与注意力共同恢复什么，校准能迁移到视频吗？ | [统一推导、校准与成片汇总](../reports/20261201/unified-probe-calibration/README.md) | I2V 的两组四源诊断与 50 源历史。T2V 的三个留一校准折、一个复现提示、两个新提示。 |
 | Wan2.2 I2V 四步联合 J11 在 50 源上如何？ | [学校正式结果](20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.md) | Dense4、M00、J11 配对比较。质量 50 源，稳态 12 源各三轮，独立进程峰值限 1095。F10、A01 消融暂停。 |
 | Wan2.1 T2V 四步的重校双锚 J11 和两种 31 列 attention 如何取舍？ | [新方法、正式计时、原片与评分](../reports/20261201/wan21-fourstep-methods/README.md) | 第 258、259 条开发，第 260 条冻结确认。计时使用第 258 条，每臂独立预热后测三次完整请求，与各自同卡 J11 配对。 |
 | 外部 Chipmunk 在同一四步学生上有何结果？ | [Chipmunk 稳态与评分](20261130/wan21_t2v_distill/CHIPMUNK_STEADY_TIMING.md) | 第 258 条，三次正式计时，质量取首条正式原片。沿用这次四步迁移的比较边界。 |

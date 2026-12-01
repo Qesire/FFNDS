@@ -1,5 +1,7 @@
 # FFNDS 四步算子推导
 
+FFN 与注意力可以从同一个问题引出。固定模型实际到达的输入，先预测所有位置的输出，再用 64 个原生观测估计遗漏写入。见[统一推导与可辨识条件](UNIFIED_RECOVERY.md)和[Wan2.1 compact 的末步读出](WAN21_COMPACT.md)。
+
 本文推导 Wan2.2 I2V 的 BF16 wide8192、联合 J11/M00 与 Wan2.1 T2V 的重校 J11 及两个 31 列备选。每个公式对应一次调用中的一层，行索引表示 latent 时空位置，步号从 0 开始。先固定当前层的输入，推导 FFN 与自注意力各自可恢复的作用，最后把两项误差接回同一个 Transformer 块。两个算子小节的特征矩阵均在各自小节中定义。[方法定义](DEFINITION.md) · [计算图](COMPUTATION_GRAPH.md) · [冻结证据版本](https://github.com/Qesire/FFNDS/tree/83bf9c168d39fa5de0bdd4f4da18e43291bb49df)
 
 ## FFN：从有限差分到 P64 联合校正
