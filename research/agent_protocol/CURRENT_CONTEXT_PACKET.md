@@ -1,5 +1,7 @@
 # 逐位置锚点联合读出 · 接手说明
 
+现行算子的输入输出及各版本边界见[方法定义](../../docs/method/DEFINITION.md)。复核公式时使用[推导](../../docs/method/DERIVATION.md)，核对实现的调用边界与锚点生命周期时使用[计算图](../../docs/method/COMPUTATION_GRAPH.md)。
+
 ## 2026-12-01 保留的方法
 
 Wan2.2 I2V 四步的联合主方法是 **J11**。它只量化 FFN 输入历史 u0，保留 BF16 的 y0、z0k 与精确 u0-P64，低噪声 attention 从 INT8 C128 解码后用当步原生探针恢复。M00 是较快的 BF16 联合参照，Dense4 是原生参照。三臂共 50 源、150 条原片，12 个来源各三轮正式计时。J11 对 Dense4 为 1.1743×，对 M00 七项 VBench 非劣，1095 单独测得峰值从 M00 的 64.20 降至 52.43 GiB。相对 Dense4，美学与成像两项的非劣结论仍未确定。48 组人工盲评待评分，F10、A01 消融暂停。[学校主对照](../20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.md)

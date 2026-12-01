@@ -1,5 +1,7 @@
 # FFNDS 研究导航
 
+查询当前算法，从[方法定义](../docs/method/DEFINITION.md)、[推导](../docs/method/DERIVATION.md)或[执行计算图](../docs/method/COMPUTATION_GRAPH.md)进入。日期目录用于追溯具体实现、队列、原片与评价条件。
+
 按模型和任务查阅[保留方法目录](20261201/methods/README.md)与[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)。Wan2.2 I2V 的独立 FFN 命令行默认使用固定 P64 的 [`wide8192`](../tools/ffnds_fourstep/README.md)。旧方案的停用理由、原始证据与适用范围见[归档目录](../archive/20261201/methods/README.md)。
 
 **2026-12-01 · Wan2.1 T2V 四步。** 重校双锚 J11 为参照，31 列预测残差版与真残差版分别面向速度和显存，均保留双锚 FFN。两条开发视频、一条冻结确认视频和两组同卡完整计时已封存。Chipmunk 保留为外部对照。[T2V 成片与计时](../reports/20261201/wan21-fourstep-methods/README.md) · [Chipmunk 单源实测](20261130/wan21_t2v_distill/CHIPMUNK_STEADY_TIMING.md)

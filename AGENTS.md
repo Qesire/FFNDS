@@ -2,6 +2,8 @@
 
 ## 先确定要延续的结果
 
+需要定位当前 FFN 或注意力的计算时，可分别查[方法定义](docs/method/DEFINITION.md)、[推导](docs/method/DERIVATION.md)和[计算图](docs/method/COMPUTATION_GRAPH.md)。这些入口与日期目录下的冻结实现及成片证据相互链接。
+
 从[当前交接](research/agent_protocol/CURRENT_CONTEXT_PACKET.md)读取默认方法、最新证据和待验证事项。程序读取 [research/CURRENT_HANDOFF.json](research/CURRENT_HANDOFF.json)。[研究导航](research/RESEARCH_NAVIGATION.md)按问题链接到实际代码、结果表和复现实验所需的外部资产。研究分支与默认分支可能处在不同提交，引用实验请记录证据提交和路径。
 
 Wan2.2 I2V 四步 FFN 单模块入口默认使用 [`wide8192`](tools/ffnds_fourstep/README.md)、固定 64 个真实探针、四步高高低低和逐位置锚点。联合成片实验分别使用 I2V J11 和 T2V 重校双锚 J11。复用配置前先按模型和比较对象核对[当前方法表](research/20261201/methods/README.md)，旧名称与后继版本见[方法归档](archive/20261201/methods/README.md)。

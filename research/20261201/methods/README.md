@@ -1,5 +1,7 @@
 # FFNDS 当前方法与成片证据
 
+本页保存截至该日期的版本选择与实测结果。现行的算子合同、公式和执行路径分别维护在[方法定义](../../../docs/method/DEFINITION.md)、[数学推导](../../../docs/method/DERIVATION.md)和[计算图](../../../docs/method/COMPUTATION_GRAPH.md)。
+
 截至 2026-12-01，四步蒸馏模型有三个复现入口。Wan2.2 I2V 的 FFN 单模块默认使用 BF16 `wide8192`。若同时恢复 FFN 与自注意力，I2V 采用 J11，Wan2.1 T2V 采用为该模型重校的双锚 J11。下文的步次按生成顺序从 1 到 4 编号。程序交接文件用从 0 开始的索引。[机器可读的方法、模型与实现](../../CURRENT_HANDOFF.json)
 
 ## 主要方法

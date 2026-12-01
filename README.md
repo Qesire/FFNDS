@@ -2,6 +2,16 @@
 
 FFNDS 在去噪过程中保存按位置对齐的历史响应，并用当前步的少量原生探针恢复 FFN 与自注意力的计算。研究覆盖 Wan2.2 图生视频（I2V）与 Wan2.1 文生视频（T2V）的四步蒸馏模型。各版本的模型、锚点、成片质量与稳态计时见[当前方法表](research/20261201/methods/README.md)。接续实验时可查[接手说明](research/agent_protocol/CURRENT_CONTEXT_PACKET.md)和[机器可读交接记录](research/CURRENT_HANDOFF.json)。
 
+## 当前方法文档
+
+| 要回答的问题 | 独立文档 |
+|---|---|
+| J11 在每一步算什么？I2V、T2V、两个 31 列备选分别保留哪些锚点？ | [方法定义](docs/method/DEFINITION.md) |
+| FFN 的割线与联合读出如何推得？注意力如何运输历史，又如何用当前探针修正？ | [数学推导](docs/method/DERIVATION.md) |
+| 原生算子、当前探针、跨步缓存、门控和残差如何连接？ | [计算图](docs/method/COMPUTATION_GRAPH.md) |
+
+## 已测的四步方法
+
 | 要复现的结果 | 方法与证据 |
 |---|---|
 | Wan2.2 I2V，单独加速 FFN | 默认 `wide8192`，BF16 锚点、固定 64 个探针。3 源、6 对同卡整片计时，相对 Dense 平均省 5.04%。[部署入口](tools/ffnds_fourstep/README.md) |

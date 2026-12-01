@@ -1,4 +1,8 @@
-# 环境与技术文档
+# 方法、环境与技术文档
+
+四步 FFNDS 的现行规范有三个独立入口。[方法定义](method/DEFINITION.md)给出各模型的算子、锚点与缓存合同，[数学推导](method/DERIVATION.md)给出有限差分、探针求解及误差项，[计算图](method/COMPUTATION_GRAPH.md)把它们定位到实际执行顺序。版本之间的速度、显存与质量比较见[成片证据](../research/20261201/methods/README.md)。
+
+## 历史环境与实现记录
 
 本目录按研究过程保留模型配置、运行器、算子实验和诊断记录。接手当前锚点版时，先从[接手说明](../research/agent_protocol/CURRENT_CONTEXT_PACKET.md)核对原生生成所需的权重、输入、CAL 包和运行回执，再按需要查阅历史环境。
 
