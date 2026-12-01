@@ -103,9 +103,87 @@ def compact_readout(rng):
     check(xc.T @ (xc @ w - yc) + eta * (w - prior), np.zeros_like(w))
 
 
+def probe_coverage_and_nested_history(rng):
+    """Test held-row identifiability and the value of history after current observations."""
+    features = rng.normal(size=(23, 4))
+    probes = np.arange(0, 23, 3)
+    held = np.setdiff1d(np.arange(23), probes)
+    transfer = features[held] @ np.linalg.pinv(features[probes])
+    coefficients = rng.normal(size=(4, 5))
+    noise = rng.normal(size=(23, 5))
+    residual = features @ coefficients + noise
+    check(transfer @ residual[probes] - residual[held],
+          transfer @ noise[probes] - noise[held])
+
+    # Two possible worlds agree on every measured row and differ on a held row.
+    hidden = np.zeros_like(residual)
+    hidden[held[0], 0] = 1
+    check((residual + hidden)[probes], residual[probes])
+    assert not np.allclose((residual + hidden)[held], residual[held])
+
+    # Axes are current observation, extra history, repeated outcomes and output channel.
+    weights = rng.uniform(.1, 2., size=(4, 3, 5, 1))
+    weights /= weights.sum()
+    target = rng.normal(size=(4, 3, 5, 7))
+    target += rng.normal(size=(4, 3, 1, 7))
+    mean_current = (weights * target).sum((1, 2), keepdims=True) / weights.sum((1, 2), keepdims=True)
+    mean_full = (weights * target).sum(2, keepdims=True) / weights.sum(2, keepdims=True)
+    error_current = np.sum(weights * (target - mean_current) ** 2)
+    error_full = np.sum(weights * (target - mean_full) ** 2)
+    value = np.sum(weights * (mean_full - mean_current) ** 2)
+    check(error_current - error_full, value)
+    assert value > 0
+    # Even when the true extra information is useful, a fitted increment can point the wrong way.
+    wrong_direction = 2 * mean_current - mean_full
+    check(np.sum(weights * (target - wrong_direction) ** 2) - error_current, 3 * value)
+
+
+def folded_slopes_after_probes(rng):
+    """Build design columns in output space, then check the normal equations after refitting probes."""
+    n, hidden, outputs = 24, 6, 4
+    x_old, x_new = rng.normal(size=(2, n, hidden))
+
+    def even_part(x):
+        return .5 * x * np.tanh(np.sqrt(2 / np.pi) * (x + .044715 * x ** 3))
+
+    check(even_part(x_new), even_part(-x_new))
+    dx = x_new - x_old
+    dh = .5 * dx + even_part(x_new) - even_part(x_old)
+    beta_independent = np.sum(dx * dh, axis=0) / np.sum(dx ** 2, axis=0)
+    check(beta_independent, .5 + np.sum(dx * (even_part(x_new) - even_part(x_old)), axis=0) /
+          np.sum(dx ** 2, axis=0))
+    directions = rng.normal(size=(hidden, outputs))
+    contributions = np.einsum("nj,jd->ndj", dx, directions)
+    design = contributions.reshape(n * outputs, hidden)
+    check(design.T @ design, (dx.T @ dx) * (directions @ directions.T))
+
+    probe = np.arange(0, n, 4)
+    hold = np.setdiff1d(np.arange(n), probe)
+    readout = rng.normal(size=(len(hold), len(probe))) / np.sqrt(len(probe))
+    gate = rng.normal(size=(len(hold), outputs))
+
+    def measured(value):
+        acted = gate * (value[hold] - readout @ value[probe])
+        return np.concatenate((acted.ravel(), np.diff(acted, axis=0).ravel()))
+
+    native_change = dh @ directions
+    target = measured(native_change)
+    columns = np.column_stack([measured(contributions[:, :, j]) for j in range(hidden)])
+    beta, *_ = np.linalg.lstsq(columns, target, rcond=None)
+    check(columns.T @ (columns @ beta - target), np.zeros(hidden))
+    check(target - columns @ beta, measured(native_change - (dx * beta) @ directions))
+    assert np.linalg.norm(target - columns @ beta) < np.linalg.norm(target - columns @ beta_independent)
+    remaining = target - columns @ beta_independent
+    increment = columns[:, 0] * .25
+    check(remaining @ remaining - (remaining - increment) @ (remaining - increment),
+          2 * (remaining @ increment) - increment @ increment)
+
+
 if __name__ == "__main__":
     rng = np.random.default_rng(20261201)
     ffn_and_probes(rng)
     attention_history(rng)
     compact_readout(rng)
-    print("Verified the FFN omission, residualized base change, attention transport and compact fits.")
+    probe_coverage_and_nested_history(rng)
+    folded_slopes_after_probes(rng)
+    print("Verified FFN and attention identities, Compact fits, probe coverage, history value and folded slopes.")
