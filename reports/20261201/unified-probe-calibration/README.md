@@ -58,3 +58,5 @@ FFN 的遗漏写入是未选通道的非线性余量经第二层权重的投影�
 [Wan2.1 单锚 FFN 的剩余非线性、保留量与预测秩](NONLINEAR_GEOMETRY.md)
 
 [首锚写入的跨步保留、方向补偿与九条新成片](ANCHOR_WRITE_COMPENSATION.md)
+
+[把第三步 FFN 的真实输出和新锚拆开：四格干预与配对视频评分](THIRD_STEP_REFRESH.md)
