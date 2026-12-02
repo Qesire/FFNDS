@@ -1,6 +1,6 @@
 {
   "study": "What to retain at one full anchor and what to predict from current input in four-step Wan",
-  "scope": "The previously scored gain intervention changes attention only. The FFN panel comparisons are fixed-input replays.",
+  "scope": "The prior attention-history intervention held the two FFN anchors fixed. The new single-FFN-anchor intervention held Compact attention fixed. The layer-13 and leave-one-prompt-out operator replays have separate designs and denominators.",
   "prior_ffn_leave_one_prompt_out": {
     "checkpoint_sha256": "6b1bb6f418ad21f6f1b4787b6537e9892d7b9f8b5b900f99471d533707cf6ef9",
     "capture_sha256": "c4356d907934fe7492c5ecaa0d62b7b993782f2985dea25f5b8d9bdad6ad70a8",
@@ -1230,5 +1230,330 @@
     },
     "analysis_type": "post-hoc mechanism diagnosis, measures frozen before this remeasurement",
     "protocol_sha256": "d5f1a97cc1cf6bc87eadde3137f1d90225611d898c87f8856b0e881de5950d25"
+  },
+  "single_anchor_ffn_scored_video": {
+    "study": "Wan2.1 four-step FFN single anchor, frozen 0-to-1 parameter transfer",
+    "prompts": 3,
+    "seeds_per_prompt": 1,
+    "unique_new_videos": 3,
+    "archived_matched_references": 6,
+    "reused_prior_sources": true,
+    "geometry": [
+      832,
+      480,
+      81,
+      16
+    ],
+    "aggregation": "Equal weight per source; paired signs use exact equality before display rounding.",
+    "endpoints": "Higher VBench scores are better. Lower distances to same-source Dense are better. Unthresholded RAFT amplitude measures apparent displacement in original pixels per two frames.",
+    "in_track_scores": [
+      "subject_consistency",
+      "motion_smoothness",
+      "dynamic_degree"
+    ],
+    "descriptive_out_of_track_scores": [
+      "imaging_quality",
+      "aesthetic_quality"
+    ],
+    "verification": {
+      "matched_prefix_flow_and_latent_steps": 2,
+      "all_prefixes_match": 3,
+      "ffn_full_sites_candidate": 40,
+      "ffn_full_sites_control": 80,
+      "ffn_exact_p64_sites_candidate": 120,
+      "ffn_exact_p64_sites_control": 80,
+      "attention_full_sites_both": 40,
+      "attention_p64_sites_both": 120,
+      "native_ffn_rows_candidate": 1318080,
+      "native_ffn_rows_control": 2625920,
+      "native_ffn_row_reduction_fraction": 0.49805020716548865,
+      "resident_ffn_anchor_capacity_bytes_both": 26968038400,
+      "frozen_weight_sha256": "fcfa4125d6418f4de95d84aec20a3c5f4e205101715a79f193243c186ac9a7e1",
+      "scope_sha256": "49f2ca2c1499c00d26a18dce2ce234b61d54ff551c60100ec304ec168fa183ff",
+      "dynamic_flags_matching_school": 9
+    },
+    "group_means": {
+      "dense": {
+        "subject_consistency": 0.9871584927042325,
+        "motion_smoothness": 0.9836413052823515,
+        "dynamic_degree": 1.0,
+        "imaging_quality": 0.6271274243264532,
+        "aesthetic_quality": 0.6401094396909078,
+        "motion_px_per_two_frames": 15.161311312516531,
+        "motion_over_source_dense": 1.0,
+        "rgb_rmse": 0.0,
+        "temporal_difference_rgb_mae": 0.0,
+        "final_latent_relative_l2": 0.0,
+        "final_flow_relative_l2": 0.0
+      },
+      "compact": {
+        "subject_consistency": 0.9863463105012973,
+        "motion_smoothness": 0.9854058553053076,
+        "dynamic_degree": 0.6666666666666666,
+        "imaging_quality": 0.634955420945407,
+        "aesthetic_quality": 0.635617216428121,
+        "motion_px_per_two_frames": 12.181401180227597,
+        "motion_over_source_dense": 0.7895795553975219,
+        "rgb_rmse": 0.1904334472376703,
+        "temporal_difference_rgb_mae": 0.04785270389595029,
+        "final_flow_relative_l2": 0.42813286077411017,
+        "final_latent_relative_l2": 0.5437276205674135
+      },
+      "one-ffn-high": {
+        "subject_consistency": 0.9732892914364735,
+        "motion_smoothness": 0.9789101408931851,
+        "dynamic_degree": 0.3333333333333333,
+        "imaging_quality": 0.6033188495714478,
+        "aesthetic_quality": 0.5649656852086385,
+        "motion_px_per_two_frames": 11.249523942669233,
+        "motion_over_source_dense": 0.6922351987486347,
+        "rgb_rmse": 0.2201299130202096,
+        "temporal_difference_rgb_mae": 0.04961799599675385,
+        "final_flow_relative_l2": 0.531959482449886,
+        "final_latent_relative_l2": 0.6644671309943585
+      }
+    },
+    "score_contrast": {
+      "subject_consistency": {
+        "mean_pp": -1.3057019064823778,
+        "median_pp": -0.848566815257068,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      },
+      "motion_smoothness": {
+        "mean_pp": -0.6495714412122525,
+        "median_pp": -0.14045231357099341,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      },
+      "dynamic_degree": {
+        "mean_pp": -33.333333333333336,
+        "median_pp": 0.0,
+        "higher": 0,
+        "tie": 2,
+        "lower": 1
+      },
+      "imaging_quality": {
+        "mean_pp": -3.163657137395918,
+        "median_pp": 0.4929637202510162,
+        "higher": 2,
+        "tie": 0,
+        "lower": 1
+      },
+      "aesthetic_quality": {
+        "mean_pp": -7.065153121948242,
+        "median_pp": -7.929503917694092,
+        "higher": 0,
+        "tie": 0,
+        "lower": 3
+      }
+    },
+    "endpoint_gap_contrast": {
+      "final_flow_relative_l2": {
+        "mean_reduction": -0.10382662167577593,
+        "median_reduction": -0.11165174852141097,
+        "closer": 0,
+        "tie": 0,
+        "farther": 3
+      },
+      "final_latent_relative_l2": {
+        "mean_reduction": -0.12073951042694496,
+        "median_reduction": -0.1278829423395324,
+        "closer": 0,
+        "tie": 0,
+        "farther": 3
+      },
+      "rgb_rmse": {
+        "mean_reduction": -0.029696465782539334,
+        "median_reduction": -0.02986038738004068,
+        "closer": 0,
+        "tie": 0,
+        "farther": 3
+      },
+      "temporal_difference_rgb_mae": {
+        "mean_reduction": -0.0017652921008035523,
+        "median_reduction": -0.0017157397915095532,
+        "closer": 0,
+        "tie": 0,
+        "farther": 3
+      }
+    },
+    "motion_by_arm": {
+      "dense": {
+        "clips": 3,
+        "mean_px_per_two_frames": 15.161311312516531,
+        "median_px_per_two_frames": 14.169590675830841,
+        "eligible_dense_ratios": 3,
+        "mean_dense_ratio": 1.0,
+        "median_dense_ratio": 1.0,
+        "mean_absolute_difference_to_dense_px": 0.0,
+        "mean_archived_video_scores": {
+          "subject_consistency": 0.9871584927042325,
+          "motion_smoothness": 0.9836413052823515,
+          "dynamic_degree": 1.0,
+          "imaging_quality": 0.6271274243264532,
+          "aesthetic_quality": 0.6401094396909078
+        },
+        "native_dynamic_positives": 3,
+        "native_dynamic_matches_archived": 3
+      },
+      "compact": {
+        "clips": 3,
+        "mean_px_per_two_frames": 12.181401180227597,
+        "median_px_per_two_frames": 10.28064784705639,
+        "eligible_dense_ratios": 3,
+        "mean_dense_ratio": 0.7895795553975219,
+        "median_dense_ratio": 0.770695767661078,
+        "mean_absolute_difference_to_dense_px": 2.979910132288932,
+        "mean_archived_video_scores": {
+          "subject_consistency": 0.9863463105012973,
+          "motion_smoothness": 0.9854058553053076,
+          "dynamic_degree": 0.6666666666666666,
+          "imaging_quality": 0.634955420945407,
+          "aesthetic_quality": 0.635617216428121
+        },
+        "native_dynamic_positives": 2,
+        "native_dynamic_matches_archived": 3
+      },
+      "one-ffn-high": {
+        "clips": 3,
+        "mean_px_per_two_frames": 11.249523942669233,
+        "median_px_per_two_frames": 8.349873968958855,
+        "eligible_dense_ratios": 3,
+        "mean_dense_ratio": 0.6922351987486347,
+        "median_dense_ratio": 0.5892812403678878,
+        "mean_absolute_difference_to_dense_px": 3.9117873698472976,
+        "mean_archived_video_scores": {
+          "subject_consistency": 0.9732892914364735,
+          "motion_smoothness": 0.9789101408931851,
+          "dynamic_degree": 0.3333333333333333,
+          "imaging_quality": 0.6033188495714478,
+          "aesthetic_quality": 0.5649656852086385
+        },
+        "native_dynamic_positives": 1,
+        "native_dynamic_matches_archived": 3
+      }
+    },
+    "paired_motion_contrast": {
+      "candidate": "one-ffn-high",
+      "control": "compact",
+      "amplitude_px": {
+        "mean": -0.9318772375583654,
+        "median": -1.9307738780975345,
+        "higher": 1,
+        "tie": 0,
+        "lower": 2
+      },
+      "absolute_dense_amplitude_gap_reduction_px": {
+        "mean": -0.9318772375583654,
+        "median": -1.9307738780975345,
+        "higher": 1,
+        "tie": 0,
+        "lower": 2
+      },
+      "dense_ratio_change": {
+        "mean": -0.09734435664888717,
+        "median": -0.13626179628398635,
+        "higher": 1,
+        "tie": 0,
+        "lower": 2
+      },
+      "absolute_dense_ratio_gap_reduction": {
+        "mean": -0.09734435664888719,
+        "median": -0.13626179628398638,
+        "higher": 1,
+        "tie": 0,
+        "lower": 2
+      },
+      "relative_amplitude_change_pct": {
+        "mean": -13.359146867902668,
+        "median": -18.780663503130924,
+        "higher": 1,
+        "tie": 0,
+        "lower": 2
+      },
+      "within_prompt_smoothness_vs_motion": {
+        "higher_score_lower_amplitude": 0,
+        "lower_score_higher_amplitude": 1,
+        "same_direction": 2,
+        "either_tied": 0
+      },
+      "paired_archive_score_change_pp": {
+        "subject_consistency": {
+          "mean": -1.3057019064823778,
+          "median": -0.848566815257068,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "motion_smoothness": {
+          "mean": -0.6495714412122525,
+          "median": -0.14045231357099341,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        },
+        "dynamic_degree": {
+          "mean": -33.333333333333336,
+          "median": 0.0,
+          "higher": 0,
+          "tie": 2,
+          "lower": 1
+        },
+        "imaging_quality": {
+          "mean": -3.163657137395918,
+          "median": 0.4929637202510162,
+          "higher": 2,
+          "tie": 0,
+          "lower": 1
+        },
+        "aesthetic_quality": {
+          "mean": -7.065153121948242,
+          "median": -7.929503917694092,
+          "higher": 0,
+          "tie": 0,
+          "lower": 3
+        }
+      }
+    },
+    "screening": {
+      "checks": {
+        "subject_mean_nonnegative": false,
+        "imaging_mean_nonnegative": false,
+        "aesthetic_mean_nonnegative": false,
+        "no_subject_loss_over_half_pp": false,
+        "latent_mean_gap_nonincreasing": false,
+        "rgb_mean_gap_nonincreasing": false,
+        "joint_improvement_at_least_two": false
+      },
+      "all_pass": false,
+      "jointly_better_latent_and_rgb": 0,
+      "worst_subject_change_pp": -2.396814003586778
+    },
+    "request_telemetry": {
+      "mean_traced_seconds_all_three": 42.23662046498308,
+      "median_traced_seconds_all_three": 26.36132868891582,
+      "max_cuda_allocated_gib": 65.90193557739258,
+      "max_cuda_reserved_gib": 66.83203125,
+      "interpretation": "Three timing observations include four-step diagnostic hooks. No paired steady-control timing."
+    }
+  },
+  "single_anchor_ffn_terminal_path": {
+    "prompts": 3,
+    "per_prompt_reconstructed_entries": 8386560,
+    "rebuilt_unequal_elements_total": 0,
+    "mean": {
+      "third_signed_share": 0.1959054375460114,
+      "fourth_signed_share": 0.8040568932862611,
+      "numeric_remainder_signed_share": 3.766916772726505e-05,
+      "relative_third_norm": 0.2131583771844079,
+      "relative_fourth_norm": 0.8084558463748065,
+      "relative_numeric_remainder_norm": 0.007393327112164397,
+      "cos_between_step_terms": 0.873134540031007
+    },
+    "protocol_sha256": "08497b60de41099a9cf34ac7463c0f7271efce26aca3d9a6f405524111e43edc",
+    "meaning": "Observed pathwise signed contributions. Fourth-step velocity includes changed inputs."
   }
 }
