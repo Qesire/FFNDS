@@ -90,3 +90,5 @@ $$
 相同原片的连续光流幅度已用冻结的 RAFT 评分补测。[运动幅度与同源原片的距离](MOTION_IN_FINISHED_VIDEOS.md)。
 
 六段新增原片在相同前三步下的五项评分已完成。与关闭历史相比，按头拟合提高了三个提示的主体分，成像和美学的均值下降。[末步历史增益的配对成片结果](PROFILE_VIDEO_RESULTS.md)。
+
+[首步保留什么、当步怎样恢复，以及 Wan2.1 的单锚 FFN 实验](ANCHOR_ESTIMATION_RECOVERY.md)。
