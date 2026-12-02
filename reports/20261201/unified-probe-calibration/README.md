@@ -52,3 +52,5 @@ FFN 的遗漏写入是未选通道的非线性余量经第二层权重的投影�
 完整运输推导给出旧残差不可辨识的反例、以遗漏概率和中心化写入构造的末步先验，以及重拟合探针后比较两种先验的判据。[推导与反例](COMPACT_TRANSPORT.md) · [数值验证](verify_transport.py)
 
 对分阶段修正和两种历史表示的同种子试验，记录成片指标、稳态开销以及可以保留的结论。[受控修正实验](COMPACT_INTERVENTION.md) · [以探针校正后的写入误差选参](CALIBRATION_OBJECTIVE.md)
+
+[FFNDS 已验证的量、结构、联合与成片目标](ESTABLISHED_FUNCTIONS.md)
