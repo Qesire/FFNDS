@@ -54,3 +54,5 @@ FFN 的遗漏写入是未选通道的非线性余量经第二层权重的投影�
 对分阶段修正和两种历史表示的同种子试验，记录成片指标、稳态开销以及可以保留的结论。[受控修正实验](COMPACT_INTERVENTION.md) · [以探针校正后的写入误差选参](CALIBRATION_OBJECTIVE.md)
 
 [FFNDS 已验证的量、结构、联合与成片目标](ESTABLISHED_FUNCTIONS.md)
+
+[Wan2.1 单锚 FFN 的剩余非线性、保留量与预测秩](NONLINEAR_GEOMETRY.md)
