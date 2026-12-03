@@ -60,3 +60,5 @@ FFN 的遗漏写入是未选通道的非线性余量经第二层权重的投影�
 [首锚写入的跨步保留、方向补偿与九条新成片](ANCHOR_WRITE_COMPENSATION.md)
 
 [把第三步 FFN 的真实输出和新锚拆开：四格干预与配对视频评分](THIRD_STEP_REFRESH.md)
+
+[Wan2.1 分层设锚的成片复测、计时和跨步存储](LAYER_ANCHORS.md)
