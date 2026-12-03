@@ -64,3 +64,5 @@ FFN 的遗漏写入是未选通道的非线性余量经第二层权重的投影�
 [Wan2.1 分层设锚的成片复测、计时和跨步存储](LAYER_ANCHORS.md)
 
 [FFNDS 知识记录 · 已验证的机制、成片反例与单锚设计](ANCHOR_KNOWLEDGE.md)
+
+[FFNDS 四步视频生成的方法推导与实验证据](FFNDS_METHODS_AND_EVIDENCE.md)
