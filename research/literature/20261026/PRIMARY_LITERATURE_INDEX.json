@@ -29,7 +29,10 @@
     "frame_token_step": "帧级/token级时空分配、缓存与代价",
     "sensitivity_model_reduction": "状态与下游敏感度降阶",
     "diffusion_sensitivity_recovery": "扩散模型敏感度恢复",
-    "diffusion_projection_compression": "扩散投影压缩与恢复"
+    "diffusion_projection_compression": "扩散投影压缩与恢复",
+    "native_architecture": "Native architecture and VAE",
+    "distillation_foundations": "Distillation objective foundations",
+    "motion_causality": "Motion causal intervention"
   },
   "records": [
     {
@@ -45,7 +48,17 @@
       "physical_action": "conceptual interpretation",
       "training": "none",
       "wan_specific_discriminator": "Video FFN value vectors may be features in superposition rather than one neuron/semantic role",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L01",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.w1",
+          "ffn.w2"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L02",
@@ -60,7 +73,18 @@
       "physical_action": "representation analysis",
       "training": "none",
       "wan_specific_discriminator": "Do not assume individual Wan GELU neurons equal independent scene features",
-      "reading_depth": "AUTHOR_TECHNICAL_BODY"
+      "reading_depth": "AUTHOR_TECHNICAL_BODY",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L02",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "ffn.activation",
+          "ffn.w2"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L03",
@@ -75,7 +99,21 @@
       "physical_action": "sparse inference on adapted LLM",
       "training": "new model training",
       "wan_specific_discriminator": "CETT/PPL quality and ReLU/SiLU trends do not transfer unmodified to Wan tanh-GELU",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L03",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.activation",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L04",
@@ -90,7 +128,31 @@
       "physical_action": "static slim matrices plus bias",
       "training": "no retraining",
       "wan_specific_discriminator": "Selected original nonlinear columns + fitted residual readout is close to known FLAP/regression principles",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L04",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.w1",
+          "ffn.w2"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L04"
+          }
+        ]
+      },
+      "lineage_reading_extension": {
+        "date": "2026-12-04",
+        "source": {
+          "url": "https://arxiv.org/html/2312.11983v1",
+          "scope": "Methodology Eq2–6; Experimental settings and Tables1–2 visible ranges",
+          "reading": "new_primary_method_read"
+        },
+        "prior_reading_depth_preserved": true
+      }
     },
     {
       "id": "L05",
@@ -105,7 +167,31 @@
       "physical_action": "weight sparse",
       "training": "no retraining",
       "wan_specific_discriminator": "Weight-activation score is not guaranteed functional necessity or GPU speed in four-step I2V",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L05",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.w1",
+          "ffn.w2"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L05"
+          }
+        ]
+      },
+      "lineage_reading_extension": {
+        "date": "2026-12-04",
+        "source": {
+          "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/14c856c7a41297804de4c4890e846b25-Paper-Conference.pdf",
+          "scope": "Section3 Eq1–3 Algorithm1 N:M paragraph; Section4 setup",
+          "reading": "new_primary_method_read"
+        },
+        "prior_reading_depth_preserved": true
+      }
     },
     {
       "id": "L06",
@@ -122,7 +208,25 @@
       "wan_specific_discriminator": "Square orthogonal invariance does not survive arbitrary rectangular truncation. Raw Wan headspan projection is radial-dominated, whereas trained BF remains numerator-dominated. Compare fixed gain with paid dynamic norm completion by actual consumer/depth; terminal sufficient statistics do not cover intermediate attention.",
       "reading_depth": "PRIMARY_SEC3_1_TO3_4_EQ2_THEOREM1_EQ9_SELECTED_AUTHOR_NORM_CODE_RECHECK_20261028",
       "norm_source_recheck": "research/literature/20261028/SLICEGPT_NORMALIZATION_AND_TRUNCATION_RECHECK_20261028.json",
-      "route_result_recheck": "research/literature/20261029/ROUTE_REVIEW_PRIMARY_RECHECK_20261029.json"
+      "route_result_recheck": "research/literature/20261029/ROUTE_REVIEW_PRIMARY_RECHECK_20261029.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L06",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "block.ffn_residual",
+          "ffn.gate",
+          "ffn.input",
+          "ffn.w1",
+          "ffn.w2"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L06"
+          }
+        ]
+      }
     },
     {
       "id": "L07",
@@ -137,7 +241,18 @@
       "physical_action": "adaptive FFN sparse",
       "training": "analysis",
       "wan_specific_discriminator": "Diffusion LLM with masked tokens is not a video DiT",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L07",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.activation",
+          "input.request",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L08",
@@ -163,7 +278,23 @@
       "graph_method_reference": "research/literature/20261027/G8_FOUR_METHOD_PRIMARY_GRAPH_AUDIT.md",
       "source_tier_20261027": "SUPERSEDED_BY_PRIMARY_PMLR_METHOD_READ_20261030",
       "primary_method_document": "research/literature/20261029/L08_RT_LYNX_PRIMARY_METHOD_AUDIT_20261030.md",
-      "author_code_search_document": "research/literature/20261030/L08_RT_LYNX_AUTHOR_CODE_SEARCH_20261030.md"
+      "author_code_search_document": "research/literature/20261030/L08_RT_LYNX_AUTHOR_CODE_SEARCH_20261030.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L08",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.activation",
+          "ffn.input",
+          "ffn.w2"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L08"
+          }
+        ]
+      }
     },
     {
       "id": "L09",
@@ -222,6 +353,34 @@
         "mandatory_cal3_adaptation_forward_cap": 30,
         "main_calibration_plus_diagnostic_forward_cap": 96,
         "extended_calibration_plus_diagnostic_forward_cap": 162
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L09",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.activation",
+          "ffn.input",
+          "ffn.w1",
+          "ffn.w2",
+          "state.anchor",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L09"
+          }
+        ]
+      },
+      "lineage_reading_extension": {
+        "date": "2026-12-04",
+        "source": {
+          "url": "https://arxiv.org/html/2506.03275v1",
+          "scope": "Algorithms5–6; AppendixD.1",
+          "reading": "new_primary_method_recheck; pinned_selector_code_audit_inherited"
+        },
+        "prior_reading_depth_preserved": true
       }
     },
     {
@@ -248,7 +407,20 @@
       ],
       "graph_method_reference": "research/literature/20261027/G8_FOUR_METHOD_PRIMARY_GRAPH_AUDIT.md",
       "source_tier_20261027": "ARXIV_V1_PRIMARY_METHOD_EQ1_TO_10",
-      "evidence_reconciliation": "2026-10-27 consolidated source review; see method_review, graph_method_reference and documented original paper ledger"
+      "evidence_reconciliation": "2026-10-27 consolidated source review; see method_review, graph_method_reference and documented original paper ledger",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L10",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "ffn.w1",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L11",
@@ -263,7 +435,19 @@
       "physical_action": "structured and N:M pruning",
       "training": "training free pruning",
       "wan_specific_discriminator": "Hessian/time weighting is its mechanism-derived tool, not a universal semantic objective",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L11",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L12",
@@ -281,7 +465,20 @@
       "reading_depth": "ORIGINAL_V2_SECTIONS_2_TO_6_READ_AUTHOR_CODE_NOT_VERIFIED",
       "method_review": "ORIGINAL_V2_SECTIONS_2_TO_6_READ",
       "code_review": "NOT_VERIFIED",
-      "primary_method_document": "research/literature/20261029/L12_ACTIVATION_CONCENTRATION_PRIMARY_AUDIT_20261030.md"
+      "primary_method_document": "research/literature/20261029/L12_ACTIVATION_CONCENTRATION_PRIMARY_AUDIT_20261030.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L12",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.activation",
+          "ffn.w2",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L13",
@@ -297,7 +494,19 @@
       "training": "small finetuning",
       "wan_specific_discriminator": "Motivates function/quality targets before SSE; does not demonstrate training-free FFN sparsity",
       "reading_depth": "PRIMARY_ARXIV_V1_METHOD_RECOVERY_AND_PINNED_SEARCH_CODE_READ_20261028",
-      "primary_recheck": "research/literature/20261028/LOCAL_STATE_OBJECTIVE_PRIMARY_RECHECK_20261028.json"
+      "primary_recheck": "research/literature/20261028/LOCAL_STATE_OBJECTIVE_PRIMARY_RECHECK_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L13",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "schedule.integrator",
+          "schedule.output_head",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L14",
@@ -327,7 +536,33 @@
         "Fang Wan"
       ],
       "arxiv_id": "2411.19108",
-      "bibliographic_version_20261204": "2411.19108v2"
+      "bibliographic_version_20261204": "2411.19108v2",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L14",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.input",
+          "schedule.step",
+          "state.anchor",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L14"
+          }
+        ]
+      },
+      "lineage_reading_extension": {
+        "date": "2026-12-04",
+        "source": {
+          "url": "https://arxiv.org/html/2411.19108v2",
+          "scope": "Sections3.2–3.3 Eq4–7; Table1 metric header",
+          "reading": "new_primary_method_recheck"
+        },
+        "prior_reading_depth_preserved": true
+      }
     },
     {
       "id": "L15",
@@ -356,6 +591,19 @@
           "G17",
           "G02"
         ]
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L15",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
       }
     },
     {
@@ -371,7 +619,20 @@
       "physical_action": "token cache",
       "training": "training free",
       "wan_specific_discriminator": "Compare old light/background failures and true FFN-level rather than token-only control",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L16",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L17",
@@ -386,7 +647,20 @@
       "physical_action": "block-feature selective cache",
       "training": "training free",
       "wan_specific_discriminator": "FFNDS background lighting failures contradict simplistic background=unimportant rule",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L17",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L18",
@@ -401,7 +675,20 @@
       "physical_action": "feature cache and CFG cache",
       "training": "training free",
       "wan_specific_discriminator": "Current distilled Wan has CFG disabled so only non-CFG parts transfer",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L18",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L19",
@@ -421,7 +708,21 @@
       "code_review": "NOT_CHECKED",
       "method_note": "research/literature/20261026/DIFFSPARSE_PRIMARY_READING.md",
       "evidence_reconciliation": "2026-10-27 consolidated source review; see method_review, graph_method_reference and documented original paper ledger",
-      "graph_method_reference": "research/literature/20261026/FIVE_PAPER_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261026/FIVE_PAPER_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L19",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "block.input",
+          "ffn.readout",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L20",
@@ -436,7 +737,20 @@
       "physical_action": "block-wise cache",
       "training": "training free",
       "wan_specific_discriminator": "Four-step expert schedule may not exhibit multi-step U-shape",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L20",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L21",
@@ -451,7 +765,20 @@
       "physical_action": "dimension-wise hybrid cache",
       "training": "training free as reported",
       "wan_specific_discriminator": "Time interpolation limited by only four steps and expert changes",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L21",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "schedule.integrator",
+          "schedule.output_head",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L22",
@@ -466,7 +793,19 @@
       "physical_action": "multiple stage-dependent sparse networks",
       "training": "training free pruning",
       "wan_specific_discriminator": "Pretraining stages and denoising stages cannot be conflated without source review",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L22",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L23",
@@ -481,7 +820,20 @@
       "physical_action": "tensor layout plus sparse kernel",
       "training": "training free",
       "wan_specific_discriminator": "Attention patterns not FFN masks; borrow discovery→cheap classifier→kernel process",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L23",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L24",
@@ -496,7 +848,20 @@
       "physical_action": "native attention kernel",
       "training": "training free",
       "wan_specific_discriminator": "Do not equate attention pattern stability with GELU output stability",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L24",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L25",
@@ -511,7 +876,19 @@
       "physical_action": "sparse attention blocks",
       "training": "training free",
       "wan_specific_discriminator": "QK interaction has no direct W1/GELU counterpart",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L25",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "input.request",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L26",
@@ -540,7 +917,24 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/SYSTEMS_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/systems_papers.json"
+      "source_record_20261204": "research/literature/20261204/systems_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L26",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.qk_norm_rope",
+          "attn.support",
+          "runtime.layout",
+          "schedule.step"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L26"
+          }
+        ]
+      }
     },
     {
       "id": "L27",
@@ -578,7 +972,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L27",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.head_output",
+          "attn.support",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L27"
+          }
+        ]
+      }
     },
     {
       "id": "L28",
@@ -593,7 +1003,19 @@
       "physical_action": "Calibrate quantization and execute sparse attention with residual reparameterization",
       "training": "distillation",
       "wan_specific_discriminator": "Attention quantization effects and HiF4 FFN Q2 dependencies are not interchangeable",
-      "reading_depth": "PRIMARY_ARXIV_V4_SECTIONS_3_2_3_4_READ_CODE_NOT_REVIEWED_20261028"
+      "reading_depth": "PRIMARY_ARXIV_V4_SECTIONS_3_2_3_4_READ_CODE_NOT_REVIEWED_20261028",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L28",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "legacy.activation_codec",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L29",
@@ -635,7 +1057,26 @@
         "Ziwei Liu"
       ],
       "arxiv_id": "2311.17982",
-      "bibliographic_version_20261204": "2311.17982v1"
+      "bibliographic_version_20261204": "2311.17982v1",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L29",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG08",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "schedule.integrator",
+          "schedule.output_head"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG08"
+          }
+        ]
+      }
     },
     {
       "id": "L30",
@@ -650,7 +1091,24 @@
       "physical_action": "perceptual motion metrics",
       "training": "n/a",
       "wan_specific_discriminator": "Farneback proxy alone cannot support real motion fidelity acceptance",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L30",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG08",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG08"
+          }
+        ]
+      }
     },
     {
       "id": "L31",
@@ -666,7 +1124,19 @@
       "training": "n/a",
       "wan_specific_discriminator": "Whole16 local quantization closure requires unchanged global scale and backend recipe; tensor-amax-derived global scales can couple retained and omitted groups. Pin calibrated versus dynamic global scale, W/A roles, packed layouts and physical tiles; historical SM120 primitive does not prove present full-Wan execution.",
       "reading_depth": "OFFICIAL_FORMAT_GLOBAL_AMAX_LOCAL_SCALE_AND_LAYOUT_RECHECK_20261029",
-      "route_result_recheck": "research/literature/20261029/ROUTE_REVIEW_PRIMARY_RECHECK_20261029.json"
+      "route_result_recheck": "research/literature/20261029/ROUTE_REVIEW_PRIMARY_RECHECK_20261029.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L31",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L32",
@@ -681,7 +1151,19 @@
       "physical_action": "survey only",
       "training": "n/a",
       "wan_specific_discriminator": "Use only as citation discovery; cite original experiments for claims",
-      "reading_depth": "AUTHOR_SURVEY_BODY"
+      "reading_depth": "AUTHOR_SURVEY_BODY",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L32",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "input.request",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L33",
@@ -696,7 +1178,20 @@
       "physical_action": "survey only",
       "training": "n/a",
       "wan_specific_discriminator": "Secondary map not independent evidence for every included result",
-      "reading_depth": "OFFICIAL_ABSTRACT"
+      "reading_depth": "OFFICIAL_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L33",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L34",
@@ -721,7 +1216,21 @@
       "method_review": "ORIGINAL_FULL_ARXIV_V1_METHOD_EQUATIONS_APPENDIX_REVIEWED",
       "original_pdf": "https://arxiv.org/pdf/2607.06631v1",
       "method_equation_audit": "research/literature/20261026/PRIMARY_METHOD_EQUATION_AUDIT_20261027.md",
-      "evidence_reconciliation": "2026-10-27 consolidated source review; see method_review, graph_method_reference and documented original paper ledger"
+      "evidence_reconciliation": "2026-10-27 consolidated source review; see method_review, graph_method_reference and documented original paper ledger",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L34",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "schedule.expert",
+          "schedule.step",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L35",
@@ -761,7 +1270,23 @@
       "literature_audit_20261204": "research/literature/20261204/SYSTEMS_PAPER_AUDIT.md",
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
-      "source_record_20261204": "research/literature/20261204/systems_papers.json"
+      "source_record_20261204": "research/literature/20261204/systems_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L35",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "module.frame_output_interpolation",
+          "module.frame_selection",
+          "schedule.step"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L35"
+          }
+        ]
+      }
     },
     {
       "id": "L36",
@@ -776,7 +1301,21 @@
       "physical_action": "pruned attention width and dynamically skipped blocks",
       "training": "progressive distillation/router optimization",
       "wan_specific_discriminator": "Strong adaptive-depth competitor on I2V Wan; attention head widths not FFN channels; routing training/nontrivial overhead",
-      "reading_depth": "OFFICIAL_ARXIV_ABSTRACT"
+      "reading_depth": "OFFICIAL_ARXIV_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L36",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "block.input",
+          "ffn.readout",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L37",
@@ -797,7 +1336,20 @@
         "K08",
         "K09"
       ],
-      "graph_method_reference": "research/literature/20261026/PRIMARY_PAPER_GRAPH_MAPPING_20261027.md"
+      "graph_method_reference": "research/literature/20261026/PRIMARY_PAPER_GRAPH_MAPPING_20261027.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L37",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "ffn.w1",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L38",
@@ -812,7 +1364,21 @@
       "physical_action": "block-depth pruning and fewer denoise steps",
       "training": "multi-stage DMD distillation",
       "wan_specific_discriminator": "4-step/30% pruning includes block+step changes; do not infer F1 FFN selective neuron redundancy",
-      "reading_depth": "OFFICIAL_CVPR_PAPER_SEARCH_EXCERPT_AND_ARXIV"
+      "reading_depth": "OFFICIAL_CVPR_PAPER_SEARCH_EXCERPT_AND_ARXIV",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L38",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "schedule.expert",
+          "schedule.step",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L39",
@@ -853,6 +1419,21 @@
           "G02",
           "P20"
         ]
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L39",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.readout",
+          "schedule.integrator",
+          "schedule.output_head",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
       }
     },
     {
@@ -868,7 +1449,20 @@
       "physical_action": "block/token selective recomputation",
       "training": "training free",
       "wan_specific_discriminator": "Deep-block restoration not FFN function selectivity; near competitor to function-dependent compute schedule",
-      "reading_depth": "OFFICIAL_AAAI_ABSTRACT"
+      "reading_depth": "OFFICIAL_AAAI_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L40",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "schedule.integrator",
+          "schedule.output_head",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L41",
@@ -883,7 +1477,19 @@
       "physical_action": "attention block skip + fewer steps",
       "training": "joint sparsity-aware distillation",
       "wan_specific_discriminator": "Strong joint optimization precedent on Wan1.3B but attention is not FFN; speed relative to 50-step cannot be cited as extra per-step gain",
-      "reading_depth": "OFFICIAL_ICLR_ABSTRACT"
+      "reading_depth": "OFFICIAL_ICLR_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L41",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "ffn.readout",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L42",
@@ -914,7 +1520,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/SYSTEMS_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/systems_papers.json"
+      "source_record_20261204": "research/literature/20261204/systems_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L42",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.support",
+          "runtime.layout",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L42"
+          }
+        ]
+      }
     },
     {
       "id": "L43",
@@ -929,7 +1551,19 @@
       "physical_action": "width and contiguous depth physical pruning",
       "training": "distillation",
       "wan_specific_discriminator": "Requires trained recovery and mostly images, not original Wan FFN sparse conditional functions",
-      "reading_depth": "OFFICIAL_CVPR_ABSTRACT"
+      "reading_depth": "OFFICIAL_CVPR_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L43",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L44",
@@ -944,7 +1578,20 @@
       "physical_action": "whole-block cut + step count, compressed VAE",
       "training": "two-stage distillation",
       "wan_specific_discriminator": "Mobile full pipeline can hide FFN-specific cost and temporal texture impact",
-      "reading_depth": "OFFICIAL_ICLR_ABSTRACT_AND_GITHUB_AVAILABLE"
+      "reading_depth": "OFFICIAL_ICLR_ABSTRACT_AND_GITHUB_AVAILABLE",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L44",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L45",
@@ -959,7 +1606,20 @@
       "physical_action": "sparse residual action + asynchronous scheduling",
       "training": "limited trajectory supervision",
       "wan_specific_discriminator": "Strong information-timing and predictor-cost neighbor, but action policy data/costs not Wan video quality",
-      "reading_depth": "OFFICIAL_CVPR_ABSTRACT_AND_CODE_LINK"
+      "reading_depth": "OFFICIAL_CVPR_ABSTRACT_AND_CODE_LINK",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L45",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L46",
@@ -974,7 +1634,25 @@
       "physical_action": "less repeated backbone, conditional flow head",
       "training": "distribution matching distillation",
       "wan_specific_discriminator": "Functional layer roles and suffix dependencies are relevant but this is architecture/step repurposing, not FFN neuron sparsity",
-      "reading_depth": "OFFICIAL_CVPR_ABSTRACT"
+      "reading_depth": "OFFICIAL_CVPR_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L46",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG05",
+          "block.input",
+          "schedule.expert",
+          "schedule.step",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG05"
+          }
+        ]
+      }
     },
     {
       "id": "L47",
@@ -989,7 +1667,23 @@
       "physical_action": "few-step generator learned dynamics",
       "training": "DMD with regularization and optional SFT",
       "wan_specific_discriminator": "Provides explicit quality failure mode competing with FFN local error explanation; no direct sparse FFN mechanism",
-      "reading_depth": "AUTHOR_PROJECT_ABSTRACT"
+      "reading_depth": "AUTHOR_PROJECT_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L47",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "eval.motion",
+          "eval.quality",
+          "ffn.readout",
+          "runtime.cost",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L48",
@@ -1004,7 +1698,19 @@
       "physical_action": "less-than-quadratic and hybrid attention kernels",
       "training": "few GPU-days finetuning",
       "wan_specific_discriminator": "Shows functional decomposition into distinct operators, not proof FFN GELU splits analogously",
-      "reading_depth": "OFFICIAL_CVPR_ABSTRACT"
+      "reading_depth": "OFFICIAL_CVPR_ABSTRACT",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L48",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "block.input",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L49",
@@ -1019,7 +1725,18 @@
       "physical_action": "sparse deep blocks and residual fusion",
       "training": "sparse pretraining + full-token finetune",
       "wan_specific_discriminator": "Training-time token structure and inference guidance differ from Wan sparse FFN; motivates preserving context via dense/sparse paths",
-      "reading_depth": "OFFICIAL_ICLR_ABSTRACT_AND_AUTHOR_CODE"
+      "reading_depth": "OFFICIAL_ICLR_ABSTRACT_AND_AUTHOR_CODE",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L49",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.w2",
+          "schedule.integrator",
+          "schedule.output_head"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L50",
@@ -1040,7 +1757,18 @@
         "K11",
         "K12"
       ],
-      "graph_method_reference": "research/literature/20261026/PRIMARY_PAPER_GRAPH_MAPPING_20261027.md"
+      "graph_method_reference": "research/literature/20261026/PRIMARY_PAPER_GRAPH_MAPPING_20261027.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L50",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.activation",
+          "ffn.readout",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L51",
@@ -1055,7 +1783,22 @@
       "physical_action": "pruned blocks, four-step sampler and 4bit FFN weights",
       "training": "SFT/score distillation + RL",
       "wan_specific_discriminator": "FFN W4 weight precision is not W4A4 and not FFN arithmetic sparsity; author system-level 40x not isolate FFN",
-      "reading_depth": "OFFICIAL_ARXIV_ABSTRACT_AND_PUBLIC_PREPRINT_SECTION"
+      "reading_depth": "OFFICIAL_ARXIV_ABSTRACT_AND_PUBLIC_PREPRINT_SECTION",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L51",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "block.input",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L52",
@@ -1077,7 +1820,23 @@
         "K30",
         "K31"
       ],
-      "graph_method_reference": "research/literature/20261027/G9_CONDITIONAL_EXECUTION_TRAJECTORY_AND_FUNCTION_REALLOCATION.md"
+      "graph_method_reference": "research/literature/20261027/G9_CONDITIONAL_EXECUTION_TRAJECTORY_AND_FUNCTION_REALLOCATION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L52",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "schedule.step",
+          "state.anchor",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L52"
+          }
+        ]
+      }
     },
     {
       "id": "L53",
@@ -1099,7 +1858,19 @@
         "K34",
         "K35"
       ],
-      "graph_method_reference": "research/literature/20261027/G9_CONDITIONAL_EXECUTION_TRAJECTORY_AND_FUNCTION_REALLOCATION.md"
+      "graph_method_reference": "research/literature/20261027/G9_CONDITIONAL_EXECUTION_TRAJECTORY_AND_FUNCTION_REALLOCATION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L53",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.activation",
+          "ffn.w1",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L54",
@@ -1119,7 +1890,20 @@
         "K36",
         "K37"
       ],
-      "graph_method_reference": "research/literature/20261027/G9_CONDITIONAL_EXECUTION_TRAJECTORY_AND_FUNCTION_REALLOCATION.md"
+      "graph_method_reference": "research/literature/20261027/G9_CONDITIONAL_EXECUTION_TRAJECTORY_AND_FUNCTION_REALLOCATION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L54",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "block.input",
+          "ffn.w1",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L55",
@@ -1141,7 +1925,28 @@
         "S03",
         "S05"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L55",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG06",
+          "attn.head_output",
+          "block.cross_attention",
+          "schedule.integrator",
+          "schedule.output_head",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
     },
     {
       "id": "L56",
@@ -1164,7 +1969,26 @@
         "S09"
       ],
       "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
-      "route_result_recheck": "research/literature/20261029/ROUTE_REVIEW_PRIMARY_RECHECK_20261029.json"
+      "route_result_recheck": "research/literature/20261029/ROUTE_REVIEW_PRIMARY_RECHECK_20261029.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L56",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG06",
+          "ffn.readout",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
     },
     {
       "id": "L57",
@@ -1186,7 +2010,26 @@
         "S06",
         "S09"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L57",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG06",
+          "attn.head_output",
+          "block.cross_attention",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
     },
     {
       "id": "L58",
@@ -1207,7 +2050,27 @@
         "S06",
         "S17"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L58",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG06",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
     },
     {
       "id": "L59",
@@ -1229,7 +2092,34 @@
         "S12",
         "S20"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L59",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG07",
+          "OG09",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG07"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG09"
+          }
+        ]
+      }
     },
     {
       "id": "L60",
@@ -1249,7 +2139,28 @@
         "S13",
         "S14"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L60",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG06",
+          "attn.head_output",
+          "block.cross_attention",
+          "block.input",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
     },
     {
       "id": "L61",
@@ -1271,7 +2182,38 @@
         "S10",
         "S17"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L61",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG06",
+          "OG07",
+          "OG09",
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG07"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG09"
+          }
+        ]
+      }
     },
     {
       "id": "L62",
@@ -1292,7 +2234,32 @@
         "S04",
         "S17"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L62",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG01",
+          "OG03",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG01"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG03"
+          }
+        ]
+      }
     },
     {
       "id": "L63",
@@ -1313,7 +2280,20 @@
         "S06",
         "S12"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L63",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L64",
@@ -1334,7 +2314,29 @@
         "S18",
         "S20"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L64",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG09",
+          "attn.head_output",
+          "block.cross_attention",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG09"
+          }
+        ]
+      }
     },
     {
       "id": "L65",
@@ -1354,7 +2356,29 @@
         "S21",
         "S22"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L65",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG06",
+          "eval.motion",
+          "eval.quality",
+          "ffn.readout",
+          "runtime.cost",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
     },
     {
       "id": "L66",
@@ -1374,7 +2398,34 @@
         "S23",
         "S24"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L66",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG01",
+          "OG07",
+          "block.input",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG01"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG07"
+          }
+        ]
+      }
     },
     {
       "id": "L67",
@@ -1395,7 +2446,23 @@
         "S10",
         "S11"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L67",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L68",
@@ -1416,7 +2483,27 @@
         "S06",
         "S07"
       ],
-      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md"
+      "graph_method_reference": "research/literature/20261027/REALTIME_VIDEO_ARCHITECTURES_AND_FFN_METHOD_AUDIT.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L68",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG01",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG01"
+          }
+        ]
+      }
     },
     {
       "id": "L69",
@@ -1440,7 +2527,25 @@
       "method_review": "Cprox=2alpha(1-s1)+3(1-s2), effective e=s2-[2alpha(1-s1)]/3. Two INT4 proxy projections and exact fullprecision three selected projections.",
       "code_review": "NO_VERIFIED_AUTHOR_IMPLEMENTATION_FOUND_IN_THIS_READING",
       "independent_benchmark_scope": "NVIDIA A6000 batch1 decode; author 1.51-1.99x at effective FFN sparsity60-70%; Fig3 82.77% single overlap, 82.04% 512-token mean; A3 Qwen3-8B aggregate70% 68.6->44.3.",
-      "qmeta_timing_recheck": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json"
+      "qmeta_timing_recheck": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L69",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.activation",
+          "ffn.input",
+          "ffn.proxy",
+          "ffn.w1",
+          "ffn.w2"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L69"
+          }
+        ]
+      }
     },
     {
       "id": "L70",
@@ -1462,7 +2567,25 @@
       "graph_method_reference": "research/literature/20261027/G11_FIVE_PRIMARY_PAPERS_EQUATIONS_CODE_AND_COUNTERFACTUALS.md",
       "method_review": "f=V[GELU(TopK(K1^T q[:r])) ⊙(K2^T q[r:])]; cost=2r*dff+2*(d-r)*k+2*d*k. theta=mean+std*GaussianInvCDF(1-k/dff).",
       "code_review": "NO_VERIFIED_PUBLIC_AUTHOR_IMPLEMENTATION_INSPECTED",
-      "independent_benchmark_scope": "Gemma2 2B retrained full recipe; d=2304, originaldff=9216, Sparkdff=13824, r=1024 k=1106 8%; author up to 1.79x CPU,1.40x GPU and 2.5x FLOPs fewer."
+      "independent_benchmark_scope": "Gemma2 2B retrained full recipe; d=2304, originaldff=9216, Sparkdff=13824, r=1024 k=1106 8%; author up to 1.79x CPU,1.40x GPU and 2.5x FLOPs fewer.",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L70",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.activation",
+          "ffn.input",
+          "ffn.proxy",
+          "ffn.w1",
+          "ffn.w2"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L70"
+          }
+        ]
+      }
     },
     {
       "id": "L71",
@@ -1485,7 +2608,23 @@
       "graph_method_reference": "research/literature/20261027/G11_FIVE_PRIMARY_PAPERS_EQUATIONS_CODE_AND_COUNTERFACTUALS.md",
       "method_review": "Quantized Q4_K weight zigzag column-group packing, sparse-index collection, balanced simdgroup Metal GEMV, threshold obtained from TEAL.",
       "code_review": "IMPLEMENTATION_DESCRIBED_BY_AUTHOR_PAPER; NO_AUTHOR_CODE_READ",
-      "independent_benchmark_scope": "Apple A19Pro/M2 series max1.55x over Q4_K dense; 50% GEMV Fig9 1.51-1.78x; Llama2-7B Q4K ppl5.28,50%5.65,65%7.39."
+      "independent_benchmark_scope": "Apple A19Pro/M2 series max1.55x over Q4_K dense; 50% GEMV Fig9 1.51-1.78x; Llama2-7B Q4K ppl5.28,50%5.65,65%7.39.",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L71",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.input",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L71"
+          }
+        ]
+      }
     },
     {
       "id": "L72",
@@ -1507,7 +2646,23 @@
       "graph_method_reference": "research/literature/20261027/G11_FIVE_PRIMARY_PAPERS_EQUATIONS_CODE_AND_COUNTERFACTUALS.md",
       "method_review": "EDM/EDM2 conv+SiLU->ReLU fullprecision finetune then PTQ (UINT4 for nonnegative); channel zero fraction10%->65%; per timestep sparse/dense channel classifier threshold30%; mixed MXINT8 and INT4 FP8 scale.",
       "code_review": "NO_AUTHOR_NATIVE_CODE; ORIGINAL_AR5IV_BODY_FULL_READ",
-      "independent_benchmark_scope": "EDM1 CIFAR10 FID FP16=1.85 MP-only=2.87 MP+ReLU=2.12. STONNE 28nm simulated 2×128 multiplier DPE/SPE; 3.78x quant times1.83x temporal sparsity=6.91x total, 51.5% energy saved."
+      "independent_benchmark_scope": "EDM1 CIFAR10 FID FP16=1.85 MP-only=2.87 MP+ReLU=2.12. STONNE 28nm simulated 2×128 multiplier DPE/SPE; 3.78x quant times1.83x temporal sparsity=6.91x total, 51.5% energy saved.",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L72",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.activation",
+          "legacy.activation_codec",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L72"
+          }
+        ]
+      }
     },
     {
       "id": "L73",
@@ -1529,7 +2684,22 @@
       "graph_method_reference": "research/literature/20261027/G11_FIVE_PRIMARY_PAPERS_EQUATIONS_CODE_AND_COUNTERFACTUALS.md",
       "method_review": "Additive vector codebook: p_j,c=<centroid_c, x_chunk_j>; each weight code gathers p and accumulate with scale. Eq3 O(MNK*m*(2^b/M+1/v)) under M>>2^b.",
       "code_review": "AUTHOR_PYTORCH_CUDA_DETERMINED_GEMV_B1T1_AND_FULL_DENSE_FALLBACK",
-      "independent_benchmark_scope": "Llama3 8B/70B 2bit relative AQLM:1.83x/8.93x; physical Table3 is GEMV M=1 N=28672 K=8192."
+      "independent_benchmark_scope": "Llama3 8B/70B 2bit relative AQLM:1.83x/8.93x; physical Table3 is GEMV M=1 N=28672 K=8192.",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L73",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L73"
+          }
+        ]
+      }
     },
     {
       "id": "L74",
@@ -1553,7 +2723,23 @@
         "Q33"
       ],
       "graph_method_reference": "research/literature/20261027/G11_SHARQ_FP4_VIDEO_SOURCE_AND_FUNCTION_AUDIT.md",
-      "qmeta_timing_recheck": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json"
+      "qmeta_timing_recheck": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L74",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "legacy.activation_codec",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L74"
+          }
+        ]
+      }
     },
     {
       "id": "L75",
@@ -1572,7 +2758,19 @@
       "graph_anchor": [
         "I11"
       ],
-      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md"
+      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L75",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L76",
@@ -1592,7 +2790,19 @@
         "I11",
         "I12"
       ],
-      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md"
+      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L76",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L77",
@@ -1612,7 +2822,19 @@
         "I10",
         "I13"
       ],
-      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md"
+      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L77",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L78",
@@ -1631,7 +2853,21 @@
       "graph_anchor": [
         "I14"
       ],
-      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md"
+      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L78",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.readout",
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L79",
@@ -1651,7 +2887,19 @@
         "I15",
         "I16"
       ],
-      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md"
+      "graph_method_reference": "research/literature/20261027/G12_SIGNED_QUANT_CODE_INFORMATION_CERTIFICATES_AND_EXECUTION.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L79",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.w2",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L80",
@@ -1671,7 +2919,19 @@
         "U17"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_DISCOVERY_AND_COMPUTATIONAL_STRUCTURE_LOCALIZATION.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L80",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L81",
@@ -1691,7 +2951,18 @@
         "U09"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_DISCOVERY_AND_COMPUTATIONAL_STRUCTURE_LOCALIZATION.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L81",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "input.request",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L82",
@@ -1711,7 +2982,18 @@
         "U09"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_DISCOVERY_AND_COMPUTATIONAL_STRUCTURE_LOCALIZATION.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L82",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "block.ffn_residual",
+          "ffn.gate"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L83",
@@ -1731,7 +3013,18 @@
         "U18"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_DISCOVERY_AND_COMPUTATIONAL_STRUCTURE_LOCALIZATION.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L83",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "schedule.expert",
+          "schedule.step"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L84",
@@ -1751,7 +3044,27 @@
         "U15"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_DISCOVERY_AND_COMPUTATIONAL_STRUCTURE_LOCALIZATION.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L84",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG03",
+          "analysis.causal",
+          "attn.head_output",
+          "block.cross_attention",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG03"
+          }
+        ]
+      }
     },
     {
       "id": "L85",
@@ -1771,7 +3084,19 @@
         "U16"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_DISCOVERY_AND_COMPUTATIONAL_STRUCTURE_LOCALIZATION.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L85",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L86",
@@ -1791,7 +3116,18 @@
         "U08"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_LOCALIZATION_METHODOLOGY.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L86",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "block.ffn_residual",
+          "ffn.gate"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L87",
@@ -1811,7 +3147,19 @@
         "U08"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_LOCALIZATION_METHODOLOGY.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L87",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L88",
@@ -1831,7 +3179,18 @@
         "U12"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_LOCALIZATION_METHODOLOGY.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L88",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "schedule.integrator",
+          "schedule.output_head"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L89",
@@ -1851,7 +3210,18 @@
         "U09"
       ],
       "graph_method_reference": "research/20261027/G13_FUNCTION_LOCALIZATION_METHODOLOGY.md",
-      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json"
+      "method_source_ledger": "research/literature/20261027/G13_FUNCTION_CAUSAL_LOCALIZATION_SOURCE_LEDGER.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L89",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "analysis.causal",
+          "input.request",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L90",
@@ -1866,7 +3236,33 @@
       "physical_action": "Offline state/adjoint-gradient snapshot sampling, cross-covariance SVD and reduced model construction; no native Wan operator executed.",
       "training": "Regression is used for learned nonlinear feature models; Petrov-Galerkin is a separate option.",
       "wan_specific_discriminator": "Bound assumes conditional Gaussian conditions and particular marginal covariances; averaged state/gradient covariance is not an exact same-source gate-conditioned joint suffix objective. Test paired versus shuffled responses and native finite perturbations.",
-      "reading_depth": "PRIMARY_ARXIV_V4_METHOD_SECTIONS_2_3_AND_SELECTED_RESULTS_READ_CODE_NOT_REVIEWED_20261028"
+      "reading_depth": "PRIMARY_ARXIV_V4_METHOD_SECTIONS_2_3_AND_SELECTED_RESULTS_READ_CODE_NOT_REVIEWED_20261028",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L90",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "OG04",
+          "OG08",
+          "ffn.gate",
+          "ffn.w2",
+          "schedule.output_head"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L90"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG04"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG08"
+          }
+        ]
+      }
     },
     {
       "id": "L91",
@@ -1881,7 +3277,29 @@
       "physical_action": "Train a pruned student with noise prediction, teacher output distillation and projected Jacobian-metric matching; teacher and derivative work are paid offline.",
       "training": "Yes: finetuning with dense teacher and Jacobian-related gradients.",
       "wan_specific_discriminator": "J^T J is a second-order metric, not a Hessian; stepwise metric matching is not an exact multi-step suffix Jacobian, and the image-diffusion evidence does not establish four-step Wan video or HiF4 behavior.",
-      "reading_depth": "PRIMARY_ARXIV_V2_METHOD_SECTION_4_AND_SELECTED_EXPERIMENTS_READ_CODE_NOT_REVIEWED_20261028"
+      "reading_depth": "PRIMARY_ARXIV_V2_METHOD_SECTION_4_AND_SELECTED_EXPERIMENTS_READ_CODE_NOT_REVIEWED_20261028",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L91",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG04",
+          "block.input",
+          "ffn.readout",
+          "schedule.expert",
+          "schedule.integrator",
+          "schedule.output_head",
+          "schedule.step",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG04"
+          }
+        ]
+      }
     },
     {
       "id": "L92",
@@ -1897,7 +3315,33 @@
       "training": "Main method uses modular teacher distillation plus rectified-flow finetuning; a separate training-free SVD evaluation is reported.",
       "wan_specific_discriminator": "CMMD ranks image-distribution degradation after one-block compression, not a paired local gate-conditioned sensitivity matrix; image-model parameter savings do not establish HiF4 FFN full-video latency or quality.",
       "reading_depth": "PRIMARY_ARXIV_V1_METHOD_SECTION_3_AND_SELECTED_EXPERIMENTS_ABLATIONS_READ_CODE_NOT_REVIEWED_20261028",
-      "primary_recheck": "research/literature/20261028/LOCAL_STATE_OBJECTIVE_PRIMARY_RECHECK_20261028.json"
+      "primary_recheck": "research/literature/20261028/LOCAL_STATE_OBJECTIVE_PRIMARY_RECHECK_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L92",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG04",
+          "OG08",
+          "block.input",
+          "eval.motion",
+          "eval.quality",
+          "ffn.readout",
+          "runtime.cost",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG04"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG08"
+          }
+        ]
+      }
     },
     {
       "id": "L93",
@@ -1912,7 +3356,21 @@
       "physical_action": "Prune and compensate structured neuron groups using weighted reconstruction",
       "training": "Post-training calibration, no full fine-tuning required",
       "wan_specific_discriminator": "Compare static function groups with cheap pre-W1 signed joint whole64 omission; functional grouping alone is not novelty",
-      "reading_depth": "PRIMARY_METHOD_EQ4_7_APPENDIX_EQ11_READ_CODE_NOT_REVIEWED_20261028"
+      "reading_depth": "PRIMARY_METHOD_EQ4_7_APPENDIX_EQ11_READ_CODE_NOT_REVIEWED_20261028",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L93",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "ffn.w1",
+          "ffn.w2",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L94",
@@ -1927,7 +3385,21 @@
       "physical_action": "Coordinated weight/channel permutation followed by N:M pruning",
       "training": "End-to-end permutation optimization",
       "wan_specific_discriminator": "Arbitrary channel permutation does not preserve HiF4 hierarchical group quantization; restrict to complete ordered64 groups or establish a new recipe",
-      "reading_depth": "PRIMARY_METHOD_EQ1_3_AND_PERMUTATOR_READ_CODE_NOT_REVIEWED_20261028"
+      "reading_depth": "PRIMARY_METHOD_EQ1_3_AND_PERMUTATOR_READ_CODE_NOT_REVIEWED_20261028",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L94",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.w1",
+          "ffn.w2",
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L95",
@@ -1944,7 +3416,23 @@
       "wan_specific_discriminator": "Current Q1 is after attention/AdaLN and cannot overlap with its own prerequisites; earlier-state predictions and large-M resource contention require separate validation",
       "reading_depth": "PRIMARY_ICML_PDF_SEC4_1_4_3_READ_CODE_NOT_REVIEWED_20261028",
       "graph_method_reference": "research/20261028/QMETA_OBSERVATION_TIMING_AND_EFFICIENT_USE_20261028.md",
-      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json"
+      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L95",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "block.input",
+          "ffn.proxy",
+          "ffn.w1"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L95"
+          }
+        ]
+      }
     },
     {
       "id": "L96",
@@ -1961,7 +3449,23 @@
       "wan_specific_discriminator": "Published packed representation differs from pinned fake-QDQ BF16 output API; metadata is sign-invariant and requires an explicit consumer",
       "reading_depth": "PRIMARY_ARXIV_V2_SEC_II_B_ALG1_III_B_EQ3_AND_PINNED_LOCAL_CUDA_READ_20261028",
       "graph_method_reference": "research/20261028/QMETA_OBSERVATION_TIMING_AND_EFFICIENT_USE_20261028.md",
-      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json"
+      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L96",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "legacy.activation_codec",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L96"
+          }
+        ]
+      }
     },
     {
       "id": "L97",
@@ -1978,7 +3482,21 @@
       "wan_specific_discriminator": "Layout co-design prior, not a full-M video GEMM or preserved HiF4 quantization-group permutation guarantee",
       "reading_depth": "PRIMARY_ARXIV_V1_SEC3_4_READ_CODE_NOT_REVIEWED_20261028",
       "graph_method_reference": "research/20261028/QMETA_OBSERVATION_TIMING_AND_EFFICIENT_USE_20261028.md",
-      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json"
+      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L97",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.w1",
+          "ffn.w2",
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L98",
@@ -1995,7 +3513,22 @@
       "wan_specific_discriminator": "Transferable decision formulation; Wan observations can execute target operators, change action feasibility and exhaust savings",
       "reading_depth": "PRIMARY_NEURIPS2018_PDF_SEC3_EQ1_MDP_AND_LIMITATIONS_READ_20261028",
       "graph_method_reference": "research/20261028/QMETA_OBSERVATION_TIMING_AND_EFFICIENT_USE_20261028.md",
-      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json"
+      "method_source_ledger": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L98",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.input",
+          "ffn.readout",
+          "legacy.activation_codec",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L99",
@@ -2044,6 +3577,34 @@
         "mandatory_cal3_adaptation_forward_cap": 30,
         "main_calibration_plus_diagnostic_forward_cap": 96,
         "extended_calibration_plus_diagnostic_forward_cap": 162
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L99",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.activation",
+          "ffn.input",
+          "ffn.w1",
+          "ffn.w2",
+          "state.anchor",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L99"
+          }
+        ]
+      },
+      "lineage_reading_extension": {
+        "date": "2026-12-04",
+        "source": {
+          "url": "https://arxiv.org/html/2505.05829v1",
+          "scope": "Sections3.3–3.4 Eq4–6 Algorithm1; Section4.1; appendix6",
+          "reading": "new_primary_method_recheck; pinned_code_audit_inherited"
+        },
+        "prior_reading_depth_preserved": true
       }
     },
     {
@@ -2060,7 +3621,24 @@
       "training": "training free",
       "wan_specific_discriminator": "Downstream trajectory correction already prior; require actual four-step state propagation and JVP finite injection distinct from gradient extrapolation",
       "reading_depth": "OFFICIAL_ICCV_ABSTRACT_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L100",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.readout",
+          "schedule.expert",
+          "schedule.integrator",
+          "schedule.output_head",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L101",
@@ -2076,7 +3654,24 @@
       "training": "training free",
       "wan_specific_discriminator": "Input-informed output change prediction is prior; distinguish vector-valued full FFN delta and paid observer",
       "reading_depth": "OFFICIAL_ICLR_ABSTRACT_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L101",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.input",
+          "ffn.readout",
+          "legacy.activation_codec",
+          "schedule.integrator",
+          "schedule.output_head",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L102",
@@ -2092,7 +3687,27 @@
       "training": "light LoRA calibration trained on few source prompts",
       "wan_specific_discriminator": "Wan 4.10x is 50-step non-step-distilled Wan, unlike 4step Wan2.2; do not claim same-denominator speed; rank-sharing alone not novel",
       "reading_depth": "OFFICIAL_PMLR_ABSTRACT_AND_AUTHOR_WAN_README_RUN_COMMAND_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L102",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "ffn.readout",
+          "input.request",
+          "schedule.expert",
+          "schedule.integrator",
+          "schedule.output_head",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L103",
@@ -2108,7 +3723,27 @@
       "training": "training free; offline search",
       "wan_specific_discriminator": "Budget objective itself prior; new claim must be source/online info/FFN-Attention coupled execution and same wall budget vs independent composition",
       "reading_depth": "OFFICIAL_PMLR_ABSTRACT_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L103",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "eval.motion",
+          "eval.quality",
+          "ffn.readout",
+          "runtime.cost",
+          "schedule.expert",
+          "schedule.integrator",
+          "schedule.output_head",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L104",
@@ -2124,7 +3759,27 @@
       "training": "predictor training plus distillation in joint pipeline",
       "wan_specific_discriminator": "Distillation-cache compatibility already published; compare checkpoint/dynamics with same student under matched caching arm, avoid attributing jointly trained model difference to cache alone",
       "reading_depth": "ARXIV_ABSTRACT_AND_CVPR_AUTHOR_README_PLUS_PUBLIC_SUPPLEMENT_SUMMARY_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L104",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "block.input",
+          "eval.motion",
+          "eval.quality",
+          "runtime.cost",
+          "schedule.expert",
+          "schedule.integrator",
+          "schedule.output_head",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.student"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L105",
@@ -2140,7 +3795,35 @@
       "training": "training free calibration",
       "wan_specific_discriminator": "Few-step choice of which tensor to cache is prior; G20 must explain function-increment mechanism beyond target-selection",
       "reading_depth": "ARXIV_ABSTRACT_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L105",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG04",
+          "OG05",
+          "ffn.readout",
+          "schedule.expert",
+          "schedule.integrator",
+          "schedule.output_head",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG04"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG05"
+          }
+        ]
+      }
     },
     {
       "id": "L106",
@@ -2156,7 +3839,27 @@
       "training": "training free reuse; system workload assumptions",
       "wan_specific_discriminator": "Cross-request 4step speedup prior but distinct batch/traffic conditions; G19 is single-request 4step intra-expert operator, do not compare without demand and hit-rate denominator",
       "reading_depth": "ARXIV_ABSTRACT_AND_AUTHOR_PROJECT_PAGE_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L106",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "input.request",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "schedule.expert",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L107",
@@ -2172,7 +3875,25 @@
       "training": "training free",
       "wan_specific_discriminator": "Naively combining sparse attention and historical residual correction is already prior; examine legal cheap signal and same cost vs G19+RECAP-like independent composition",
       "reading_depth": "ARXIV_ABSTRACT_AND_AUTHOR_README_OPERATOR_PY_PARTIAL_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L107",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "runtime.cost",
+          "runtime.layout",
+          "runtime.lowbit_kernel",
+          "schedule.integrator",
+          "schedule.output_head",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L108",
@@ -2188,7 +3909,24 @@
       "training": "training free",
       "wan_specific_discriminator": "Jacobian sensitivity based caching is prior; new theory requires augmented anchor-state downstream effect and paid implementation",
       "reading_depth": "OFFICIAL_CVPR_ABSTRACT_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L108",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "ffn.readout",
+          "schedule.expert",
+          "schedule.integrator",
+          "schedule.output_head",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L109",
@@ -2204,7 +3942,24 @@
       "training": "training free",
       "wan_specific_discriminator": "Spectral stats and cache rules are prior; true motion/semantic preservation requires separate causal and video evidence",
       "reading_depth": "OFFICIAL_CVPR_ABSTRACT_20261111",
-      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md"
+      "method_review": "research/literature/20261111/G20_FEW_STEP_AND_INCREMENTAL_ACCELERATION_PRIMARY_REVIEW_20261111.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L109",
+        "coverage_level": "inherited_coarse_focus_map",
+        "nodes": [
+          "attn.head_output",
+          "block.cross_attention",
+          "ffn.readout",
+          "schedule.expert",
+          "schedule.step",
+          "state.anchor",
+          "state.ar_kv",
+          "state.hit",
+          "training.calibration"
+        ],
+        "detail_records": []
+      }
     },
     {
       "id": "L110",
@@ -2226,7 +3981,22 @@
       ],
       "doi": "10.1137/15M1019271",
       "method_review": "research/literature/20261118/QDEIM_RESIDUAL_EXTENSION_SOURCE_NOTE.md",
-      "source_reading_scope": "Read the abstract and metadata, sections 1.3–1.4, Theorem 2.1 with its selection argument, and implementation paragraphs in 2.1.1. Numerical experiments, section 3 extensions and external author code were not reviewed in this registration."
+      "source_reading_scope": "Read the abstract and metadata, sections 1.3–1.4, Theorem 2.1 with its selection argument, and implementation paragraphs in 2.1.1. Numerical experiments, section 3 extensions and external author code were not reviewed in this registration.",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L110",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "ffn.probe",
+          "ffn.readout"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L110"
+          }
+        ]
+      }
     },
     {
       "id": "L111",
@@ -2260,7 +4030,24 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L111",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.head_output",
+          "attn.softmax_mass",
+          "attn.support",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L111"
+          }
+        ]
+      }
     },
     {
       "id": "L112",
@@ -2293,7 +4080,35 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L112",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "OG02",
+          "OG09",
+          "attn.head_output",
+          "attn.qkv",
+          "attn.support",
+          "runtime.layout",
+          "schedule.step"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L112"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG02"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG09"
+          }
+        ]
+      }
     },
     {
       "id": "L113",
@@ -2326,7 +4141,22 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L113",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.support",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L113"
+          }
+        ]
+      }
     },
     {
       "id": "L114",
@@ -2360,7 +4190,24 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L114",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.logits",
+          "attn.value_sum",
+          "attn.weight_operator",
+          "runtime.layout"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L114"
+          }
+        ]
+      }
     },
     {
       "id": "L115",
@@ -2393,7 +4240,24 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L115",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.head_output",
+          "attn.support",
+          "runtime.layout",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L115"
+          }
+        ]
+      }
     },
     {
       "id": "L116",
@@ -2433,7 +4297,35 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L116",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "OG02",
+          "OG09",
+          "attn.head_output",
+          "attn.qkv",
+          "runtime.layout",
+          "schedule.step",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L116"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG02"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG09"
+          }
+        ]
+      }
     },
     {
       "id": "L117",
@@ -2470,7 +4362,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L117",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.head_output",
+          "attn.qk_norm_rope",
+          "attn.value_sum"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L117"
+          }
+        ]
+      }
     },
     {
       "id": "L118",
@@ -2506,7 +4414,37 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L118",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "OG02",
+          "OG05",
+          "OG06",
+          "schedule.step",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L118"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG02"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG05"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
     },
     {
       "id": "L119",
@@ -2543,7 +4481,31 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L119",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "OG09",
+          "attn.logits",
+          "attn.support",
+          "attn.value_sum",
+          "runtime.layout",
+          "schedule.step",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L119"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG09"
+          }
+        ]
+      }
     },
     {
       "id": "L120",
@@ -2576,7 +4538,29 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/TRAINABLE_AND_LOWBIT_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/trainable_papers.json"
+      "source_record_20261204": "research/literature/20261204/trainable_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L120",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "OG09",
+          "attn.value_sum",
+          "attn.weight_operator",
+          "runtime.layout",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L120"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG09"
+          }
+        ]
+      }
     },
     {
       "id": "L121",
@@ -2611,7 +4595,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/SYSTEMS_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/systems_papers.json"
+      "source_record_20261204": "research/literature/20261204/systems_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L121",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.support",
+          "runtime.layout",
+          "runtime.rank_schedule"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L121"
+          }
+        ]
+      }
     },
     {
       "id": "L122",
@@ -2642,7 +4642,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/SYSTEMS_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/systems_papers.json"
+      "source_record_20261204": "research/literature/20261204/systems_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L122",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.support",
+          "schedule.step",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L122"
+          }
+        ]
+      }
     },
     {
       "id": "L123",
@@ -2673,7 +4689,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L123",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.support",
+          "schedule.step",
+          "training.objective"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L123"
+          }
+        ]
+      }
     },
     {
       "id": "L124",
@@ -2706,7 +4738,25 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L124",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.output_projection",
+          "attn.softmax_mass",
+          "attn.support",
+          "attn.value_sum",
+          "schedule.step"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L124"
+          }
+        ]
+      }
     },
     {
       "id": "L125",
@@ -2735,7 +4785,24 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L125",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.softmax_mass",
+          "attn.support",
+          "attn.value_sum",
+          "runtime.layout"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L125"
+          }
+        ]
+      }
     },
     {
       "id": "L126",
@@ -2765,7 +4832,25 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L126",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.logits",
+          "attn.softmax_mass",
+          "attn.support",
+          "attn.value_sum",
+          "runtime.layout"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L126"
+          }
+        ]
+      }
     },
     {
       "id": "L127",
@@ -2793,7 +4878,28 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L127",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.head_output",
+          "attn.probe",
+          "attn.readout",
+          "attn.support"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L127"
+          },
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L127"
+          }
+        ]
+      }
     },
     {
       "id": "L128",
@@ -2831,7 +4937,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L128",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.head_output",
+          "attn.support",
+          "runtime.layout"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L128"
+          }
+        ]
+      }
     },
     {
       "id": "L129",
@@ -2866,7 +4988,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L129",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.softmax_mass",
+          "attn.support",
+          "attn.value_sum"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L129"
+          }
+        ]
+      }
     },
     {
       "id": "L130",
@@ -2898,7 +5036,23 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L130",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.softmax_mass",
+          "attn.support",
+          "attn.value_sum"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L130"
+          }
+        ]
+      }
     },
     {
       "id": "L131",
@@ -2932,7 +5086,22 @@
       "metric_ledger_20261204": "research/literature/20261204/RESULT_ROWS.csv",
       "configuration_ledger_20261204": "research/literature/20261204/CONFIGURATIONS.json",
       "method_review": "research/literature/20261204/COMPENSATION_AND_ROUTING_PAPER_AUDIT.md",
-      "source_record_20261204": "research/literature/20261204/compensation_papers.json"
+      "source_record_20261204": "research/literature/20261204/compensation_papers.json",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L131",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.support",
+          "runtime.layout"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L131"
+          }
+        ]
+      }
     },
     {
       "id": "L132",
@@ -2958,7 +5127,21 @@
       "wan_specific_discriminator": "未核到对应固定四步Wan完整速度质量配对，不以多步或算子结果替代。",
       "reading_depth": "SUPPORTING_IDENTITY_OR_SELECTED_TABLE_AUDIT_20261204",
       "source_reading_scope": "本次核对arXiv v6摘要页的标题/作者/版本历史，ICLR2025正式会议摘要和作者元数据，官方代码入口；未扩展全文实验审计。同任务SUPPORTING_BASELINES.md已核读v6 Tables7、8、11，应保留v6版本而不冒称当前最新版本。",
-      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md"
+      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L132",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "attn.logits"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L132"
+          }
+        ]
+      }
     },
     {
       "id": "L133",
@@ -2983,7 +5166,21 @@
       "wan_specific_discriminator": "未核到对应固定四步Wan完整速度质量配对，不以多步或算子结果替代。",
       "reading_depth": "SUPPORTING_IDENTITY_OR_SELECTED_TABLE_AUDIT_20261204",
       "source_reading_scope": "arXiv摘要/作者/历史、NeurIPS2022正式摘要/作者/卷次、作者仓库身份；未重新核读完整实验表，原LLM训练数字不移用于视频四步实验。",
-      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md"
+      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L133",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "runtime.layout"
+        ],
+        "detail_records": [
+          {
+            "file": "attention_lineage.json",
+            "pointer": "methods/id=L133"
+          }
+        ]
+      }
     },
     {
       "id": "L134",
@@ -3008,7 +5205,32 @@
       "wan_specific_discriminator": "未核到对应固定四步Wan完整速度质量配对，不以多步或算子结果替代。",
       "reading_depth": "SUPPORTING_IDENTITY_OR_SELECTED_TABLE_AUDIT_20261204",
       "source_reading_scope": "arXiv摘要/作者/版本历史、NeurIPS2025正式摘要/作者/卷次、作者项目页及代码身份；未扩大至原始多步全文主表审计，FIS的四步复现仍应引用FIS。",
-      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md"
+      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L134",
+        "coverage_level": "mechanism_detail",
+        "nodes": [
+          "schedule.step",
+          "state.anchor",
+          "state.hit"
+        ],
+        "detail_records": [
+          {
+            "file": "ffn_state_lineage.json",
+            "pointer": "methods/id=L134"
+          }
+        ]
+      },
+      "lineage_reading_extension": {
+        "date": "2026-12-04",
+        "source": {
+          "url": "https://arxiv.org/html/2506.09045v1",
+          "scope": "Sections3.2–3.3 Eq4–11; Section4.1 and Table1",
+          "reading": "new_primary_method_and_selected_table_read"
+        },
+        "prior_reading_depth_preserved": true
+      }
     },
     {
       "id": "L135",
@@ -3038,7 +5260,463 @@
       "wan_specific_discriminator": "未核到对应固定四步Wan完整速度质量配对，不以多步或算子结果替代。",
       "reading_depth": "SUPPORTING_IDENTITY_OR_SELECTED_TABLE_AUDIT_20261204",
       "source_reading_scope": "arXiv摘要/作者/历史、ICLR2026正式摘要/作者、官方代码身份；1–4步与15–50倍仅记为摘要级范围，未扩展完整速度/质量实验审计。",
-      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md"
+      "supporting_audit_20261204": "research/literature/20261204/SUPPORTING_BASELINES.md",
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L135",
+        "coverage_level": "outer_interface_mapping",
+        "nodes": [
+          "OG02",
+          "OG05",
+          "OG06",
+          "block.input",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG02"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG05"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          }
+        ]
+      }
+    },
+    {
+      "id": "L136",
+      "group": "native_architecture",
+      "title": "Wan: Open and Advanced Large-Scale Video Generative Models",
+      "year": 2025,
+      "venue": "arXiv technical report",
+      "url": "https://arxiv.org/html/2503.20314v2",
+      "model": "Wan2.1 video generation",
+      "observed_mechanism": "causal VAE; text/image conditioning and latent patchification",
+      "decision_time": "model design / encoding / decoding",
+      "physical_action": "architecture and decoder cache",
+      "training": "pretraining",
+      "wan_specific_discriminator": "Do not import Wan2.1 CLIP image branch into Wan2.2 without configuration binding.",
+      "reading_depth": "Selected primary report sections 4.1.1–4.1.4, 4.2.1, 4.3.1 and 5.1.1; architecture and VAE cost/quality; not full report or all tables.",
+      "source_identity": {
+        "id": "WAN21",
+        "kind": "paper",
+        "title": "Wan: Open and Advanced Large-Scale Video Generative Models",
+        "authors": [
+          "Team Wan",
+          "Ang Wang",
+          "Baole Ai",
+          "Bin Wen",
+          "Chaojie Mao",
+          "Chen-Wei Xie",
+          "Di Chen",
+          "Feiwu Yu",
+          "Haiming Zhao",
+          "Jianxiao Yang",
+          "Jianyuan Zeng",
+          "Jiayu Wang",
+          "Jingfeng Zhang",
+          "Jingren Zhou",
+          "Jinkai Wang",
+          "Jixuan Chen",
+          "Kai Zhu",
+          "Kang Zhao",
+          "Keyu Yan",
+          "Lianghua Huang",
+          "Mengyang Feng",
+          "Ningyi Zhang",
+          "Pandeng Li",
+          "Pingyu Wu",
+          "Ruihang Chu",
+          "Ruili Feng",
+          "Shiwei Zhang",
+          "Siyang Sun",
+          "Tao Fang",
+          "Tianxing Wang",
+          "Tianyi Gui",
+          "Tingyu Weng",
+          "Tong Shen",
+          "Wei Lin",
+          "Wei Wang",
+          "Wei Wang",
+          "Wenmeng Zhou",
+          "Wente Wang",
+          "Wenting Shen",
+          "Wenyuan Yu",
+          "Xianzhong Shi",
+          "Xiaoming Huang",
+          "Xin Xu",
+          "Yan Kou",
+          "Yangyu Lv",
+          "Yifei Li",
+          "Yijing Liu",
+          "Yiming Wang",
+          "Yingya Zhang",
+          "Yitong Huang",
+          "Yong Li",
+          "You Wu",
+          "Yu Liu",
+          "Yulin Pan",
+          "Yun Zheng",
+          "Yuntao Hong",
+          "Yupeng Shi",
+          "Yutong Feng",
+          "Zeyinzi Jiang",
+          "Zhen Han",
+          "Zhi-Fan Wu",
+          "Ziyu Liu"
+        ],
+        "year": 2025,
+        "venue": "arXiv technical report",
+        "arxiv_id": "2503.20314",
+        "version": "2503.20314v2",
+        "version_date": "2025-04-19",
+        "first_date": "2025-03-26",
+        "url": "https://arxiv.org/html/2503.20314v2",
+        "doi": "10.48550/arXiv.2503.20314",
+        "read_scope": "Selected primary report sections 4.1.1–4.1.4, 4.2.1, 4.3.1 and 5.1.1; architecture and VAE cost/quality; not full report or all tables.",
+        "locators": [
+          "§4.1.1 Fig.5: 4×8×8 causal VAE, first frame exception",
+          "§4.1.3 Fig.6: causal convolution feature cache",
+          "§4.1.4 Fig.7: reconstruction PSNR and FPS",
+          "§4.2.1 Fig.9–10: patchify and cross-attention",
+          "§5.1.1: I2V latent/mask concat and CLIP global context"
+        ],
+        "formula_locator": "§4.1.1 latent shape [1+T/4,H/8,W/8], 16 channels; §4.2.1 L=(1+T/4)H/16 W/16; not numbered theorem.",
+        "claims": [
+          "Wan2.1 I2V has image latent/mask concatenation plus CLIP decoupled cross-attention.",
+          "The VAE causal feature cache is a decoder/encoder mechanism; it does not make the DiT causal."
+        ],
+        "performance_scope": "VAE reconstruction benchmark; not four-step Wan2.2 generation.",
+        "literature_id": "L136"
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L136",
+        "coverage_level": "new_supporting_source_selected_read",
+        "nodes": [
+          "OG01",
+          "OG03",
+          "OG07",
+          "block.input",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG01"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG03"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG07"
+          }
+        ]
+      }
+    },
+    {
+      "id": "L137",
+      "group": "distillation_foundations",
+      "title": "Phased Consistency Models",
+      "year": 2024,
+      "venue": "NeurIPS 2024",
+      "url": "https://arxiv.org/html/2405.18407v2",
+      "model": "image/video consistency student",
+      "observed_mechanism": "phase endpoint maps, consistency and adversarial distribution alignment",
+      "decision_time": "training and phase sampling",
+      "physical_action": "learn new weights and shorter phase transitions",
+      "training": "distillation",
+      "wan_specific_discriminator": "Original video experiments use AnimateLCM-style model; four steps do not establish Wan equivalence.",
+      "reading_depth": "Primary §2, §3.1–3.3, §4.1–4.3 and selected Appendix IV/VI; all Table4 video rows transcribed. Image tables are not exhaustively transcribed.",
+      "source_identity": {
+        "id": "PCM",
+        "kind": "paper",
+        "title": "Phased Consistency Models",
+        "authors": [
+          "Fu-Yun Wang",
+          "Zhaoyang Huang",
+          "Alexander William Bergman",
+          "Dazhong Shen",
+          "Peng Gao",
+          "Michael Lingelbach",
+          "Keqiang Sun",
+          "Weikang Bian",
+          "Guanglu Song",
+          "Yu Liu",
+          "Xiaogang Wang",
+          "Hongsheng Li"
+        ],
+        "year": 2024,
+        "venue": "NeurIPS 2024",
+        "arxiv_id": "2405.18407",
+        "version": "2405.18407v2",
+        "version_date": "2024-12-04",
+        "first_date": "2024-05-28",
+        "doi": "10.48550/arXiv.2405.18407",
+        "url": "https://arxiv.org/html/2405.18407v2",
+        "official_venue_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/98a29475083c502c34949f9baa1aa2ef-Abstract-Conference.html",
+        "code_url": "https://github.com/G-U-N/Phased-Consistency-Model",
+        "read_scope": "Primary §2, §3.1–3.3, §4.1–4.3 and selected Appendix IV/VI; all Table4 video rows transcribed. Image tables are not exhaustively transcribed.",
+        "formula_locator": "§3.1 unnumbered phase consistency definition; Eq.3 parameterized phase transition; Eq.4 teacher solver; Eq.5 consistency loss; §3.2 Eq.6–7 CFG; §3.3 Eq.8–9 adversarial consistency; Appendix IV Eq.44 optional stochastic sampling.",
+        "claims": [
+          "A learned phase endpoint mapping differs from reusing the original instantaneous score at a larger numerical step.",
+          "PCM also includes adversarial distribution-consistency supervision; describing it as only a pointwise L2 trajectory objective is incomplete."
+        ],
+        "performance_scope": "UCF101-caption video tests with AnimateLCM-like backbone, 1/2/4 steps; not Wan. Image studies SD1.5/SDXL, 1–16 steps.",
+        "literature_id": "L137"
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L137",
+        "coverage_level": "new_supporting_source_selected_read",
+        "nodes": [
+          "OG05",
+          "OG06",
+          "OG08",
+          "block.input",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG05"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG08"
+          }
+        ]
+      }
+    },
+    {
+      "id": "L138",
+      "group": "distillation_foundations",
+      "title": "One-step Diffusion with Distribution Matching Distillation",
+      "year": 2024,
+      "venue": "CVPR 2024, pp.6613–6623",
+      "url": "https://arxiv.org/html/2311.18828v4",
+      "model": "image generation",
+      "observed_mechanism": "score-difference distribution matching plus paired LPIPS regularization",
+      "decision_time": "training",
+      "physical_action": "one-step student",
+      "training": "distillation",
+      "wan_specific_discriminator": "Distribution objective differs from preserving each same-seed teacher trajectory.",
+      "reading_depth": "Primary §3.1–3.4, §4.1–4.3, Tables1–4 and selected Appendices A/B/C/H/I; key paired cost/quality rows retained; not exhaustive all baseline/appendix table extraction.",
+      "source_identity": {
+        "id": "DMD",
+        "kind": "paper",
+        "title": "One-step Diffusion with Distribution Matching Distillation",
+        "authors": [
+          "Tianwei Yin",
+          "Michaël Gharbi",
+          "Richard Zhang",
+          "Eli Shechtman",
+          "Frédo Durand",
+          "William T. Freeman",
+          "Taesung Park"
+        ],
+        "year": 2024,
+        "venue": "CVPR 2024, pp.6613–6623",
+        "arxiv_id": "2311.18828",
+        "version": "2311.18828v4",
+        "version_date": "2024-10-04",
+        "first_date": "2023-11-30",
+        "doi": "10.48550/arXiv.2311.18828",
+        "url": "https://arxiv.org/html/2311.18828v4",
+        "official_venue_url": "https://openaccess.thecvf.com/content/CVPR2024/html/Yin_One-step_Diffusion_with_Distribution_Matching_Distillation_CVPR_2024_paper.html",
+        "project_url": "https://tianweiy.github.io/dmd/",
+        "read_scope": "Primary §3.1–3.4, §4.1–4.3, Tables1–4 and selected Appendices A/B/C/H/I; key paired cost/quality rows retained; not exhaustive all baseline/appendix table extraction.",
+        "formula_locator": "Eq.1 KL(p_fake||p_real); Eq.2 gradient from real/fake score difference; Eq.7 practical noisy-score update; Eq.9 paired regression with LPIPS; Appendix H Eq.11 noise/data prediction conversion.",
+        "claims": [
+          "Distribution matching targets output distributions; it does not require the exact teacher noise→sample map.",
+          "DMD1 additionally uses paired teacher-output LPIPS regression. Do not attribute DMD2 removal of this term to DMD1."
+        ],
+        "performance_scope": "ImageNet64 and SD1.5 image generation, not Wan video.",
+        "identity_note": "Correct arXiv is 2311.18828. 2403.16627 is SDXS and must not be used as DMD identity.",
+        "literature_id": "L138"
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L138",
+        "coverage_level": "new_supporting_source_selected_read",
+        "nodes": [
+          "OG05",
+          "OG06",
+          "OG08",
+          "block.input",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG05"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG06"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG08"
+          }
+        ]
+      }
+    },
+    {
+      "id": "L139",
+      "group": "motion_causality",
+      "title": "Why Do Video Diffusion Models Violate Physics? Unveiling the Flaws in Attention Mechanisms",
+      "year": 2026,
+      "venue": "arXiv preprint",
+      "url": "https://arxiv.org/abs/2609.23658",
+      "model": "Wan2.1 T2V1.3B 50-step",
+      "observed_mechanism": "attention-head causal differences and spatial RoPE edits",
+      "decision_time": "analysis and model inference",
+      "physical_action": "head intervention / spatial RoPE behavior edit",
+      "training": "varies; RoPE without training, separate LoRA combinations",
+      "wan_specific_discriminator": "Author project and original table read; exact arXiv version and full paper not verified.",
+      "reading_depth": "Primary author repository README complete, project index.html, original VideoPhy Table1 image; abstract identity. Paper full text not accessible; no toolkit code execution.",
+      "source_identity": {
+        "id": "PHYSICS",
+        "kind": "paper_with_author_implementation_evidence",
+        "title": "Why Do Video Diffusion Models Violate Physics? Unveiling the Flaws in Attention Mechanisms",
+        "authors": [
+          "Yueyan Li",
+          "Haibo Wang",
+          "Caixia Yuan",
+          "Xiaojie Wang"
+        ],
+        "year": 2026,
+        "venue": "arXiv preprint",
+        "arxiv_id": "2609.23658",
+        "version": null,
+        "version_status": "Exact arXiv version not verified; full-text endpoints unavailable. Do not label v1 read.",
+        "first_date": "2026-09-20",
+        "url": "https://arxiv.org/abs/2609.23658",
+        "project_url": "https://siriuslala.github.io/physics/",
+        "code_url": "https://github.com/Siriuslala/physics",
+        "commit": "e20e09832b3b1321266810ac0fbbc597803e3e11",
+        "read_scope": "Primary author repository README complete, project index.html, original VideoPhy Table1 image; abstract identity. Paper full text not accessible; no toolkit code execution.",
+        "source_files": [
+          {
+            "path": "README.md",
+            "blob_sha": "e598e07960f20d1b0a96186905ca11bcf0e0cdef",
+            "url": "https://github.com/Siriuslala/physics/blob/e20e09832b3b1321266810ac0fbbc597803e3e11/README.md"
+          },
+          {
+            "path": "assets/videophy_eva_table.png",
+            "blob_sha": "27a052f363fd79cb92484edd04bb4989f53ff50b",
+            "url": "https://github.com/Siriuslala/physics/blob/e20e09832b3b1321266810ac0fbbc597803e3e11/assets/videophy_eva_table.png",
+            "read_scope": "Image visually inspected, all 8 rows × 8 quality fields transcribed."
+          }
+        ],
+        "formula_locator": "README Findings/A one-factor RoPE fix, unnumbered spatial RoPE equation f^h(q,p)=q^h exp(i p^h lambda^h theta), analogous width; temporal frequency unchanged. Paper section pointers in author README: §4.1 cross-attn, §4.2 head causal ablation, §5–6 spatial decay.",
+        "claims": [
+          "Author analysis distinguishes clear trajectory maps with high versus near-zero causal contribution in Wan2.1-T2V-1.3B.",
+          "Authors apply spatial-frequency scaling at early steps; this changes the target function even in its training-free version."
+        ],
+        "performance_scope": "50-step Wan2.1-T2V-1.3B author experiments; VideoPhy human SA/PC for 344 cases; no measured acceleration claim.",
+        "literature_id": "L139"
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L139",
+        "coverage_level": "new_supporting_source_selected_read",
+        "nodes": [
+          "OG03",
+          "OG08",
+          "block.input",
+          "training.student"
+        ],
+        "detail_records": [
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG03"
+          },
+          {
+            "file": "outer_graph_lineage.json",
+            "pointer": "nodes/id=OG08"
+          }
+        ]
+      }
+    },
+    {
+      "id": "L140",
+      "group": "distillation_foundations",
+      "title": "Improved Distribution Matching Distillation for Fast Image Synthesis",
+      "year": 2024,
+      "venue": "arXiv preprint; version-specific reading",
+      "url": "https://arxiv.org/html/2405.14867v2",
+      "model": "image generation",
+      "observed_mechanism": "DMD extension without paired regression, TTUR, GAN and backward simulation",
+      "decision_time": "training",
+      "physical_action": "one/few-step student",
+      "training": "distillation",
+      "wan_specific_discriminator": "Image-generation data; NFE and wall-clock kept distinct; no four-step Wan benchmark.",
+      "reading_depth": "Sections3–5; Table2 complete, selected teacher/student rows in Tables1,5,6; Appendix B diversity definition. Not exhaustive numerical audit or latest-version claim.",
+      "source_identity": {
+        "id": "DMD2",
+        "kind": "paper",
+        "title": "Improved Distribution Matching Distillation for Fast Image Synthesis",
+        "authors": [
+          "Tianwei Yin",
+          "Michaël Gharbi",
+          "Taesung Park",
+          "Richard Zhang",
+          "Eli Shechtman",
+          "Frédo Durand",
+          "William T. Freeman"
+        ],
+        "year": 2024,
+        "venue": "arXiv preprint; version-specific reading",
+        "arxiv_id": "2405.14867",
+        "version": "2405.14867v2",
+        "url": "https://arxiv.org/html/2405.14867v2",
+        "read_scope": "Sections3–5; Table2 complete, selected teacher/student rows in Tables1,5,6; Appendix B diversity definition. Not exhaustive numerical audit or latest-version claim.",
+        "locators": [
+          "4.1 remove regression",
+          "4.2 two-timescale fake score update",
+          "4.3 GAN",
+          "4.4–4.5 multistep backward simulation",
+          "5 metrics",
+          "Tables1,2,5,6"
+        ],
+        "claims": [
+          "Explicit DMD extension removes paired regression, changes critic updates, adds GAN and multistep training.",
+          "Distribution alignment differs from paired trajectory fidelity."
+        ],
+        "performance_scope": "Image generation; ImageNet64 / COCO2014. No Wan-video performance transfer.",
+        "literature_id": "L140"
+      },
+      "computation_lineage": {
+        "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+        "paper_id": "L140",
+        "coverage_level": "new_supporting_source_selected_read",
+        "nodes": [
+          "training.objective",
+          "training.student",
+          "schedule.integrator",
+          "eval.distribution",
+          "runtime.cost"
+        ],
+        "detail_records": [
+          {
+            "file": "SOURCE_LEDGER.json",
+            "pointer": "new_sources/id=DMD2"
+          }
+        ]
+      }
     }
   ],
   "deep_method_audit": "research/literature/20261026/FIVE_PAPER_METHOD_AUDIT.md",
@@ -3252,5 +5930,18 @@
     "index": "research/literature/20261204/PAPER_AUDIT_INDEX.json",
     "summary": "research/literature/20261204/README.md",
     "gpu_reproduction": false
+  },
+  "full_computation_lineage": {
+    "path": "research/literature/20261204/computation_lineage/README.md",
+    "graph": "research/literature/20261204/computation_lineage/GRAPH.json",
+    "total_indexed_records": 140,
+    "new_ids": [
+      "L136",
+      "L137",
+      "L138",
+      "L139",
+      "L140"
+    ],
+    "scope": "Five supporting additions; selected reading. Prior135 reading scopes and original25 full audit preserved."
   }
 }

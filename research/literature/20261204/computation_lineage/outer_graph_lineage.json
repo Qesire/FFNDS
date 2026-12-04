@@ -1,0 +1,1559 @@
+{
+  "schema": "ffnds.outer_graph_lineage.v1",
+  "updated": "2026-12-04",
+  "repository_base": {
+    "name": "Qesire/FFNDS",
+    "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+    "graph": "docs/method/COMPUTATION_GRAPH.md",
+    "scope": "Wan2.2 I2V HHLL four-step and Wan2.1 T2V four-step; no runtime mutation, GPU reproduction or new model results"
+  },
+  "conventions": {
+    "axes": "s is denoising-step index, tau is noise/time, f is video-frame index, e is expert; never identify f with s.",
+    "provenance": "AUTHOR_DEPENDENCY means explicitly used by authors; MECHANISM_ANALOGY is our constructed relation, not a historical priority claim.",
+    "status": "Existing records keep original read_scope. New sources are supporting mechanism references, not a new exhaustive paper-table audit.",
+    "nulls": "null numerical values mean NR in the read scope, not zero or measured absence.",
+    "additions": "Four supporting paper references and one pinned official implementation; no wholesale expansion of the 135-item index."
+  },
+  "intervention_classes": [
+    {
+      "id": "EXACT_EXECUTION",
+      "target": "same mathematical graph",
+      "examples": [
+        "kernel fusion",
+        "execution overlap",
+        "exact text K/V caching when inputs/weights unchanged"
+      ],
+      "validation": "numerical tolerance plus timing/memory; altered precision belongs to approximation"
+    },
+    {
+      "id": "FROZEN_FUNCTION_APPROXIMATION",
+      "target": "a fixed trained generator and fixed sampling graph",
+      "examples": [
+        "FFNDS recovery",
+        "sparse attention",
+        "cache extrapolation",
+        "low-bit approximation"
+      ],
+      "validation": "paired source/seed quality; local residual propagated through actual suffix"
+    },
+    {
+      "id": "TRAINED_NEW_GENERATOR",
+      "target": "new learned function and/or step graph",
+      "examples": [
+        "PCM",
+        "DMD",
+        "CrossDistill",
+        "rCM",
+        "causal/streaming distillation"
+      ],
+      "validation": "distribution/semantic/motion quality and actual step/CFG/NFE/latency protocol"
+    },
+    {
+      "id": "INFERENCE_BEHAVIOR_EDIT",
+      "target": "modify behavior of an existing generator without necessarily training",
+      "examples": [
+        "spatial RoPE frequency scaling",
+        "prompt/camera/control edits"
+      ],
+      "validation": "intended motion/control objective plus appearance and speed costs; training-free does not mean function preserving"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "OG01",
+      "name": "输入条件编码与条件latent",
+      "anchors": [
+        "S17"
+      ],
+      "inputs": "text, optional image, masks/action/reference",
+      "outputs": "text context; image latent and mask; optional image encoder context",
+      "feature": "condition tensors fixed inside an unchanged request, but change with prompt/image/branch",
+      "intervention": "encoder/projection reuse; prompt recache; added control paths",
+      "covered_by": [
+        "L62",
+        "L66",
+        "L68"
+      ],
+      "new_sources": [
+        "WAN21",
+        "WAN22_CODE"
+      ],
+      "risk": "Wan2.1 I2V CLIP decoupled cross-attn is not automatically present in Wan2.2 A14B; local use_image_encoder config must be bound"
+    },
+    {
+      "id": "OG02",
+      "name": "噪声时刻、专家与调制",
+      "anchors": [
+        "G02"
+      ],
+      "inputs": "z_s,tau_s,expert schedule",
+      "outputs": "selected model weights and per-block modulation",
+      "feature": "noise regimes differ; expert parameters and head coordinate systems differ",
+      "intervention": "HHLL pair state, per-regime calibration; noise-split objectives",
+      "covered_by": [
+        "L118",
+        "L135",
+        "L112",
+        "L116"
+      ],
+      "new_sources": [
+        "WAN22_CODE"
+      ],
+      "risk": "H→L is a model switch, not merely a smooth adjacent-time variation of one field; HH and LL caches separated"
+    },
+    {
+      "id": "OG03",
+      "name": "条件交叉注意力",
+      "anchors": [
+        "G17"
+      ],
+      "inputs": "post-self-attn residual R and fixed context C",
+      "outputs": "R+O_cross softmax(Q(R)K(C)^T)V(C)",
+      "feature": "K,V may be condition-static, but Q/output and downstream FFN input change with state",
+      "intervention": "exact projected K/V reuse; causal head ablation; conditioning modification",
+      "covered_by": [
+        "L62",
+        "L84"
+      ],
+      "new_sources": [
+        "WAN21",
+        "WAN22_CODE",
+        "PHYSICS"
+      ],
+      "risk": "visible trajectory/head magnitude does not establish causal motion contribution"
+    },
+    {
+      "id": "OG04",
+      "name": "块后缀、输出头与预测",
+      "anchors": [
+        "G21",
+        "F13"
+      ],
+      "inputs": "local self-attn/FFN response; residual state",
+      "outputs": "prediction delivered to solver (velocity/noise/data according to implementation)",
+      "feature": "current gates, residual, cross-attn, remaining blocks and head mix intervention directions",
+      "intervention": "sensitivity-weighted recovery or output-conditioned allocation",
+      "covered_by": [
+        "L90",
+        "L91",
+        "L92",
+        "L105"
+      ],
+      "new_sources": [],
+      "risk": "stepwise J^T J is not full-sampling suffix sensitivity; model output name noise_pred does not alone identify parameterization"
+    },
+    {
+      "id": "OG05",
+      "name": "采样器状态更新",
+      "anchors": [
+        "S09",
+        "F13"
+      ],
+      "inputs": "guided/unguided prediction, step schedule and solver history",
+      "outputs": "next latent and history",
+      "feature": "solver coefficients/history couple local prediction error to later steps",
+      "intervention": "solver selection, target caching, NFE reduction",
+      "covered_by": [
+        "L105",
+        "L46",
+        "L118",
+        "L135"
+      ],
+      "new_sources": [
+        "PCM",
+        "DMD"
+      ],
+      "risk": "four steps need not mean four network evaluations if CFG/multistage solver adds calls; official 40-step defaults are not local Dense4"
+    },
+    {
+      "id": "OG06",
+      "name": "训练侧轨迹、分布与因果学生",
+      "anchors": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S21"
+      ],
+      "inputs": "teacher trajectories/scores, training data and student rollouts",
+      "outputs": "new student parameters and allowed inference graph",
+      "feature": "phase endpoint consistency, score differences, exposure to generated history",
+      "intervention": "PCM/DMD/rCM objectives; causal/self-forcing architectures",
+      "covered_by": [
+        "L55",
+        "L56",
+        "L57",
+        "L58",
+        "L60",
+        "L61",
+        "L65",
+        "L118",
+        "L135"
+      ],
+      "new_sources": [
+        "PCM",
+        "DMD"
+      ],
+      "risk": "function changed; local fidelity to the original dense operator is not the sole acceptance target"
+    },
+    {
+      "id": "OG07",
+      "name": "终态latent至像素的VAE读出",
+      "anchors": [
+        "S10"
+      ],
+      "inputs": "terminal latent grid; decoder causal cache",
+      "outputs": "video frames",
+      "feature": "temporal decoder mixes latent information into current/future decoded chunks; causal cache preserves continuity",
+      "intervention": "decoder compression/distillation; exact chunked feature cache; stream decode",
+      "covered_by": [
+        "L59",
+        "L61",
+        "L66"
+      ],
+      "new_sources": [
+        "WAN21",
+        "WAN22_CODE"
+      ],
+      "risk": "causal VAE does not imply causal DiT; A14B uses Wan2.1 VAE 4×8×8, TI2V-5B high-compression VAE is a different configuration"
+    },
+    {
+      "id": "OG08",
+      "name": "成片的功能与分布观测",
+      "anchors": [
+        "D09"
+      ],
+      "inputs": "decoded videos, prompt, optionally dense paired video or test annotations",
+      "outputs": "latent/pixel/perceptual/semantic/motion/distribution metrics",
+      "feature": "each readout sees different directions; motion amount is not motion validity",
+      "intervention": "quality acceptance and task-specific causal probes",
+      "covered_by": [
+        "L29",
+        "L30",
+        "L90",
+        "L92"
+      ],
+      "new_sources": [
+        "PHYSICS",
+        "PCM",
+        "DMD"
+      ],
+      "risk": "VBench DD/PCM flow magnitude cannot substitute physical commonsense; same-seed fidelity and distribution quality remain separate"
+    },
+    {
+      "id": "OG09",
+      "name": "硬件调度与请求级成本",
+      "anchors": [
+        "D09",
+        "S11",
+        "S12"
+      ],
+      "inputs": "stage DAG, device/memory layout, batch, concurrency, warm/cold state",
+      "outputs": "wall-clock latency, throughput, TTFF, deadline/SLO, peak memory",
+      "feature": "stage costs and overlaps determine critical path; offload causes transfer/switch costs",
+      "intervention": "pipeline parallelism, async VAE, KV residency, quantization, fusion",
+      "covered_by": [
+        "L59",
+        "L61",
+        "L64",
+        "L112",
+        "L116",
+        "L119",
+        "L120"
+      ],
+      "new_sources": [
+        "WAN22_CODE"
+      ],
+      "risk": "operator speedups cannot be multiplied to predict E2E; playback fps is not generated frames/second"
+    }
+  ],
+  "connections": [
+    {
+      "from": "PCM",
+      "to": "L118",
+      "type": "AUTHOR_DEPENDENCY",
+      "basis": "Existing 20261204 CrossDistill full-text audit: high-noise phase uses PCM trajectory preservation.",
+      "locus": "noise interval / training objective"
+    },
+    {
+      "from": "DMD",
+      "to": "L118",
+      "type": "AUTHOR_DEPENDENCY",
+      "basis": "Existing CrossDistill audit: low-noise distribution matching coupled at crosspoint.",
+      "locus": "noise interval / training objective"
+    },
+    {
+      "from": "L118",
+      "to": "L116",
+      "type": "AUTHOR_DEPENDENCY",
+      "basis": "Existing 20261204 Spark audit identifies CrossDistill as its step-distillation component.",
+      "locus": "whole student graph"
+    },
+    {
+      "from": "L135",
+      "to": "L112",
+      "type": "AUTHOR_DEPENDENCY",
+      "basis": "Existing 20261204 Turbo audit identifies rCM distillation; rCM itself retains abstract/identity scope.",
+      "locus": "whole student graph"
+    },
+    {
+      "from": "OG03",
+      "to": "OG04",
+      "type": "COMPUTATIONAL_DEPENDENCY",
+      "basis": "Actual block order: self-attn gated residual -> norm3/cross-attn residual -> norm2/modulation -> FFN -> gated residual.",
+      "locus": "R to U to velocity"
+    },
+    {
+      "from": "OG04",
+      "to": "OG05",
+      "type": "COMPUTATIONAL_DEPENDENCY",
+      "basis": "Solver consumes network output; recurrence includes solver history.",
+      "locus": "per-step error propagation"
+    },
+    {
+      "from": "OG05",
+      "to": "OG07",
+      "type": "COMPUTATIONAL_DEPENDENCY",
+      "basis": "Final latent is decoded; VAE is an additional nonidentity readout.",
+      "locus": "terminal latent to pixels"
+    },
+    {
+      "from": "OG07",
+      "to": "OG08",
+      "type": "COMPUTATIONAL_DEPENDENCY",
+      "basis": "Metric preprocessors/features operate on completed decoded frames.",
+      "locus": "pixel/features/motion"
+    },
+    {
+      "from": "PHYSICS",
+      "to": "FFNDS attention/FFN allocation",
+      "type": "MECHANISM_ANALOGY",
+      "basis": "Pattern strength and causal output contribution can dissociate; propose downstream functional tests for local approximation, no author inheritance claim.",
+      "locus": "cross-attention output / flow velocity / decoded motion"
+    },
+    {
+      "from": "L90",
+      "to": "OG04",
+      "type": "MECHANISM_ANALOGY",
+      "basis": "State variability plus output sensitivity motivates choosing recoverable directions; published assumptions are not a Wan guarantee.",
+      "locus": "output-sensitive approximation"
+    },
+    {
+      "from": "L91",
+      "to": "OG05",
+      "type": "MECHANISM_ANALOGY",
+      "basis": "Stepwise Jacobian metric matching supplies a trained sensitivity precedent, not an exact multi-step suffix metric.",
+      "locus": "local versus global metric"
+    },
+    {
+      "from": "L92",
+      "to": "OG08",
+      "type": "MECHANISM_ANALOGY",
+      "basis": "Generated-set CMMD rank allocation is an output-distribution criterion, distinct from paired local error.",
+      "locus": "compression acceptance"
+    },
+    {
+      "from": "OG02",
+      "to": "FFNDS pair-specific state",
+      "type": "COMPUTATIONAL_CONSTRAINT",
+      "basis": "I2V HHLL has two expert models; T2V shares weights but two different noise-regime calibrations.",
+      "locus": "H-H and L-L recovery caches"
+    },
+    {
+      "from": "OG06",
+      "to": "OG09",
+      "type": "RESOURCE_DEPENDENCY",
+      "basis": "Fewer expensive steps increase the relative cost of condition/VAE/transfer/control overhead; actual critical path must be remeasured.",
+      "locus": "whole request"
+    },
+    {
+      "from": "PHYSICS RoPE edit",
+      "to": "routing/calibration/quantization",
+      "type": "TESTABLE_INTERFERENCE_HYPOTHESIS",
+      "basis": "Changing rotated Q/K changes logit geometry, selected key blocks and downstream state distributions; current calibration may cease to match.",
+      "locus": "pre-logit geometry to all downstream approximations"
+    }
+  ],
+  "target_taxonomy": [
+    {
+      "target": "terminal_latent",
+      "paired": true,
+      "quantity": "||z_final_approx-z_final_dense||²",
+      "sees": "latent Euclidean error",
+      "misses": "decoder/perceptual anisotropy; distribution equivalence"
+    },
+    {
+      "target": "pixel",
+      "paired": true,
+      "quantity": "MSE/PSNR or pixel discrepancy after same decoder",
+      "sees": "decoded reconstruction",
+      "misses": "semantic/motion importance and legitimate sample diversity"
+    },
+    {
+      "target": "feature",
+      "paired": "optional",
+      "quantity": "LPIPS or CLIP/other learned-feature distance",
+      "sees": "features of the chosen representation/preprocessing",
+      "misses": "not universal physical or temporal correctness"
+    },
+    {
+      "target": "motion",
+      "paired": "optional",
+      "quantity": "flow discrepancy, trajectory/event validation, DD/MS and human physical labels separately",
+      "sees": "different aspects of motion; name each explicitly",
+      "misses": "flow magnitude alone cannot certify direction, cause, contact or dynamics"
+    },
+    {
+      "target": "distribution",
+      "paired": false,
+      "quantity": "FID/FVD/CMMD on generated sets",
+      "sees": "aggregate sample distribution under feature map",
+      "misses": "not a per-seed local operator fidelity criterion"
+    },
+    {
+      "target": "functional_causal",
+      "paired": "counterfactual pairs",
+      "quantity": "matched ablation/intervention changes to task-specific downstream target",
+      "sees": "intervention effect within tested conditions",
+      "misses": "zero-ablation is off-manifold; no universal head semantics"
+    }
+  ],
+  "predictions": [
+    {
+      "id": "P-O1",
+      "question": "能否把文本条件静态性直接用于当前系统？",
+      "manipulation": "固定prompt、权重、expert、CFG分支，缓存每层文本K/V；另用prompt变更/跨expert作为故意失配对照。",
+      "prediction": "同条件应仅有数值容差差别；跨条件错误缓存产生变化。端到端收益可能很小，取决于投影占比。",
+      "readouts": [
+        "max output discrepancy",
+        "full video quality",
+        "cross-attn and E2E latency",
+        "cache memory"
+      ],
+      "decision": "先确认当前实现是否已缓存，避免重复优化。"
+    },
+    {
+      "id": "P-O2",
+      "question": "局部恢复MSE是否能排序成片损伤？",
+      "manipulation": "在同层同时间构造相同局部范数、不同方向的有限扰动，固定source/seed，运行真实后缀。",
+      "prediction": "若输出读出显著各向异性，局部MSE相近而terminal latent/pixel/motion差异会分离；若不分离则无需增加复杂权重。",
+      "readouts": [
+        "local relative error",
+        "terminal latent error",
+        "paired LPIPS/PSNR",
+        "motion/semantic metrics"
+      ],
+      "decision": "只在观察到重排序时投入suffix-weighted allocation。"
+    },
+    {
+      "id": "P-O3",
+      "question": "高/低噪专家能共享恢复或功能头标签吗？",
+      "manipulation": "HH、LL分别保持预算；共享与分段校准/路由作配对对照，跨专家仅作诊断。",
+      "prediction": "若head空间或状态分布不匹配，共享退化会集中在L段入口；若效果相同也只支持此配置共享。",
+      "readouts": [
+        "probe residual",
+        "condition number",
+        "velocity error",
+        "finished video motion",
+        "latency/memory"
+      ],
+      "decision": "保持当前pair-state规范，未经证据不作H→L复用。"
+    },
+    {
+      "id": "P-O4",
+      "question": "attention pattern是否能定位运动重要性？",
+      "manipulation": "按图案清晰度和下游归因分别选择等预算heads；用小幅扰动和有限零消融两档，固定seed/prompt。",
+      "prediction": "若只有可视图案而无因果贡献，扰动后的运动变化应小；影响appearance和motion的heads可能不同。",
+      "readouts": [
+        "flow-velocity contribution",
+        "object trajectory or contact event",
+        "appearance/semantic preservation"
+      ],
+      "decision": "不能用热图的清晰程度代替运动验收；50-step1.3B先例不得直搬为4-step14B头号。"
+    },
+    {
+      "id": "P-O5",
+      "question": "RoPE行为修改与现有稀疏/恢复能直接组合吗？",
+      "manipulation": "构造2×2：原生/修改RoPE × dense/现有近似；必要时再比较重校准。",
+      "prediction": "若交互项显著，单独RoPE收益与单独加速误差不能相加；重校准应减少路由分布不匹配。",
+      "readouts": [
+        "routing overlap",
+        "probe error",
+        "motion/physical score",
+        "quality",
+        "E2E cost"
+      ],
+      "decision": "该实验验证机制干涉，不预设组合有收益。"
+    },
+    {
+      "id": "P-O6",
+      "question": "质量变化来自采样还是解码？",
+      "manipulation": "保存同一终态latent，用固定原VAE与候选VAE分别解码；另固定VAE比较近似采样。",
+      "prediction": "同latent差异隔离decoder影响，防止将解码平滑当作DiT运动保持。",
+      "readouts": [
+        "decoder-only PSNR/LPIPS",
+        "temporal continuity",
+        "MS/DD separately",
+        "decoder and full latency"
+      ],
+      "decision": "流式cache正确性、低成本decoder质量及DiT质量分开归因。"
+    },
+    {
+      "id": "P-O7",
+      "question": "加速论文能否组合成真实整片收益？",
+      "manipulation": "保持同硬件、shape、精度、CFG、sampler、batch、warm state；测stage时间和重叠关键路径并记录离线开销。",
+      "prediction": "压缩步数后VAE/transfer占比上升，固定在线拟合开销的相对比重也上升；收益由实测关键路径决定。",
+      "readouts": [
+        "NFE and CFG calls",
+        "latency median/tail",
+        "throughput",
+        "TTFF",
+        "peak memory",
+        "calibration amortization",
+        "same finished-video quality"
+      ],
+      "decision": "不将kernel速度、步数比、播放fps混为总速度。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "WAN21",
+      "kind": "paper",
+      "title": "Wan: Open and Advanced Large-Scale Video Generative Models",
+      "authors": [
+        "Team Wan",
+        "Ang Wang",
+        "Baole Ai",
+        "Bin Wen",
+        "Chaojie Mao",
+        "Chen-Wei Xie",
+        "Di Chen",
+        "Feiwu Yu",
+        "Haiming Zhao",
+        "Jianxiao Yang",
+        "Jianyuan Zeng",
+        "Jiayu Wang",
+        "Jingfeng Zhang",
+        "Jingren Zhou",
+        "Jinkai Wang",
+        "Jixuan Chen",
+        "Kai Zhu",
+        "Kang Zhao",
+        "Keyu Yan",
+        "Lianghua Huang",
+        "Mengyang Feng",
+        "Ningyi Zhang",
+        "Pandeng Li",
+        "Pingyu Wu",
+        "Ruihang Chu",
+        "Ruili Feng",
+        "Shiwei Zhang",
+        "Siyang Sun",
+        "Tao Fang",
+        "Tianxing Wang",
+        "Tianyi Gui",
+        "Tingyu Weng",
+        "Tong Shen",
+        "Wei Lin",
+        "Wei Wang",
+        "Wei Wang",
+        "Wenmeng Zhou",
+        "Wente Wang",
+        "Wenting Shen",
+        "Wenyuan Yu",
+        "Xianzhong Shi",
+        "Xiaoming Huang",
+        "Xin Xu",
+        "Yan Kou",
+        "Yangyu Lv",
+        "Yifei Li",
+        "Yijing Liu",
+        "Yiming Wang",
+        "Yingya Zhang",
+        "Yitong Huang",
+        "Yong Li",
+        "You Wu",
+        "Yu Liu",
+        "Yulin Pan",
+        "Yun Zheng",
+        "Yuntao Hong",
+        "Yupeng Shi",
+        "Yutong Feng",
+        "Zeyinzi Jiang",
+        "Zhen Han",
+        "Zhi-Fan Wu",
+        "Ziyu Liu"
+      ],
+      "year": 2025,
+      "venue": "arXiv technical report",
+      "arxiv_id": "2503.20314",
+      "version": "2503.20314v2",
+      "version_date": "2025-04-19",
+      "first_date": "2025-03-26",
+      "url": "https://arxiv.org/html/2503.20314v2",
+      "doi": "10.48550/arXiv.2503.20314",
+      "read_scope": "Selected primary report sections 4.1.1–4.1.4, 4.2.1, 4.3.1 and 5.1.1; architecture and VAE cost/quality; not full report or all tables.",
+      "locators": [
+        "§4.1.1 Fig.5: 4×8×8 causal VAE, first frame exception",
+        "§4.1.3 Fig.6: causal convolution feature cache",
+        "§4.1.4 Fig.7: reconstruction PSNR and FPS",
+        "§4.2.1 Fig.9–10: patchify and cross-attention",
+        "§5.1.1: I2V latent/mask concat and CLIP global context"
+      ],
+      "formula_locator": "§4.1.1 latent shape [1+T/4,H/8,W/8], 16 channels; §4.2.1 L=(1+T/4)H/16 W/16; not numbered theorem.",
+      "claims": [
+        "Wan2.1 I2V has image latent/mask concatenation plus CLIP decoupled cross-attention.",
+        "The VAE causal feature cache is a decoder/encoder mechanism; it does not make the DiT causal."
+      ],
+      "performance_scope": "VAE reconstruction benchmark; not four-step Wan2.2 generation."
+    },
+    {
+      "id": "WAN22_CODE",
+      "kind": "official_implementation",
+      "title": "Wan2.2 official A14B I2V implementation",
+      "authors": [
+        "Alibaba Wan Team"
+      ],
+      "year": 2025,
+      "venue": "official GitHub implementation",
+      "url": "https://github.com/Wan-Video/Wan2.2",
+      "commit": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+      "read_scope": "Read complete wan/image2video.py and wan/modules/model.py; complete wan/configs/wan_i2v_A14B.py; selected README architecture sections.",
+      "files": [
+        {
+          "path": "wan/image2video.py",
+          "blob_sha": "659564c2e51c0f474ed0465e8e8ae5144e18e76c",
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/image2video.py",
+          "locators": [
+            "lines 172–210 _prepare_model_for_timestep",
+            "lines 289–323 mask/T5/VAE condition",
+            "lines 341–421 schedule, expert, CFG, update, decode"
+          ]
+        },
+        {
+          "path": "wan/modules/model.py",
+          "blob_sha": "6982fa15db1156dfcfc50d480ae9a42d8525f83d",
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py",
+          "locators": [
+            "lines 158–180 WanCrossAttention",
+            "lines 237–258 self-attn/cross-attn/FFN residual order",
+            "lines 437–495 image-latent concat and text context"
+          ]
+        },
+        {
+          "path": "wan/configs/wan_i2v_A14B.py",
+          "blob_sha": "f654cc6b24e4cc1e3be6f99ea3a88f56558d5064",
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/configs/wan_i2v_A14B.py",
+          "locators": [
+            "vae_stride=(4,8,8); 40 layers,40 heads,dim5120",
+            "boundary=.900; sample_steps40; guidance=(3.5,3.5)"
+          ]
+        }
+      ],
+      "formula_locator": "Code t >= config.boundary*num_train_timesteps chooses high_noise_model; guide scale high index 1 / low index 0.",
+      "claims": [
+        "Official A14B I2V code has T5 context and VAE image/mask latent concatenation; no CLIP image-context branch in these paths.",
+        "This code is architecture evidence; the local LightX2V config and four-step distilled checkpoint require separate binding."
+      ],
+      "performance_scope": "No new measured speed/quality claim; all performance NR."
+    },
+    {
+      "id": "PCM",
+      "kind": "paper",
+      "title": "Phased Consistency Models",
+      "authors": [
+        "Fu-Yun Wang",
+        "Zhaoyang Huang",
+        "Alexander William Bergman",
+        "Dazhong Shen",
+        "Peng Gao",
+        "Michael Lingelbach",
+        "Keqiang Sun",
+        "Weikang Bian",
+        "Guanglu Song",
+        "Yu Liu",
+        "Xiaogang Wang",
+        "Hongsheng Li"
+      ],
+      "year": 2024,
+      "venue": "NeurIPS 2024",
+      "arxiv_id": "2405.18407",
+      "version": "2405.18407v2",
+      "version_date": "2024-12-04",
+      "first_date": "2024-05-28",
+      "doi": "10.48550/arXiv.2405.18407",
+      "url": "https://arxiv.org/html/2405.18407v2",
+      "official_venue_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/98a29475083c502c34949f9baa1aa2ef-Abstract-Conference.html",
+      "code_url": "https://github.com/G-U-N/Phased-Consistency-Model",
+      "read_scope": "Primary §2, §3.1–3.3, §4.1–4.3 and selected Appendix IV/VI; all Table4 video rows transcribed. Image tables are not exhaustively transcribed.",
+      "formula_locator": "§3.1 unnumbered phase consistency definition; Eq.3 parameterized phase transition; Eq.4 teacher solver; Eq.5 consistency loss; §3.2 Eq.6–7 CFG; §3.3 Eq.8–9 adversarial consistency; Appendix IV Eq.44 optional stochastic sampling.",
+      "claims": [
+        "A learned phase endpoint mapping differs from reusing the original instantaneous score at a larger numerical step.",
+        "PCM also includes adversarial distribution-consistency supervision; describing it as only a pointwise L2 trajectory objective is incomplete."
+      ],
+      "performance_scope": "UCF101-caption video tests with AnimateLCM-like backbone, 1/2/4 steps; not Wan. Image studies SD1.5/SDXL, 1–16 steps."
+    },
+    {
+      "id": "DMD",
+      "kind": "paper",
+      "title": "One-step Diffusion with Distribution Matching Distillation",
+      "authors": [
+        "Tianwei Yin",
+        "Michaël Gharbi",
+        "Richard Zhang",
+        "Eli Shechtman",
+        "Frédo Durand",
+        "William T. Freeman",
+        "Taesung Park"
+      ],
+      "year": 2024,
+      "venue": "CVPR 2024, pp.6613–6623",
+      "arxiv_id": "2311.18828",
+      "version": "2311.18828v4",
+      "version_date": "2024-10-04",
+      "first_date": "2023-11-30",
+      "doi": "10.48550/arXiv.2311.18828",
+      "url": "https://arxiv.org/html/2311.18828v4",
+      "official_venue_url": "https://openaccess.thecvf.com/content/CVPR2024/html/Yin_One-step_Diffusion_with_Distribution_Matching_Distillation_CVPR_2024_paper.html",
+      "project_url": "https://tianweiy.github.io/dmd/",
+      "read_scope": "Primary §3.1–3.4, §4.1–4.3, Tables1–4 and selected Appendices A/B/C/H/I; key paired cost/quality rows retained; not exhaustive all baseline/appendix table extraction.",
+      "formula_locator": "Eq.1 KL(p_fake||p_real); Eq.2 gradient from real/fake score difference; Eq.7 practical noisy-score update; Eq.9 paired regression with LPIPS; Appendix H Eq.11 noise/data prediction conversion.",
+      "claims": [
+        "Distribution matching targets output distributions; it does not require the exact teacher noise→sample map.",
+        "DMD1 additionally uses paired teacher-output LPIPS regression. Do not attribute DMD2 removal of this term to DMD1."
+      ],
+      "performance_scope": "ImageNet64 and SD1.5 image generation, not Wan video.",
+      "identity_note": "Correct arXiv is 2311.18828. 2403.16627 is SDXS and must not be used as DMD identity."
+    },
+    {
+      "id": "PHYSICS",
+      "kind": "paper_with_author_implementation_evidence",
+      "title": "Why Do Video Diffusion Models Violate Physics? Unveiling the Flaws in Attention Mechanisms",
+      "authors": [
+        "Yueyan Li",
+        "Haibo Wang",
+        "Caixia Yuan",
+        "Xiaojie Wang"
+      ],
+      "year": 2026,
+      "venue": "arXiv preprint",
+      "arxiv_id": "2609.23658",
+      "version": null,
+      "version_status": "Exact arXiv version not verified; full-text endpoints unavailable. Do not label v1 read.",
+      "first_date": "2026-09-20",
+      "url": "https://arxiv.org/abs/2609.23658",
+      "project_url": "https://siriuslala.github.io/physics/",
+      "code_url": "https://github.com/Siriuslala/physics",
+      "commit": "e20e09832b3b1321266810ac0fbbc597803e3e11",
+      "read_scope": "Primary author repository README complete, project index.html, original VideoPhy Table1 image; abstract identity. Paper full text not accessible; no toolkit code execution.",
+      "source_files": [
+        {
+          "path": "README.md",
+          "blob_sha": "e598e07960f20d1b0a96186905ca11bcf0e0cdef",
+          "url": "https://github.com/Siriuslala/physics/blob/e20e09832b3b1321266810ac0fbbc597803e3e11/README.md"
+        },
+        {
+          "path": "assets/videophy_eva_table.png",
+          "blob_sha": "27a052f363fd79cb92484edd04bb4989f53ff50b",
+          "url": "https://github.com/Siriuslala/physics/blob/e20e09832b3b1321266810ac0fbbc597803e3e11/assets/videophy_eva_table.png",
+          "read_scope": "Image visually inspected, all 8 rows × 8 quality fields transcribed."
+        }
+      ],
+      "formula_locator": "README Findings/A one-factor RoPE fix, unnumbered spatial RoPE equation f^h(q,p)=q^h exp(i p^h lambda^h theta), analogous width; temporal frequency unchanged. Paper section pointers in author README: §4.1 cross-attn, §4.2 head causal ablation, §5–6 spatial decay.",
+      "claims": [
+        "Author analysis distinguishes clear trajectory maps with high versus near-zero causal contribution in Wan2.1-T2V-1.3B.",
+        "Authors apply spatial-frequency scaling at early steps; this changes the target function even in its training-free version."
+      ],
+      "performance_scope": "50-step Wan2.1-T2V-1.3B author experiments; VideoPhy human SA/PC for 344 cases; no measured acceleration claim."
+    }
+  ],
+  "metric_definitions": [
+    {
+      "source": "WAN21",
+      "name": "PSNR",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Video reconstruction peak signal-to-noise ratio.",
+      "protocol": "200 videos,25 frames,720×720; compression/channel differences between VAEs matter.",
+      "locator": "§4.1.4 Fig.7"
+    },
+    {
+      "source": "WAN21",
+      "name": "reconstruction FPS",
+      "family": "speed",
+      "direction": "higher",
+      "definition": "Frames processed per reconstruction latency second.",
+      "protocol": "Same stated hardware across VAE comparisons; model/device/batch/timing split not resolved in read scope.",
+      "locator": "§4.1.4 Fig.7"
+    },
+    {
+      "source": "WAN21",
+      "name": "VAE parameters / compression / latent channels",
+      "family": "resource",
+      "direction": "context",
+      "definition": "127M parameters; 4×8×8 spatiotemporal factor and16channels are architecture, not E2E speed.",
+      "protocol": "First frame exception; compare like latent shapes.",
+      "locator": "§4.1.1"
+    },
+    {
+      "source": "WAN22_CODE",
+      "name": "speed and quality measurements",
+      "family": "both",
+      "direction": "NR",
+      "definition": "Architecture code evidence only.",
+      "protocol": "No new benchmark run or table extracted.",
+      "locator": "Pinned code"
+    },
+    {
+      "source": "PCM",
+      "name": "inference steps",
+      "family": "speed_proxy",
+      "direction": "lower",
+      "definition": "Reported sampling-step count; not an independently timed speedup or confirmed CFG-expanded NFE.",
+      "protocol": "Video1/2/4; image1/2/4/8/16; guidance calls must be specified separately.",
+      "locator": "Tables1–8"
+    },
+    {
+      "source": "PCM",
+      "name": "latency / throughput / peak memory",
+      "family": "speed_and_resource",
+      "direction": "NR",
+      "definition": "Not provided with Table4 configurations in read scope.",
+      "protocol": "Appendix V.1 broad20×+ claim lacks paired timing details; do not treat as Wan E2E speed.",
+      "locator": "Table4; Appendix V.1"
+    },
+    {
+      "source": "PCM",
+      "name": "CLIP Score",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Prompt-video/image alignment under chosen CLIP scorer.",
+      "protocol": "Video UCF101 captions; image COCO30k/CC12M30k; values are paper scale.",
+      "locator": "§4.1;Table4"
+    },
+    {
+      "source": "PCM",
+      "name": "CLIP Consistency",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Inter-frame CLIP feature consistency.",
+      "protocol": "Not the separate cross-step consistency metric.",
+      "locator": "§4.1;Table4"
+    },
+    {
+      "source": "PCM",
+      "name": "Flow Magnitude",
+      "family": "quality_motion_amount",
+      "direction": "higher as reported",
+      "definition": "Motion magnitude from RAFT-Large.",
+      "protocol": "Motion amount does not prove valid direction or physics; noisy DDIM/DPM1/2step cells intentionally not evaluated.",
+      "locator": "§4.1;Table4"
+    },
+    {
+      "source": "PCM",
+      "name": "FID / FID-CLIP / FID-SD",
+      "family": "quality_distribution",
+      "direction": "lower",
+      "definition": "FID using ordinary/CLIP features; FID-SD against original pretrained-model generated images.",
+      "protocol": "30k COCO2014 Karpathy or random CC12M split; preserve feature/reference choice.",
+      "locator": "§4.1;Tables1–3,5"
+    },
+    {
+      "source": "PCM",
+      "name": "cross-step generation consistency",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Mean CLIP similarity between1-step and16-step results.",
+      "protocol": "Separate from video inter-frame CLIP Consistency.",
+      "locator": "§4.3;Tables2,5"
+    },
+    {
+      "source": "PCM",
+      "name": "HPSv2 / PickScore / LAION Aesthetic Score",
+      "family": "quality_proxy",
+      "direction": "higher",
+      "definition": "Learned human-preference/aesthetic proxies.",
+      "protocol": "These are automated proxy scores, not a new human-rater experiment.",
+      "locator": "Tables6–8"
+    },
+    {
+      "source": "DMD",
+      "name": "forward passes",
+      "family": "speed_proxy",
+      "direction": "lower",
+      "definition": "Number of denoiser evaluations reported in ImageNet64 table.",
+      "protocol": "EDM512 vs DMD1; not a measured512×wall-clock ratio.",
+      "locator": "Table1"
+    },
+    {
+      "source": "DMD",
+      "name": "latency",
+      "family": "speed",
+      "direction": "lower",
+      "definition": "Per-image seconds at batch1.",
+      "protocol": "Table3 lowCFG3 and Table4 highCFG8; hardware/timing boundary/precision not fully specified in read scope.",
+      "locator": "Tables3–4"
+    },
+    {
+      "source": "DMD",
+      "name": "throughput",
+      "family": "speed",
+      "direction": "higher",
+      "definition": "20 generated images/s reported for FP16.",
+      "protocol": "Do not mix with Table3 0.09s timing as one configuration; exact hardware boundary unresolved.",
+      "locator": "§4.3"
+    },
+    {
+      "source": "DMD",
+      "name": "FID",
+      "family": "quality_distribution",
+      "direction": "lower",
+      "definition": "Generated-set FID on stated dataset.",
+      "protocol": "ImageNet64; CIFAR10; zero-shot MSCOCO30k; preserve teacher and guidance settings.",
+      "locator": "Tables1–6"
+    },
+    {
+      "source": "DMD",
+      "name": "CLIP-Score",
+      "family": "quality_semantics",
+      "direction": "higher",
+      "definition": "Image-prompt CLIP alignment.",
+      "protocol": "HighCFG8 COCO30k Table4; raw scale differs from PCM CLIP Score.",
+      "locator": "Table4"
+    },
+    {
+      "source": "DMD",
+      "name": "LPIPS / L2 regression",
+      "family": "training_target",
+      "direction": "lower",
+      "definition": "Paired noise-output teacher/student regression regularizer.",
+      "protocol": "DMD1 training objective; not inference quality figure by itself.",
+      "locator": "Eq.9;Appendix I"
+    },
+    {
+      "source": "DMD",
+      "name": "training GPU/time",
+      "family": "offline_resource",
+      "direction": "lower conditional on same quality",
+      "definition": "72A100×~36h for low-guidance model; ~80A100×2weeks for high-guidance model.",
+      "protocol": "Separate dataset and teacher-pair generation costs; not amortized into inference latency.",
+      "locator": "§4.3;Appendix B.3–B.4"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "Semantic Adherence (SA)",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Human semantic adherence percentage.",
+      "protocol": "344VideoPhy cases; overall and solid-solid,solid-fluid,fluid-fluid splits; rater count/seed detail NR.",
+      "locator": "Author original Table1"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "Physical Commonsense (PC)",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Human physical commonsense percentage.",
+      "protocol": "Same VideoPhy split columns; prompt refinement and LoRA are separate factors.",
+      "locator": "Author original Table1"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "trajectory convergence / causal velocity contribution",
+      "family": "diagnostic",
+      "direction": "context dependent",
+      "definition": "Head-map convergence and attribution-patching contribution to flow velocity in object region.",
+      "protocol": "Diagnostic selection plus zero ablation; no universal head-importance ranking.",
+      "locator": "README Findings"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "latency / throughput / speedup / memory",
+      "family": "speed_and_resource",
+      "direction": "NR",
+      "definition": "No measured acceleration table in read material.",
+      "protocol": "50samplingsteps; modified spatial RoPE applied first5steps; no conclusion of zero overhead.",
+      "locator": "README"
+    }
+  ],
+  "result_rows": [
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 53.64,
+        "overall_PC_pct": 29.45,
+        "solid_solid_SA_pct": 46.89,
+        "solid_solid_PC_pct": 24.52,
+        "solid_fluid_SA_pct": 55.89,
+        "solid_fluid_PC_pct": 31.41,
+        "fluid_fluid_SA_pct": 63.74,
+        "fluid_fluid_PC_pct": 36.55
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-PR",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 80.47,
+        "overall_PC_pct": 44.31,
+        "solid_solid_SA_pct": 70.48,
+        "solid_solid_PC_pct": 28.88,
+        "solid_fluid_SA_pct": 87.3,
+        "solid_fluid_PC_pct": 53.47,
+        "fluid_fluid_SA_pct": 90.94,
+        "fluid_fluid_PC_pct": 61.87
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-LoRA",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 55.69,
+        "overall_PC_pct": 35.57,
+        "solid_solid_SA_pct": 47.82,
+        "solid_solid_PC_pct": 27.95,
+        "solid_fluid_SA_pct": 61.32,
+        "solid_fluid_PC_pct": 38.97,
+        "fluid_fluid_SA_pct": 63.74,
+        "fluid_fluid_PC_pct": 45.61
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-VideoREPA",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 56.56,
+        "overall_PC_pct": 37.9,
+        "solid_solid_SA_pct": 48.69,
+        "solid_solid_PC_pct": 30.61,
+        "solid_fluid_SA_pct": 62.68,
+        "solid_fluid_PC_pct": 42.57,
+        "fluid_fluid_SA_pct": 64.72,
+        "fluid_fluid_PC_pct": 46.65
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-modified RoPE",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 57.43,
+        "overall_PC_pct": 39.94,
+        "solid_solid_SA_pct": 48.75,
+        "solid_solid_PC_pct": 32.6,
+        "solid_fluid_SA_pct": 66.46,
+        "solid_fluid_PC_pct": 48.33,
+        "fluid_fluid_SA_pct": 61.87,
+        "fluid_fluid_PC_pct": 43.74
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-modified RoPE+PR",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 86.3,
+        "overall_PC_pct": 58.89,
+        "solid_solid_SA_pct": 82.92,
+        "solid_solid_PC_pct": 45.32,
+        "solid_fluid_SA_pct": 87.3,
+        "solid_fluid_PC_pct": 68.88,
+        "fluid_fluid_SA_pct": 90.94,
+        "fluid_fluid_PC_pct": 72.81
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-LoRA+modified RoPE",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 64.72,
+        "overall_PC_pct": 41.98,
+        "solid_solid_SA_pct": 54.33,
+        "solid_solid_PC_pct": 35.39,
+        "solid_fluid_SA_pct": 77.94,
+        "solid_fluid_PC_pct": 49.54,
+        "fluid_fluid_SA_pct": 67.48,
+        "fluid_fluid_PC_pct": 45.61
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-LoRA+modified RoPE+PR",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 87.46,
+        "overall_PC_pct": 62.68,
+        "solid_solid_SA_pct": 83.85,
+        "solid_solid_PC_pct": 50.61,
+        "solid_fluid_SA_pct": 87.3,
+        "solid_fluid_PC_pct": 72.81,
+        "fluid_fluid_SA_pct": 94.68,
+        "fluid_fluid_PC_pct": 72.81
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DDIM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 4.44,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DDIM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 7.09,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DDIM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 23.05,
+        "Flow_Magnitude_RAFT_Large": 1.47,
+        "CLIP_Consistency": 0.877
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DPM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 11.21,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DPM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 17.93,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DPM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 28.57,
+        "Flow_Magnitude_RAFT_Large": 1.95,
+        "CLIP_Consistency": 0.947
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "AnimateLCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 25.41,
+        "Flow_Magnitude_RAFT_Large": 1.1,
+        "CLIP_Consistency": 0.967
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "AnimateLCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 29.39,
+        "Flow_Magnitude_RAFT_Large": 1.81,
+        "CLIP_Consistency": 0.957
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "AnimateLCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 30.62,
+        "Flow_Magnitude_RAFT_Large": 2.4,
+        "CLIP_Consistency": 0.965
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "PCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 29.88,
+        "Flow_Magnitude_RAFT_Large": 4.56,
+        "CLIP_Consistency": 0.956
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "PCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 30.22,
+        "Flow_Magnitude_RAFT_Large": 4.38,
+        "CLIP_Consistency": 0.962
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "PCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 30.72,
+        "Flow_Magnitude_RAFT_Large": 4.69,
+        "CLIP_Consistency": 0.968
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row"
+    },
+    {
+      "source": "DMD",
+      "locator": "Table1",
+      "model": "EDM teacher",
+      "protocol": "ImageNet64",
+      "quality": {
+        "FID": 2.32,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": 512,
+        "latency_s": null,
+        "steps": null,
+        "batch": null,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions."
+    },
+    {
+      "source": "DMD",
+      "locator": "Table1",
+      "model": "DMD",
+      "protocol": "ImageNet64",
+      "quality": {
+        "FID": 2.62,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "steps": null,
+        "batch": null,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions."
+    },
+    {
+      "source": "DMD",
+      "locator": "Table3",
+      "model": "SD1.5 teacher",
+      "protocol": "COCO30k CFG3",
+      "quality": {
+        "FID": 8.78,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": null,
+        "latency_s": 2.59,
+        "steps": 50,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions."
+    },
+    {
+      "source": "DMD",
+      "locator": "Table3",
+      "model": "DMD",
+      "protocol": "COCO30k CFG3",
+      "quality": {
+        "FID": 11.49,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": 0.09,
+        "steps": 1,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions."
+    },
+    {
+      "source": "DMD",
+      "locator": "Table4",
+      "model": "SD1.5 teacher",
+      "protocol": "COCO30k CFG8",
+      "quality": {
+        "FID": 13.45,
+        "CLIP_Score": 0.322
+      },
+      "speed": {
+        "forward_passes": null,
+        "latency_s": 2.59,
+        "steps": 50,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions."
+    },
+    {
+      "source": "DMD",
+      "locator": "Table4",
+      "model": "DMD",
+      "protocol": "COCO30k CFG8",
+      "quality": {
+        "FID": 14.93,
+        "CLIP_Score": 0.32
+      },
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": 0.09,
+        "steps": 1,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions."
+    },
+    {
+      "source": "DMD",
+      "locator": "§4.3 FP16 statement",
+      "model": "DMD",
+      "protocol": "FP16 image inference; modern hardware not specified here",
+      "quality": {
+        "FID": null,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "throughput_images_per_s": 20
+      },
+      "quality_pair_status": "No exact table-condition pairing established; keep separate from 0.09s rows."
+    },
+    {
+      "source": "WAN21",
+      "locator": "§4.1.4 Fig.7 narrative",
+      "model": "Wan-VAE",
+      "protocol": "200videos,25frames,720×720; same hardware as HunyuanVideo VAE comparison; device/batch and precise timing split NR",
+      "quality": {
+        "PSNR": null,
+        "PSNR_status": "Plot metric read; numeric point not transcribed"
+      },
+      "speed": {
+        "reconstruction_speedup_vs_HunyuanVideo": 2.5,
+        "absolute_fps": null
+      },
+      "notes": "Authors' reconstruction-stage claim only; not full generation speed."
+    },
+    {
+      "source": "PCM",
+      "locator": "Appendix V.1",
+      "model": "PCM broad claim",
+      "protocol": "Unpaired overview statement",
+      "quality": {
+        "paired_quality": null
+      },
+      "speed": {
+        "claimed_speedup_text": "up to 20 times or more",
+        "latency_s": null
+      },
+      "notes": "Not a measured paired configuration; excluded from comparability conclusions."
+    }
+  ],
+  "limitations": [
+    "No new GPU experiments or independent remeasurements; predictions are proposals.",
+    "New supporting sources are not asserted to have every numeric table exhaustively extracted. All introduced numeric claims are paired with quality/cost protocol and missing fields.",
+    "PHYSICS arXiv HTML/abstract/PDF could not be opened; author repository, project source and original result figure were read. Paper version remains unresolved; not marked full-text verified.",
+    "Existing L135 remains supporting identity/abstract scope, and L105 remains abstract-level mechanism scope.",
+    "Official Wan2.2 config 40 steps / guidance 3.5 is a reference implementation configuration, not the repository's distilled Dense4 execution contract."
+  ]
+}

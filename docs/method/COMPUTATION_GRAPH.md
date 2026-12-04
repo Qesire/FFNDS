@@ -1,5 +1,7 @@
 # FFNDS 四步计算图
 
+**研究谱系：**[从完整计算图连接论文的性质、特征与干预点](../../research/literature/20261204/computation_lineage/README.md)在本执行图之上增加条件入口、算子内部、状态、蒸馏/采样、VAE与评价的文献覆盖层；当前实现、外部方法和候选推导分开标记。
+
 这份图覆盖 Wan2.2 I2V 的 FFN 单模块 `wide8192`、联合方法 J11 和 BF16 联合对照 M00，以及 Wan2.1 T2V 的重校 J11（`recal`）、`compact` 和 `pca31`。图中的步号 $s=0,1,2,3$ 对应一次生成中的第 1 至第 4 个去噪步。每一步串行执行 40 个 Transformer 块。$N$ 为一个视频在一个块中的时空 token 行数，I2V 为 $21\times29\times52=31{,}668$，T2V 为 $21\times30\times52=32{,}760$。每行宽 5,120，自注意力分为 40 个 128 维头。$P$ 为与该模型网格绑定的 64 行。[方法定义](DEFINITION.md) · [算子推导](DERIVATION.md) · [版本与结果](../../research/20261201/methods/README.md)
 
 ## 一条视频怎样穿过四步
@@ -118,3 +120,4 @@ M00、J11 与 recal 的第二段可按 `route → low_cache → approximate` 查
 **离线与在线的分界。** 模型、网格、$P$、FFN 的通道和参数、attention 的投影与正则来自绑定的校准包。以 T2V 为例，三个校准来源用于重拟合，attention 面板另有 448 个位置用于评估。生成时全键探针只取 $P$；`pca31` 在 $s=2$ 的 512 行是从本片已经算出的全行原生输出采样，当步逐头估基也计入生成时间。[T2V 校准、源码与运行依赖](../../reports/20261201/wan21-fourstep-methods/source/README.md)
 
 **稳态整片计时。** 每片均要支付路由、写锚、探针、拟合、读历史、后续网络以及解码等成本。I2V J11 的 12 源三轮均值为 33.191 秒，同组 M00 为 32.846 秒；J11 的收益体现在相对 Dense4 的总时间和相对 M00 的峰值显存。T2V 的 `compact` 减少 40 次全行原生注意力，在提示词 258 的同卡计时中每片比 recal 快 4.482 秒；`pca31` 保留 80 次全行原生注意力并增加估基与编码，在另一批同卡计时中每片比 recal 慢 3.683 秒。质量以对应完整视频、逐源指标和适用的 VBench 维度评估。[I2V 同卡计时、质量与显存](../../research/20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.md) · [T2V 两组同卡计时、原片与误差](../../reports/20261201/wan21-fourstep-methods/README.md)
+

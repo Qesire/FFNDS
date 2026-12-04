@@ -1,0 +1,897 @@
+{
+  "schema": "ffnds.lineage.sources.v1",
+  "basis_commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+  "new_sources": [
+    {
+      "id": "WAN21",
+      "kind": "paper",
+      "title": "Wan: Open and Advanced Large-Scale Video Generative Models",
+      "authors": [
+        "Team Wan",
+        "Ang Wang",
+        "Baole Ai",
+        "Bin Wen",
+        "Chaojie Mao",
+        "Chen-Wei Xie",
+        "Di Chen",
+        "Feiwu Yu",
+        "Haiming Zhao",
+        "Jianxiao Yang",
+        "Jianyuan Zeng",
+        "Jiayu Wang",
+        "Jingfeng Zhang",
+        "Jingren Zhou",
+        "Jinkai Wang",
+        "Jixuan Chen",
+        "Kai Zhu",
+        "Kang Zhao",
+        "Keyu Yan",
+        "Lianghua Huang",
+        "Mengyang Feng",
+        "Ningyi Zhang",
+        "Pandeng Li",
+        "Pingyu Wu",
+        "Ruihang Chu",
+        "Ruili Feng",
+        "Shiwei Zhang",
+        "Siyang Sun",
+        "Tao Fang",
+        "Tianxing Wang",
+        "Tianyi Gui",
+        "Tingyu Weng",
+        "Tong Shen",
+        "Wei Lin",
+        "Wei Wang",
+        "Wei Wang",
+        "Wenmeng Zhou",
+        "Wente Wang",
+        "Wenting Shen",
+        "Wenyuan Yu",
+        "Xianzhong Shi",
+        "Xiaoming Huang",
+        "Xin Xu",
+        "Yan Kou",
+        "Yangyu Lv",
+        "Yifei Li",
+        "Yijing Liu",
+        "Yiming Wang",
+        "Yingya Zhang",
+        "Yitong Huang",
+        "Yong Li",
+        "You Wu",
+        "Yu Liu",
+        "Yulin Pan",
+        "Yun Zheng",
+        "Yuntao Hong",
+        "Yupeng Shi",
+        "Yutong Feng",
+        "Zeyinzi Jiang",
+        "Zhen Han",
+        "Zhi-Fan Wu",
+        "Ziyu Liu"
+      ],
+      "year": 2025,
+      "venue": "arXiv technical report",
+      "arxiv_id": "2503.20314",
+      "version": "2503.20314v2",
+      "version_date": "2025-04-19",
+      "first_date": "2025-03-26",
+      "url": "https://arxiv.org/html/2503.20314v2",
+      "doi": "10.48550/arXiv.2503.20314",
+      "read_scope": "Selected primary report sections 4.1.1–4.1.4, 4.2.1, 4.3.1 and 5.1.1; architecture and VAE cost/quality; not full report or all tables.",
+      "locators": [
+        "§4.1.1 Fig.5: 4×8×8 causal VAE, first frame exception",
+        "§4.1.3 Fig.6: causal convolution feature cache",
+        "§4.1.4 Fig.7: reconstruction PSNR and FPS",
+        "§4.2.1 Fig.9–10: patchify and cross-attention",
+        "§5.1.1: I2V latent/mask concat and CLIP global context"
+      ],
+      "formula_locator": "§4.1.1 latent shape [1+T/4,H/8,W/8], 16 channels; §4.2.1 L=(1+T/4)H/16 W/16; not numbered theorem.",
+      "claims": [
+        "Wan2.1 I2V has image latent/mask concatenation plus CLIP decoupled cross-attention.",
+        "The VAE causal feature cache is a decoder/encoder mechanism; it does not make the DiT causal."
+      ],
+      "performance_scope": "VAE reconstruction benchmark; not four-step Wan2.2 generation.",
+      "literature_id": "L136"
+    },
+    {
+      "id": "WAN22_CODE",
+      "kind": "official_implementation",
+      "title": "Wan2.2 official A14B I2V implementation",
+      "authors": [
+        "Alibaba Wan Team"
+      ],
+      "year": 2025,
+      "venue": "official GitHub implementation",
+      "url": "https://github.com/Wan-Video/Wan2.2",
+      "commit": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+      "read_scope": "Read complete wan/image2video.py and wan/modules/model.py; complete wan/configs/wan_i2v_A14B.py; selected README architecture sections.",
+      "files": [
+        {
+          "path": "wan/image2video.py",
+          "blob_sha": "659564c2e51c0f474ed0465e8e8ae5144e18e76c",
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/image2video.py",
+          "locators": [
+            "lines 172–210 _prepare_model_for_timestep",
+            "lines 289–323 mask/T5/VAE condition",
+            "lines 341–421 schedule, expert, CFG, update, decode"
+          ]
+        },
+        {
+          "path": "wan/modules/model.py",
+          "blob_sha": "6982fa15db1156dfcfc50d480ae9a42d8525f83d",
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py",
+          "locators": [
+            "lines 158–180 WanCrossAttention",
+            "lines 237–258 self-attn/cross-attn/FFN residual order",
+            "lines 437–495 image-latent concat and text context"
+          ]
+        },
+        {
+          "path": "wan/configs/wan_i2v_A14B.py",
+          "blob_sha": "f654cc6b24e4cc1e3be6f99ea3a88f56558d5064",
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/configs/wan_i2v_A14B.py",
+          "locators": [
+            "vae_stride=(4,8,8); 40 layers,40 heads,dim5120",
+            "boundary=.900; sample_steps40; guidance=(3.5,3.5)"
+          ]
+        }
+      ],
+      "formula_locator": "Code t >= config.boundary*num_train_timesteps chooses high_noise_model; guide scale high index 1 / low index 0.",
+      "claims": [
+        "Official A14B I2V code has T5 context and VAE image/mask latent concatenation; no CLIP image-context branch in these paths.",
+        "This code is architecture evidence; the local LightX2V config and four-step distilled checkpoint require separate binding."
+      ],
+      "performance_scope": "No new measured speed/quality claim; all performance NR."
+    },
+    {
+      "id": "PCM",
+      "kind": "paper",
+      "title": "Phased Consistency Models",
+      "authors": [
+        "Fu-Yun Wang",
+        "Zhaoyang Huang",
+        "Alexander William Bergman",
+        "Dazhong Shen",
+        "Peng Gao",
+        "Michael Lingelbach",
+        "Keqiang Sun",
+        "Weikang Bian",
+        "Guanglu Song",
+        "Yu Liu",
+        "Xiaogang Wang",
+        "Hongsheng Li"
+      ],
+      "year": 2024,
+      "venue": "NeurIPS 2024",
+      "arxiv_id": "2405.18407",
+      "version": "2405.18407v2",
+      "version_date": "2024-12-04",
+      "first_date": "2024-05-28",
+      "doi": "10.48550/arXiv.2405.18407",
+      "url": "https://arxiv.org/html/2405.18407v2",
+      "official_venue_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/98a29475083c502c34949f9baa1aa2ef-Abstract-Conference.html",
+      "code_url": "https://github.com/G-U-N/Phased-Consistency-Model",
+      "read_scope": "Primary §2, §3.1–3.3, §4.1–4.3 and selected Appendix IV/VI; all Table4 video rows transcribed. Image tables are not exhaustively transcribed.",
+      "formula_locator": "§3.1 unnumbered phase consistency definition; Eq.3 parameterized phase transition; Eq.4 teacher solver; Eq.5 consistency loss; §3.2 Eq.6–7 CFG; §3.3 Eq.8–9 adversarial consistency; Appendix IV Eq.44 optional stochastic sampling.",
+      "claims": [
+        "A learned phase endpoint mapping differs from reusing the original instantaneous score at a larger numerical step.",
+        "PCM also includes adversarial distribution-consistency supervision; describing it as only a pointwise L2 trajectory objective is incomplete."
+      ],
+      "performance_scope": "UCF101-caption video tests with AnimateLCM-like backbone, 1/2/4 steps; not Wan. Image studies SD1.5/SDXL, 1–16 steps.",
+      "literature_id": "L137"
+    },
+    {
+      "id": "DMD",
+      "kind": "paper",
+      "title": "One-step Diffusion with Distribution Matching Distillation",
+      "authors": [
+        "Tianwei Yin",
+        "Michaël Gharbi",
+        "Richard Zhang",
+        "Eli Shechtman",
+        "Frédo Durand",
+        "William T. Freeman",
+        "Taesung Park"
+      ],
+      "year": 2024,
+      "venue": "CVPR 2024, pp.6613–6623",
+      "arxiv_id": "2311.18828",
+      "version": "2311.18828v4",
+      "version_date": "2024-10-04",
+      "first_date": "2023-11-30",
+      "doi": "10.48550/arXiv.2311.18828",
+      "url": "https://arxiv.org/html/2311.18828v4",
+      "official_venue_url": "https://openaccess.thecvf.com/content/CVPR2024/html/Yin_One-step_Diffusion_with_Distribution_Matching_Distillation_CVPR_2024_paper.html",
+      "project_url": "https://tianweiy.github.io/dmd/",
+      "read_scope": "Primary §3.1–3.4, §4.1–4.3, Tables1–4 and selected Appendices A/B/C/H/I; key paired cost/quality rows retained; not exhaustive all baseline/appendix table extraction.",
+      "formula_locator": "Eq.1 KL(p_fake||p_real); Eq.2 gradient from real/fake score difference; Eq.7 practical noisy-score update; Eq.9 paired regression with LPIPS; Appendix H Eq.11 noise/data prediction conversion.",
+      "claims": [
+        "Distribution matching targets output distributions; it does not require the exact teacher noise→sample map.",
+        "DMD1 additionally uses paired teacher-output LPIPS regression. Do not attribute DMD2 removal of this term to DMD1."
+      ],
+      "performance_scope": "ImageNet64 and SD1.5 image generation, not Wan video.",
+      "identity_note": "Correct arXiv is 2311.18828. 2403.16627 is SDXS and must not be used as DMD identity.",
+      "literature_id": "L138"
+    },
+    {
+      "id": "PHYSICS",
+      "kind": "paper_with_author_implementation_evidence",
+      "title": "Why Do Video Diffusion Models Violate Physics? Unveiling the Flaws in Attention Mechanisms",
+      "authors": [
+        "Yueyan Li",
+        "Haibo Wang",
+        "Caixia Yuan",
+        "Xiaojie Wang"
+      ],
+      "year": 2026,
+      "venue": "arXiv preprint",
+      "arxiv_id": "2609.23658",
+      "version": null,
+      "version_status": "Exact arXiv version not verified; full-text endpoints unavailable. Do not label v1 read.",
+      "first_date": "2026-09-20",
+      "url": "https://arxiv.org/abs/2609.23658",
+      "project_url": "https://siriuslala.github.io/physics/",
+      "code_url": "https://github.com/Siriuslala/physics",
+      "commit": "e20e09832b3b1321266810ac0fbbc597803e3e11",
+      "read_scope": "Primary author repository README complete, project index.html, original VideoPhy Table1 image; abstract identity. Paper full text not accessible; no toolkit code execution.",
+      "source_files": [
+        {
+          "path": "README.md",
+          "blob_sha": "e598e07960f20d1b0a96186905ca11bcf0e0cdef",
+          "url": "https://github.com/Siriuslala/physics/blob/e20e09832b3b1321266810ac0fbbc597803e3e11/README.md"
+        },
+        {
+          "path": "assets/videophy_eva_table.png",
+          "blob_sha": "27a052f363fd79cb92484edd04bb4989f53ff50b",
+          "url": "https://github.com/Siriuslala/physics/blob/e20e09832b3b1321266810ac0fbbc597803e3e11/assets/videophy_eva_table.png",
+          "read_scope": "Image visually inspected, all 8 rows × 8 quality fields transcribed."
+        }
+      ],
+      "formula_locator": "README Findings/A one-factor RoPE fix, unnumbered spatial RoPE equation f^h(q,p)=q^h exp(i p^h lambda^h theta), analogous width; temporal frequency unchanged. Paper section pointers in author README: §4.1 cross-attn, §4.2 head causal ablation, §5–6 spatial decay.",
+      "claims": [
+        "Author analysis distinguishes clear trajectory maps with high versus near-zero causal contribution in Wan2.1-T2V-1.3B.",
+        "Authors apply spatial-frequency scaling at early steps; this changes the target function even in its training-free version."
+      ],
+      "performance_scope": "50-step Wan2.1-T2V-1.3B author experiments; VideoPhy human SA/PC for 344 cases; no measured acceleration claim.",
+      "literature_id": "L139"
+    },
+    {
+      "id": "DMD2",
+      "kind": "paper",
+      "title": "Improved Distribution Matching Distillation for Fast Image Synthesis",
+      "authors": [
+        "Tianwei Yin",
+        "Michaël Gharbi",
+        "Taesung Park",
+        "Richard Zhang",
+        "Eli Shechtman",
+        "Frédo Durand",
+        "William T. Freeman"
+      ],
+      "year": 2024,
+      "venue": "arXiv preprint; version-specific reading",
+      "arxiv_id": "2405.14867",
+      "version": "2405.14867v2",
+      "url": "https://arxiv.org/html/2405.14867v2",
+      "read_scope": "Sections3–5; Table2 complete, selected teacher/student rows in Tables1,5,6; Appendix B diversity definition. Not exhaustive numerical audit or latest-version claim.",
+      "locators": [
+        "4.1 remove regression",
+        "4.2 two-timescale fake score update",
+        "4.3 GAN",
+        "4.4–4.5 multistep backward simulation",
+        "5 metrics",
+        "Tables1,2,5,6"
+      ],
+      "claims": [
+        "Explicit DMD extension removes paired regression, changes critic updates, adds GAN and multistep training.",
+        "Distribution alignment differs from paired trajectory fidelity."
+      ],
+      "performance_scope": "Image generation; ImageNet64 / COCO2014. No Wan-video performance transfer.",
+      "literature_id": "L140"
+    }
+  ],
+  "internal_sources": [
+    {
+      "path": "docs/method/COMPUTATION_GRAPH.md",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "aeef8a16a636b48bbb9071f8401351e4b68d8093",
+      "local_sha256": "1b7e4e6ed9e8ffcf348e2b3c1c19ac33a46630776fdcec6b6afd72da10462956",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/docs/method/COMPUTATION_GRAPH.md",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "docs/method/DEFINITION.md",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "92f18f49d5a220a9ee0e31be551ee6ffe672beb4",
+      "local_sha256": "fa0e86ab4294a0a991af42b3b06bfc00f1344fef1e3a40e5475fd1ae7620d326",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/docs/method/DEFINITION.md",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "docs/method/DERIVATION.md",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "c3885991abc66864fc9650ff9be9bfedc42c8ed9",
+      "local_sha256": "02f3a8c63681f67cb1a98e36a688a03fed761b98892c06a97f7bdf03507a4a52",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/docs/method/DERIVATION.md",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "docs/method/UNIFIED_RECOVERY.md",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "b80aa2f6e022881491bf207e22682873bbaccde5",
+      "local_sha256": "df083a29375507d0f036eb66a92d65cbb3cef8785e2f8ba88e37c433620bb7bd",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/docs/method/UNIFIED_RECOVERY.md",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "reports/20261105/g19_evidence/browse/work/g19_original40_anchor10_20261104/gate_source_evidence/transformer_infer.py",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "6fa4614d517b8ee5c8da07b476f8204cd5d03150",
+      "local_sha256": "388d4d63ec898278fc78a2dcd1ea030aef0098e99a3af2e16a65ba893bc6351d",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/reports/20261105/g19_evidence/browse/work/g19_original40_anchor10_20261104/gate_source_evidence/transformer_infer.py",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "tools/ffnds_fourstep/fourstep_anchor.py",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "f5a5797d098b64db7118f49ea6eb597d11d2d19a",
+      "local_sha256": "f670e19f2b0b8d8b5196109da63e3067e058f3e917f4079db4f9c1f7f8eb9826",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/tools/ffnds_fourstep/fourstep_anchor.py",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "tools/ffnds_fourstep/fourstep_hit.py",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "40635bf25feb03dc3f48a98f2254d1c5b0ece7a7",
+      "local_sha256": "9a7147548af2453f4c31aa923c9431a45d9bc24154fb76a7b31c1b8a3d4cc9a6",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/tools/ffnds_fourstep/fourstep_hit.py",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "tools/ffnds_fourstep/u0_int8.py",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "ccb2e425e06f0f1b4ede69a468012a30d56a1dee",
+      "local_sha256": "7bf656d6221bb4f278acc1ba9d362ace5a0f4ef59e13dbdc3b37285012811598",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/tools/ffnds_fourstep/u0_int8.py",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    },
+    {
+      "path": "research/20261130/partial_int8_joint/evidence/implementation_source/resident.py",
+      "commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "git_blob_sha": "7d786118e67c0ad79ac59b868daf721ba4041889",
+      "local_sha256": "70c6091cac4f4fcc37f83d6e34b2884a876fd059e1e70165e3c4b94b68a445b0",
+      "url": "https://github.com/Qesire/FFNDS/blob/7e683d999e0f03328e310d1b02a70a02d0069b98/research/20261130/partial_int8_joint/evidence/implementation_source/resident.py",
+      "read_scope": "Relevant operator order, definition or state lifecycle; not new experiment."
+    }
+  ],
+  "attention_sources": [
+    {
+      "literature_id": "L27",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2509.24006v2",
+      "canonical_version_url": "https://arxiv.org/abs/2509.24006v2",
+      "source_locators": [
+        "§4–6",
+        "§6"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2509.24006",
+      "mechanism_field": "均值池化分块路由；关键块稀疏softmax，边缘块线性注意力，极小块跳过；训练输出投影并微调整体模型。",
+      "source_sha256": "4f8a8171ddd8c6c0477365a495dbac197442afaf73968425d2ee40b46fed1952"
+    },
+    {
+      "literature_id": "L111",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2602.12675v2",
+      "canonical_version_url": "https://arxiv.org/abs/2602.12675v2",
+      "source_locators": [
+        "摘要/§9.3",
+        "§4/6"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2602.12675",
+      "mechanism_field": "可学习块路由：训练初始化用SoftTop-k，部署hard Top-k；逐query混合系数alpha校正稀疏归一化；稀疏支路QAT低比特。",
+      "source_sha256": "5da6f0a5c272c657208f0a5000ba9f4bb5b7c2244625adfe1204d261636b76f9"
+    },
+    {
+      "literature_id": "L112",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2512.16093v1",
+      "canonical_version_url": "https://arxiv.org/abs/2512.16093v1",
+      "source_locators": [
+        "§1.1–2.2",
+        "§1.1"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2512.16093",
+      "mechanism_field": "SageAttention2++叠加SLA得到SageSLA；rCM蒸馏权重增量合并；INT8 W8A8 128×128块线性层量化及系统优化。",
+      "source_sha256": "82d61194088bc4dc2ea99d0cfec4cef8315891d5512ebfbebf0362e4a072dd3d"
+    },
+    {
+      "literature_id": "L113",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2602.13515v2",
+      "canonical_version_url": "https://arxiv.org/abs/2602.13515v2",
+      "source_locators": [
+        "§4",
+        "§5"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2602.13515",
+      "mechanism_field": "Top-k保底与Top-p覆盖联合掩码；可训练稀疏算子；以dense teacher速度场作蒸馏目标。",
+      "source_sha256": "c6ae7cf105a4e8ca4f4e6cbb65db66aa9ec8132d1884e6b482840ad75022960c"
+    },
+    {
+      "literature_id": "L114",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2505.11594v3",
+      "canonical_version_url": "https://arxiv.org/abs/2505.11594v3",
+      "source_locators": [
+        "会议记录",
+        "§3/4"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2505.11594",
+      "mechanism_field": "推理采用FP4 microscaling及P的两级缩放；另一部分SageBwd探索INT8前后向训练。推理FP4本身为即插即用低比特稠密注意力。",
+      "source_sha256": "96e74ee46829100afead8fe0e31465b368eed0059cc081f211076070c3603ad6"
+    },
+    {
+      "literature_id": "L115",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2505.13389v5",
+      "canonical_version_url": "https://arxiv.org/abs/2505.13389v5",
+      "source_locators": [
+        "§2/3.3",
+        "版本历史"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2505.13389",
+      "mechanism_field": "3D cube粗粒度注意力选块+细粒度块稀疏；粗分支输出通过门控参与最终输出。v5补Sparse-Distill，将VSA放入DMD2学生。",
+      "source_sha256": "4c91902f04fa9327125b607ad9cc2d0c6b023b1f55f60e6dbfa595a5221337c9"
+    },
+    {
+      "literature_id": "L116",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2609.23153v2",
+      "canonical_version_url": "https://arxiv.org/abs/2609.23153v2",
+      "source_locators": [
+        "Table2; §1 footnote1; §5.1",
+        "§3",
+        "官方README"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2609.23153",
+      "mechanism_field": "RoLA补偿稀疏短预热、按噪声轴划分PCM/DMD的CrossDistill、FP8 W8A8和融合核。",
+      "source_sha256": "2b62575255ff1ad40d6f9bbcf5cef72a648291cf38d59a399f9f8c17d51f54ff"
+    },
+    {
+      "literature_id": "L117",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2609.06712v3",
+      "canonical_version_url": "https://arxiv.org/abs/2609.06712v3",
+      "source_locators": [
+        "§4",
+        "Table8"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2609.06712",
+      "mechanism_field": "先非线性低秩映射，再在低秩特征外施加截断预训练RoPE；可复用全局K^TV摘要，RMSNorm和门控融合稀疏支路。",
+      "source_sha256": "1d6c00c4220e3889926a4d00744b77ea01577c3aeadb5035ad314070696e9ba0"
+    },
+    {
+      "literature_id": "L118",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2609.14725v2",
+      "canonical_version_url": "https://arxiv.org/abs/2609.14725v2",
+      "source_locators": [
+        "§3.1"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2609.14725",
+      "mechanism_field": "高噪段轨迹保持PCM，低噪段分布匹配DMD；在crosspoint耦合，而非简单全时间混合两种loss。",
+      "source_sha256": "d707bd9c654bff226aec59cf623a7bc668831e9283f0d1d2e13497d6f725760a"
+    },
+    {
+      "literature_id": "L119",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2611.33268v1",
+      "canonical_version_url": "https://arxiv.org/abs/2611.33268v1",
+      "source_locators": [
+        "摘要/Table8/A.13",
+        "Table2/7/A.10"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2611.33268",
+      "mechanism_field": "VSA式cube选择+NVFP4 sparse attention；重建预热、ODE初始化并加重建正则、DMD；NVFP4线性层与3步采样。",
+      "source_sha256": "abb8b551ba810c8b2a2d9c6319c77ffb2a84a3baa459839996868a1376c37125"
+    },
+    {
+      "literature_id": "L120",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2602.12271v1",
+      "canonical_version_url": "https://arxiv.org/abs/2602.12271v1",
+      "source_locators": [
+        "§5.1–5.2",
+        "§4; author project note",
+        "Table3/4",
+        "本次补核§2.1/2.2：A=softmax(QKᵀ)为被近似对象；§8 Algorithm1/2：L/R交替更新；Figure9"
+      ],
+      "audit_path": "research/literature/20261204/trainable_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2602.12271",
+      "mechanism_field": "按3D轴对齐的Monarch因子分解，tiled细化；既有免训练迭代拟合，也有训练后1次迭代。完整attention可保持稠密。",
+      "source_sha256": "2509ac75e0e2ce538e7751f7e73f90286bfc8625c45b19e898b286d8f022fb1b",
+      "fresh_primary_check": {
+        "url": "https://arxiv.org/html/2602.12271v1",
+        "read_scope": "attention被近似对象及因子算法；未重复实验审计"
+      }
+    },
+    {
+      "literature_id": "L121",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2607.16190v1",
+      "canonical_version_url": "https://arxiv.org/abs/2607.16190v1",
+      "source_locators": [
+        "§4.1, Table1, Table4",
+        "§3.2–3.4",
+        "§4.1"
+      ],
+      "audit_path": "research/literature/20261204/systems_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2607.16190",
+      "mechanism_field": "Top-p+Top-k下限、Hilbert分块前端；当前mask物化后统计每头工作量，RLB按头P2P迁移修复多卡关键路径；SASA把非关键rank空闲时间转为补充块；异步重叠调度/迁移。",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L26",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2605.23445v1",
+      "canonical_version_url": "https://arxiv.org/abs/2605.23445v1",
+      "source_locators": [
+        "AppendixC.2 Table6",
+        "AppendixC.2",
+        "§5",
+        "Table2/Table6"
+      ],
+      "audit_path": "research/literature/20261204/systems_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2605.23445",
+      "mechanism_field": "全局3D Hilbert token重排；block128与subblock16分层打分；mask缓存与随步递减的保留预算；cross-attention保持dense。",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L122",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2605.14513v2",
+      "canonical_version_url": "https://arxiv.org/abs/2605.14513v2",
+      "source_locators": [
+        "§4.3 Eq7",
+        "§4.2/§8.2"
+      ],
+      "audit_path": "research/literature/20261204/systems_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2605.14513",
+      "mechanism_field": "TMR使用mean-pooled Q/K相对最近刷新锚点的L1漂移控制每头mask复用；EBC用单头干预测得的频率加权denoising-velocity误差，离线ILP分配Top-p阈值。",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L42",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2605.30325v1",
+      "canonical_version_url": "https://arxiv.org/abs/2605.30325v1",
+      "source_locators": [
+        "§4.1 Eq7, §5 implementation",
+        "Figure5; Table2",
+        "Eq5–6",
+        "Table1, Figure7",
+        "§5.1"
+      ],
+      "audit_path": "research/literature/20261204/systems_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2605.30325",
+      "mechanism_field": "TripPool(Avg⊕Max⊕Min)→每头可学习MLP projector→tile scores；teacher为dense attention tile最大值；row-wise KL蒸馏，top-k执行。每层每头3D tiling离线最小化attention-output误差。",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L35",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2605.11869v2",
+      "canonical_version_url": "https://arxiv.org/abs/2605.11869v2",
+      "source_locators": [
+        "v2 Table1(a)/Table4",
+        "v1 §4.1; v2 Table1/5",
+        "v2 Tables1–3; §3.2; AppendixC",
+        "v2 Table5/AppendixA.2"
+      ],
+      "audit_path": "research/literature/20261204/systems_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2605.11869",
+      "mechanism_field": "层内只执行交错anchor帧；未算帧在latent features上做线性插值；每n个稀疏block覆盖所有内部帧；保护敏感头尾block和最后去噪步。operator-agnostic模块包括attention/FFN语境，不是固定原生FFN的attention-only方案。",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L123",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2610.29441v1",
+      "canonical_version_url": "https://arxiv.org/abs/2610.29441v1",
+      "source_locators": [
+        "Sec4–5; Tables1–4; AppendicesA,E–K"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2610.29441",
+      "mechanism_field": "局部velocity MSE经最终pixel MSE校准的可分代理；min_{b_ls} Σ_ls w(s)e_hat_l(t_s,b_ls), s.t. Σ_ls r(b_ls)≤C; w(s)=M_pixel(window)/Σwindow e_hat",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L124",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "canonical_version_url": "https://arxiv.org/abs/2611.05917v1",
+      "source_locators": [
+        "Secs4–5; Tables1–2,4–5,7,27–35; code"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2611.05917",
+      "mechanism_field": "ε是local Wo projectederror；J是finallatent sensitivity；min_options Σ_u J_u w_u ε_u(option), s.t. Σ_u w_u density_u≤budget; J_group∝(final_latent_MSE_sparse−floor)/Σgroup wε",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L125",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.08610",
+      "canonical_version_url": "https://arxiv.org/abs/2611.08610v1",
+      "source_locators": [
+        "Secs3–5; Table1; Figures4,6"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2611.08610",
+      "mechanism_field": "HT sums分别无偏；group-shared PPSWOR实现；Nhat=N_exact+Σsample exp(logit_j)v_j/π_j; Dhat=D_exact+Σsample exp(logit_j)/π_j; Ohat=Nhat/Dhat",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L126",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.17930#page=2",
+      "canonical_version_url": "https://arxiv.org/abs/2611.17930v1",
+      "source_locators": [
+        "Secs3–4; Tables1–3,A1,A4–A6; AppendixB"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2611.17930",
+      "mechanism_field": "保logit在线低秩空间+per-query centroid residual+clusteruniontile；min_{Pq,Pk} ||QKᵀ−QPqPkᵀKᵀ||F²/N²; Ohat=(Σexactexp(l)v+Σtailclusterexp(g)s_c)/(Σexactexp(l)+Σtailclusterexp(g)n_c)",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L127",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "canonical_version_url": "https://arxiv.org/abs/2608.18484v2",
+      "source_locators": [
+        "Sec4–5; Tables1–4; AppendicesA–D"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2608.18484",
+      "mechanism_field": "当前attentioncall M64probe，weightedaffineridge;默认无输出截断；Bλ=argmin ||W^(1/2)(Rbar_P−Xbar_P B)||F²+λ||B||F²; O_i=Osp_i+μ_R+xbar_iBλ; exactprobes use dense",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L128",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2505.18875v4",
+      "canonical_version_url": "https://arxiv.org/abs/2505.18875v4",
+      "source_locators": [
+        "Sec5; Table1; AppendicesB–E"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2505.18875",
+      "mechanism_field": "semanticpermutation improvesroutability; no discarded-tailcompensation；k-meansQ/K separately→centroid top-p retainedmass→variable-block exact attention",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L129",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2603.08982v2",
+      "canonical_version_url": "https://arxiv.org/abs/2603.08982v2",
+      "source_locators": [
+        "Secs4–5; Table1; AppendixD"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2603.08982",
+      "mechanism_field": "erroraware proxy, valuecompensation parameterfree；relax normalizedattentionmap MSE to blockwise squaredexp-logit approximationerror; select error/cost blocks; compensate remainingwithkey/valuecentroids in same softmax",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L130",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2602.01077v5",
+      "canonical_version_url": "https://arxiv.org/abs/2602.01077v5",
+      "source_locators": [
+        "Secs3–4; Tables1–2; AppendicesC–E"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2602.01077",
+      "mechanism_field": "piecewiseTaylor approximation, notharddrop；exact selectedblocks + blockzeroth-order tail + globalfirst-orderstatistic; covariance-aware selector",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L131",
+      "status": "mechanism_from_previously_audited_primary_source",
+      "source_url": "https://arxiv.org/html/2611.21029v1",
+      "canonical_version_url": "https://arxiv.org/abs/2611.21029v1",
+      "source_locators": [
+        "SecsIV,VI–VII; TablesV–VI"
+      ],
+      "audit_path": "research/literature/20261204/compensation_papers.json",
+      "audit_pointer": "paper with arxiv_id/canonical_id 2611.21029",
+      "mechanism_field": "taxonomy andevaluation synthesis, no ownbenchmarkmethodscores；4 supportconstruction dims (source,evidenceconstruction,granularity,supportspecification) + 1 auxiliarymechanisms category (reuse,correction) + 3 systemsdims(dataorganization,execution,dataflow)",
+      "source_sha256": null
+    },
+    {
+      "literature_id": "L132",
+      "status": "supporting_reference_partial_read",
+      "source_url": "https://arxiv.org/abs/2410.02367v6",
+      "canonical_version_url": "https://arxiv.org/abs/2410.02367v6",
+      "source_locators": [
+        "摘要/书目核验",
+        "SUPPORTING_BASELINES.md Tables7,8,11"
+      ],
+      "audit_path": "research/literature/20261204/supporting_bibliography.json"
+    },
+    {
+      "literature_id": "L133",
+      "status": "supporting_reference_partial_read",
+      "source_url": "https://arxiv.org/abs/2205.14135",
+      "canonical_version_url": "https://arxiv.org/abs/2205.14135v2",
+      "source_locators": [
+        "摘要/书目核验",
+        "正式会议摘要；下文online-merge式为本次数学展开"
+      ],
+      "audit_path": "research/literature/20261204/supporting_bibliography.json"
+    }
+  ],
+  "ffn_sources": {
+    "P1": {
+      "url": "https://arxiv.org/html/2312.11983v1",
+      "scope": "Methodology Eq2–6; Experimental settings and Tables1–2 visible ranges",
+      "reading": "new_primary_method_read"
+    },
+    "P2": {
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/14c856c7a41297804de4c4890e846b25-Paper-Conference.pdf",
+      "scope": "Section3 Eq1–3 Algorithm1 N:M paragraph; Section4 setup",
+      "reading": "new_primary_method_read"
+    },
+    "P3": {
+      "url": "https://arxiv.org/html/2411.19108v2",
+      "scope": "Sections3.2–3.3 Eq4–7; Table1 metric header",
+      "reading": "new_primary_method_recheck"
+    },
+    "P4": {
+      "url": "https://arxiv.org/html/2506.09045v1",
+      "scope": "Sections3.2–3.3 Eq4–11; Section4.1 and Table1",
+      "reading": "new_primary_method_and_selected_table_read"
+    },
+    "P5": {
+      "url": "https://arxiv.org/html/2505.05829v1",
+      "scope": "Sections3.3–3.4 Eq4–6 Algorithm1; Section4.1; appendix6",
+      "reading": "new_primary_method_recheck; pinned_code_audit_inherited"
+    },
+    "P6": {
+      "url": "https://arxiv.org/html/2506.03275v1",
+      "scope": "Algorithms5–6; AppendixD.1",
+      "reading": "new_primary_method_recheck; pinned_selector_code_audit_inherited"
+    },
+    "R1": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "docs/method/COMPUTATION_GRAPH.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R2": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "docs/method/DEFINITION.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R3": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "docs/method/DERIVATION.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R4": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "reports/20261201/unified-probe-calibration/FFNDS_METHODS_AND_EVIDENCE.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R5": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261028/SLICEGPT_NORMALIZATION_AND_TRUNCATION_RECHECK_20261028.json",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R6": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261027/G11_FIVE_PRIMARY_PAPERS_EQUATIONS_CODE_AND_COUNTERFACTUALS.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R7": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R8": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261029/L08_RT_LYNX_PRIMARY_METHOD_AUDIT_20261030.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R9": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261027/G11_SHARQ_FP4_VIDEO_SOURCE_AND_FUNCTION_AUDIT.md",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R10": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/20261116/ICC_CHIPMUNK_WAN_FIDELITY_AND_FFN_STRUCTURE_20261116.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R11": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261026/PRIMARY_LITERATURE_INDEX.json#L52",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R12": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261026/PRIMARY_LITERATURE_INDEX.json#L90",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R13": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261118/QDEIM_RESIDUAL_EXTENSION_SOURCE_NOTE.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R14": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261204/compensation_papers.json#sparsepr",
+      "reading": "current_repo_doc_read"
+    },
+    "R15": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261204/README.md",
+      "reading": "current_repo_doc_read"
+    }
+  },
+  "existing_numeric_audit": "../SOURCE_MANIFEST.json",
+  "reading_upgrades": [
+    {
+      "id": "L04",
+      "source_id": "P1"
+    },
+    {
+      "id": "L05",
+      "source_id": "P2"
+    },
+    {
+      "id": "L14",
+      "source_id": "P3"
+    },
+    {
+      "id": "L134",
+      "source_id": "P4"
+    },
+    {
+      "id": "L99",
+      "source_id": "P5"
+    },
+    {
+      "id": "L09",
+      "source_id": "P6"
+    }
+  ],
+  "source_scope_rule": "Inherited sources keep reading depth; source code, table and full-text statuses separate."
+}

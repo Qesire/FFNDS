@@ -95,7 +95,12 @@ def main():
 
     index = json.loads((HERE.parent / "20261026/PRIMARY_LITERATURE_INDEX.json").read_text())
     records = index["records"]
-    assert len(records) == coverage["master_index_records"] == 135
+    # This audit captured135 records; later literature extensions may add records.
+    # Preserve the original audited membership rather than freezing future size.
+    assert coverage["master_index_records"] == 135
+    audited_ids = {f"L{i:02d}" for i in range(1, 136)}
+    assert len(audited_ids) == 135
+    assert audited_ids <= {r["id"] for r in records}
     assert len({r["id"] for r in records}) == len(records)
     registered = {r["id"]: r for r in records}
     for p in papers:
@@ -116,7 +121,8 @@ def main():
             dest = dest.split("#")[0]
             assert (path.parent / dest).exists(), (path.name, dest)
     print(json.dumps({"status": "PASS", "focal_papers": 25,
-        "supporting_bib_entries": 6, "master_index_records": 135,
+        "supporting_bib_entries": 6, "master_index_records_at_audit": 135,
+        "current_master_index_records": len(records),
         "result_rows": len(rows), "long_fields": len(long),
         "configurations": len(configs), "metric_definition_records": len(metrics),
         "gpu_experiments_reproduced": False}, ensure_ascii=False, indent=2))

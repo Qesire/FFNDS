@@ -1,0 +1,1692 @@
+{
+  "schema": "ffnds_computation_graph_lineage_v1",
+  "date": "2026-12-04",
+  "repo_ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+  "scope": "FFN/quantization/probe/state-cache subgraph; parent task integrates attention and full graph",
+  "new_model_runs": 0,
+  "method_count": 21,
+  "relation_count": 25,
+  "nodes": [
+    {
+      "id": "F_INPUT",
+      "label": "当前FFN归一化调制输入",
+      "legacy_graph_ids": [
+        "G18",
+        "D01"
+      ],
+      "profile": "current"
+    },
+    {
+      "id": "F_LOOKAHEAD",
+      "label": "较早层预测输入",
+      "legacy_graph_ids": [],
+      "profile": "external"
+    },
+    {
+      "id": "F_PROXY",
+      "label": "支撑预测器",
+      "legacy_graph_ids": [],
+      "profile": "external_or_proposed"
+    },
+    {
+      "id": "F_UP",
+      "label": "W1",
+      "legacy_graph_ids": [
+        "F04"
+      ],
+      "profile": "current"
+    },
+    {
+      "id": "F_ACT",
+      "label": "GELU",
+      "legacy_graph_ids": [
+        "F06"
+      ],
+      "profile": "current"
+    },
+    {
+      "id": "F_DOWN",
+      "label": "W2",
+      "legacy_graph_ids": [
+        "F09"
+      ],
+      "profile": "current"
+    },
+    {
+      "id": "F_BASE",
+      "label": "恢复基底",
+      "legacy_graph_ids": [
+        "P14"
+      ],
+      "profile": "current_overlay"
+    },
+    {
+      "id": "F_PROBE",
+      "label": "P64原生FFN",
+      "legacy_graph_ids": [
+        "P20"
+      ],
+      "profile": "current_overlay"
+    },
+    {
+      "id": "F_READOUT",
+      "label": "当前模态与核读出",
+      "legacy_graph_ids": [
+        "P20"
+      ],
+      "profile": "current_overlay"
+    },
+    {
+      "id": "F_GATE",
+      "label": "当前FFN gate",
+      "legacy_graph_ids": [
+        "G20"
+      ],
+      "profile": "current"
+    },
+    {
+      "id": "F_RESIDUAL",
+      "label": "residual写回",
+      "legacy_graph_ids": [
+        "G20",
+        "F13"
+      ],
+      "profile": "current"
+    },
+    {
+      "id": "F_SUFFIX",
+      "label": "后层/去噪步/解码器",
+      "legacy_graph_ids": [
+        "F13"
+      ],
+      "profile": "current"
+    },
+    {
+      "id": "S_SCHEDULE",
+      "label": "时步决策与专家选择",
+      "legacy_graph_ids": [
+        "G02"
+      ],
+      "profile": "current_or_external"
+    },
+    {
+      "id": "S_ANCHOR",
+      "label": "建锚状态写入",
+      "legacy_graph_ids": [
+        "G02"
+      ],
+      "profile": "current_overlay"
+    },
+    {
+      "id": "S_HIT",
+      "label": "同请求恢复与消费",
+      "legacy_graph_ids": [
+        "G02"
+      ],
+      "profile": "current_overlay"
+    },
+    {
+      "id": "Q_HISTORY",
+      "label": "J11历史INT8编码/解码",
+      "legacy_graph_ids": [],
+      "profile": "current_overlay"
+    },
+    {
+      "id": "Q_ACTIVATION",
+      "label": "旧量化profile激活编码",
+      "legacy_graph_ids": [
+        "F02",
+        "F03",
+        "F08R",
+        "F08"
+      ],
+      "profile": "legacy_quant_or_external"
+    },
+    {
+      "id": "Q_LAYOUT",
+      "label": "低位/稀疏物理布局",
+      "legacy_graph_ids": [
+        "P12"
+      ],
+      "profile": "external"
+    },
+    {
+      "id": "Q_GEMM",
+      "label": "低位或码本kernel",
+      "legacy_graph_ids": [
+        "P12"
+      ],
+      "profile": "external"
+    },
+    {
+      "id": "A_SELECTED",
+      "label": "当前选区注意力",
+      "legacy_graph_ids": [],
+      "profile": "current_or_external"
+    },
+    {
+      "id": "A_PROBE",
+      "label": "当前全键查询probe",
+      "legacy_graph_ids": [],
+      "profile": "current_or_external"
+    },
+    {
+      "id": "A_READOUT",
+      "label": "attention residual读出",
+      "legacy_graph_ids": [],
+      "profile": "current_or_external"
+    }
+  ],
+  "methods": [
+    {
+      "id": "L04",
+      "name": "FLAP",
+      "primary_url": "https://ojs.aaai.org/index.php/AAAI/article/view/28960",
+      "source_reading_depth_inherited": "OFFICIAL_ABSTRACT",
+      "exploited_property": "跨样本低波动通道可由基准均值补偿",
+      "observable_features": [
+        "通道均值",
+        "通道方差 × W 对应列平方范数",
+        "按层与模块标准化的分数"
+      ],
+      "decision_availability": "离线校准前向；在线已有固定结构与 bias",
+      "intervention_nodes": [
+        "F_UP",
+        "F_DOWN"
+      ],
+      "physical_action": "结构删除形成更小稠密矩阵；遗漏均值经 W 进入固定 bias",
+      "state_lifecycle": {
+        "initialization": "校准数据上生成固定 mask、均值和 bias",
+        "refresh_or_consumption": "静态参数，无跨步 runtime anchor",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "无重训练；需后训练校准",
+      "evidence_boundary": "LLaMA structured pruning；本次方法段与部分表头阅读，不据此声称 Wan 当前动态恢复同算法",
+      "source_ids": [
+        "P1"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "pruning_ratio",
+          "latency",
+          "throughput"
+        ],
+        "quality_families": [
+          "wikitext2_perplexity",
+          "zero_shot_accuracy"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L05",
+      "name": "Wanda",
+      "primary_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/14c856c7a41297804de4c4890e846b25-Abstract-Conference.html",
+      "source_reading_depth_inherited": "OFFICIAL_ABSTRACT",
+      "exploited_property": "输入各坐标量级不同，单纯权重幅值不足以描述局部影响",
+      "observable_features": [
+        "abs(W_ij) × norm2(X_j)",
+        "按输出行或 N:M 组比较"
+      ],
+      "decision_availability": "离线校准输入统计，稀疏权重在在线前固定",
+      "intervention_nodes": [
+        "F_UP",
+        "F_DOWN"
+      ],
+      "physical_action": "固定权重稀疏；物理跳算依赖匹配 sparse kernel",
+      "state_lifecycle": {
+        "initialization": "层序校准后写入稀疏权重",
+        "refresh_or_consumption": "静态模型状态，无跨步 cache",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "无重训练、无剩余权重更新；需校准",
+      "evidence_boundary": "权重选择而非当前 hidden 预测；非结构稀疏不能直接等同端到端速度",
+      "source_ids": [
+        "P2"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "sparsity",
+          "pruning_time",
+          "inference_speed"
+        ],
+        "quality_families": [
+          "perplexity",
+          "zero_shot_accuracy"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L06",
+      "name": "SliceGPT",
+      "primary_url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/316648eb8b4ffb6010f531b07848c300-Abstract-Conference.html",
+      "source_reading_depth_inherited": "PRIMARY_SEC3_1_TO3_4_EQ2_THEOREM1_EQ9_SELECTED_AUTHOR_NORM_CODE_RECHECK_20261028",
+      "exploited_property": "方阵正交残差坐标变换与处理后的归一化相容；PCA 给低能量方向",
+      "observable_features": [
+        "离线 activation covariance",
+        "PCA coordinates",
+        "归一化与线性层的可融合参数"
+      ],
+      "decision_availability": "离线变换与删维",
+      "intervention_nodes": [
+        "F_INPUT",
+        "F_UP",
+        "F_DOWN",
+        "F_GATE",
+        "F_RESIDUAL"
+      ],
+      "physical_action": "缩小模型宽度和稠密矩阵，支付坐标转换",
+      "state_lifecycle": {
+        "initialization": "校准并变换权重、归一化和残差坐标",
+        "refresh_or_consumption": "静态，无逐步 cache",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "后训练校准/变换，无基础模型重训练",
+      "evidence_boundary": "方阵旋转精确性不延伸为矩形截断精确性；Wan 的调制与 gate 消费者需一起验证",
+      "source_ids": [
+        "R5"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "parameter_reduction",
+          "latency",
+          "memory"
+        ],
+        "quality_families": [
+          "perplexity",
+          "task_accuracy"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L08",
+      "name": "RT-Lynx",
+      "primary_url": "https://proceedings.mlr.press/v306/cong26a.html",
+      "source_reading_depth_inherited": "ORIGINAL_PMLR_METHOD_EQ4_5_ALGORITHM1_TABLE2_APPENDIX_F5_READ_AUTHOR_CODE_NOT_VERIFIED",
+      "exploited_property": "N:M 稀疏输入范数衰减可部分补偿，残差支路改善输出",
+      "observable_features": [
+        "当前 GEMM 输入 Top2-of-4",
+        "输入范数与保留后范数",
+        "训练的 rank64 residual"
+      ],
+      "decision_availability": "对应 GEMM 输入完成之后",
+      "intervention_nodes": [
+        "F_INPUT",
+        "F_ACT",
+        "F_DOWN"
+      ],
+      "physical_action": "稀疏 GEMM；完整方法另加 residual GEMM",
+      "state_lifecycle": {
+        "initialization": "完整方法先训练低秩残差；当前调用即时生成 sparse metadata",
+        "refresh_or_consumption": "每次输入重算 sparse view；无跨步 anchor",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "完整方法有训练；SA-NC 是无 LoRA 单独消融",
+      "evidence_boundary": "GELU 后支撑只能影响下游 W2；代码归约轴、tie 规则未核；image DiT 硬件结果",
+      "source_ids": [
+        "R8"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "operator_latency",
+          "e2e_speedup",
+          "sparsity"
+        ],
+        "quality_families": [
+          "FID"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L09",
+      "name": "Chipmunk MLP",
+      "primary_url": "https://arxiv.org/abs/2506.03275",
+      "source_reading_depth_inherited": "AUTHOR_TECHNICAL_BODY",
+      "exploited_property": "跨步激活变化集中于部分 hidden 列；局部 token 可共享列支撑",
+      "observable_features": [
+        "当前 token 组均值 × W1",
+        "缓存 preactivation proxy",
+        "旧激活和旧输出"
+      ],
+      "decision_availability": "组均值投影付费完成后、选中全行投影之前",
+      "intervention_nodes": [
+        "F_INPUT",
+        "F_UP",
+        "F_ACT",
+        "F_DOWN",
+        "S_ANCHOR",
+        "S_HIT"
+      ],
+      "physical_action": "只重算 selected columns 的激活增量，并更新输出缓存；packed column sparse kernels",
+      "state_lifecycle": {
+        "initialization": "dense step 写 proxy、activation、output caches",
+        "refresh_or_consumption": "hit 更新选中激活与输出；mask 刷新另有条件，dense 周期刷新",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "推理免训练；稀疏与调度参数需选定",
+      "evidence_boundary": "Wan/Hunyuan 原视频主表仅 sparse attention；FFNDS Global-P64 / Block-P64 属独立变体；多 hit 是逐列异龄状态",
+      "source_ids": [
+        "P6",
+        "R10"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "kernel_latency",
+          "e2e_speedup",
+          "sparsity",
+          "cache_memory"
+        ],
+        "quality_families": [
+          "unexplained_variance",
+          "VBench",
+          "ImageReward",
+          "CLIP",
+          "GenEval"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L14",
+      "name": "TeaCache",
+      "primary_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Liu_Timestep_Embedding_Tells_Its_Time_to_Cache_for_Video_Diffusion_CVPR_2025_paper.html",
+      "source_reading_depth_inherited": "PRIMARY_ARXIV_V2_METHOD_EQ4_7_READ_CODE_NOT_REVIEWED_20261028",
+      "exploited_property": "时间调制输入差与输出变化相关，经过多项式重标定可指导刷新",
+      "observable_features": [
+        "当前与旧 modulated input 的相对 L1 差",
+        "离线多项式系数",
+        "累积差",
+        "旧 residual"
+      ],
+      "decision_availability": "backbone 调用前、当前调制输入已经生成",
+      "intervention_nodes": [
+        "F_INPUT",
+        "S_SCHEDULE",
+        "S_ANCHOR",
+        "S_HIT"
+      ],
+      "physical_action": "在命中步跳过大段 backbone 并复用 residual",
+      "state_lifecycle": {
+        "initialization": "离线拟合；首个真实前向写入 residual 与输入状态",
+        "refresh_or_consumption": "累积信号超阈值则刷新并清零",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "基础模型免训练；有离线 polynomial fit",
+      "evidence_boundary": "模型 adapter 的缓存边界应单独读取；调度信号不是当前遗漏 FFN 输出",
+      "source_ids": [
+        "P3"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "flops",
+          "latency_s",
+          "speedup_e2e"
+        ],
+        "quality_families": [
+          "VBench",
+          "LPIPS",
+          "SSIM",
+          "PSNR"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L134",
+      "name": "MagCache",
+      "primary_url": "https://arxiv.org/abs/2506.09045",
+      "source_reading_depth_inherited": "SUPPORTING_IDENTITY_OR_SELECTED_TABLE_AUDIT_20261204",
+      "exploited_property": "校准轨迹中残差方向近共线且逐步幅值比具有稳定规律",
+      "observable_features": [
+        "校准逐步 mean magnitude ratio gamma",
+        "ratio 连乘",
+        "累计 skip error",
+        "连续 skip 长度"
+      ],
+      "decision_availability": "离线 ratio 曲线已知；在线在 backbone 前依 step 与累计状态决定",
+      "intervention_nodes": [
+        "S_SCHEDULE",
+        "S_ANCHOR",
+        "S_HIT"
+      ],
+      "physical_action": "复用最近真实 residual，跳过该步重算",
+      "state_lifecycle": {
+        "initialization": "一个校准样本估计曲线；真实前向写 residual；v1 实验保留前20%步",
+        "refresh_or_consumption": "超累计阈值或 max skip K 则重算、更新 cache 与清零",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "免训练；一次模型校准轨迹",
+      "evidence_boundary": "经验幅值/方向规律；四步/专家切换未由所读结果建立；本次读v1方法与主表，不扩为最新代码核验",
+      "source_ids": [
+        "P4"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "flops_p",
+          "latency_s",
+          "speedup_e2e"
+        ],
+        "quality_families": [
+          "LPIPS",
+          "SSIM",
+          "PSNR"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L99",
+      "name": "ICC",
+      "primary_url": "https://openaccess.thecvf.com/content/CVPR2025/html/Chen_Accelerating_Diffusion_Transformer_via_Increment-Calibrated_Caching_with_Channel-Aware_Singular_Value_CVPR_2025_paper.html",
+      "source_reading_depth_inherited": "OFFICIAL_CVPR_ABSTRACT_AND_EXISTING_AUTHOR_SOURCE_PORT_AUDIT_20261111",
+      "exploited_property": "用较便宜的低秩线性增量校正旧响应；输入/输出通道变化给 SVD 加权",
+      "observable_features": [
+        "当前 u 与缓存 u",
+        "缓存 z/h/y",
+        "CA 或 CD 对角尺度",
+        "两层 low-rank factors"
+      ],
+      "decision_availability": "当前 module 输入到达后；离线因子已存在",
+      "intervention_nodes": [
+        "F_INPUT",
+        "F_UP",
+        "F_ACT",
+        "F_DOWN",
+        "S_ANCHOR",
+        "S_HIT"
+      ],
+      "physical_action": "两级低秩增量投影，保留真实 GELU",
+      "state_lifecycle": {
+        "initialization": "原生 anchor 保存 u,z,h,y",
+        "refresh_or_consumption": "四状态 hit 不改 anchor，period schedule 刷新",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "training-free；CA/CD 需校准并分解权重",
+      "evidence_boundary": "两残差改写实数等价但 BF16/cache/anchor 成本不同；历史 Wan 完整复现调用链边界沿原审计保留",
+      "source_ids": [
+        "P5",
+        "R10"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "MACs",
+          "runtime",
+          "cache_memory"
+        ],
+        "quality_families": [
+          "IS",
+          "FID",
+          "sFID",
+          "precision",
+          "recall",
+          "FID_30k",
+          "CLIP_score"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L110",
+      "name": "Q-DEIM",
+      "primary_url": "https://arxiv.org/abs/1505.00370v2",
+      "source_reading_depth_inherited": "PRIMARY_ARXIV_V2_SECTIONS_1_3_1_4_THEOREM_2_1_AND_2_1_1_READ_20261118",
+      "exploited_property": "低维非线性基的少量坐标可辨识其系数，选点条件数控制误差放大",
+      "observable_features": [
+        "非线性 snapshot basis",
+        "basis transpose 的 pivoted QR"
+      ],
+      "decision_availability": "离线/先形成 basis，再选择坐标与在线部分求值",
+      "intervention_nodes": [
+        "F_PROBE",
+        "F_READOUT"
+      ],
+      "physical_action": "只求部分非线性坐标并插值重建；真实节省要求这些坐标的依赖闭合",
+      "state_lifecycle": {
+        "initialization": "构建 basis 与选点算子",
+        "refresh_or_consumption": "原方法无 diffusion anchor；更换 basis 应重做选点/系数绑定",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "snapshot-based model reduction；不等于训练 Wan",
+      "evidence_boundary": "继承选读§1.3–1.4/Theorem2.1/§2.1.1；动态ridge、P64、BF16不直接继承插值定理",
+      "source_ids": [
+        "R13"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "selected_evaluations",
+          "reduced_operator_cost"
+        ],
+        "quality_families": [
+          "subspace_residual",
+          "sampling_amplification_bound"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L127",
+      "name": "SparsePR",
+      "primary_url": "https://arxiv.org/abs/2608.18484",
+      "source_reading_depth_inherited": "PRIMARY_VERSIONED_PAPER_METHOD_AND_REPORTED_METRICS_AUDITED_20261204",
+      "exploited_property": "当前 sparse attention 的遗漏输出能由少量原生查询与当前特征回归",
+      "observable_features": [
+        "当前 sparse/partition features",
+        "M64 当前 dense residual labels",
+        "weighted centered affine design"
+      ],
+      "decision_availability": "当前 attention 支撑与稀疏输出已经计算、M64 全键查询完成后",
+      "intervention_nodes": [
+        "A_SELECTED",
+        "A_PROBE",
+        "A_READOUT"
+      ],
+      "physical_action": "稀疏注意力 + 当前 weighted affine ridge + 全场读出，原生覆写 probe",
+      "state_lifecycle": {
+        "initialization": "当前 call 内生成设计和真值探针",
+        "refresh_or_consumption": "每个当前调用拟合；不是所读机制中的跨步完整 anchor 恢复",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "training-free；当前调用求解",
+      "evidence_boundary": "v2原文方法已核；固定公开代码库仅README。不能推断所有未观测query均改善",
+      "source_ids": [
+        "R14"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "density_pct",
+          "flops_pf",
+          "speedup_e2e",
+          "probe_fraction_pct"
+        ],
+        "quality_families": [
+          "PSNR",
+          "SSIM",
+          "LPIPS",
+          "imaging_quality",
+          "subject_consistency",
+          "pbench_quality",
+          "attention_relative_l2",
+          "attention_p99_relative_l2",
+          "mass_recall_pct",
+          "residual_explained_fraction",
+          "repair_worse_head_fraction"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L69",
+      "name": "Prox",
+      "primary_url": "https://arxiv.org/pdf/2607.27591",
+      "source_reading_depth_inherited": "ORIGINAL_ARXIV_2607.27591v1_SEC3_4_5_A1_A3_AUTHOR_PAPER_VERIFIED",
+      "exploited_property": "低位代理与少量活跃输入足以近似当前 intermediate-channel salience",
+      "observable_features": [
+        "阈值后的当前输入",
+        "额外 INT4 up/gate projections",
+        "代理中间激活"
+      ],
+      "decision_availability": "付费 proxy 之后、原精度 selected up/gate/down 之前",
+      "intervention_nodes": [
+        "F_INPUT",
+        "F_PROXY",
+        "F_UP",
+        "F_ACT",
+        "F_DOWN"
+      ],
+      "physical_action": "两次代理 + 三次 selected 原投影",
+      "state_lifecycle": {
+        "initialization": "固定代理权重与阈值",
+        "refresh_or_consumption": "每 token/call 重算代理，非跨步 cache",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "无新模型训练；离线阈值校准",
+      "evidence_boundary": "SwiGLU单token decode；alpha需实测，不能按bit数直接等比换算；selected值不是直接沿用代理值",
+      "source_ids": [
+        "R6"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "proxy_latency",
+          "effective_sparsity",
+          "e2e_speedup"
+        ],
+        "quality_families": [
+          "topk_overlap",
+          "perplexity",
+          "task_accuracy"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L70",
+      "name": "Spark Transformer",
+      "primary_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/220d26c7fb478c2a397bd3fef0fe1d6f-Abstract-Conference.html",
+      "source_reading_depth_inherited": "NEURIPS_2025_AUTHOR_FULL_36_PAGE_PDF_EQ2_EQ4_EQ9_EQ12_SEC4_APP_C_D_VERIFIED",
+      "exploited_property": "共同训练的低维支路具有路由信息，后续计算可按预测支撑执行",
+      "observable_features": [
+        "训练的 K1 输入子空间投影",
+        "统计 threshold",
+        "selected support"
+      ],
+      "decision_availability": "较小投影之后，其余 selected 投影之前",
+      "intervention_nodes": [
+        "F_INPUT",
+        "F_PROXY",
+        "F_UP",
+        "F_ACT",
+        "F_DOWN"
+      ],
+      "physical_action": "改变架构并执行稀疏 FFN/attention",
+      "state_lifecycle": {
+        "initialization": "共同预训练得到参数与路由结构",
+        "refresh_or_consumption": "每调用重算路由，无 diffusion anchor",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "新架构与预训练",
+      "evidence_boundary": "Gaussian iid theorem针对活跃数；不是冻结Wan符号函数误差保证",
+      "source_ids": [
+        "R6"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "FLOPs",
+          "CPU_speedup",
+          "GPU_speedup"
+        ],
+        "quality_families": [
+          "language_task_accuracy",
+          "perplexity"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L71",
+      "name": "SpQt",
+      "primary_url": "https://arxiv.org/pdf/2511.04477",
+      "source_reading_depth_inherited": "ARXIV_2511.04477v1_FULL_METHOD_SEC3_4_5_6_TABLE2_TABLE3_VERIFIED",
+      "exploited_property": "稀疏输入索引只有匹配量化列布局与负载均衡才转化为真实省读省算",
+      "observable_features": [
+        "TEAL阈值产生的当前输入索引",
+        "Q4_K zigzag weight layout"
+      ],
+      "decision_availability": "GEMV之前已有当前输入与索引",
+      "intervention_nodes": [
+        "F_INPUT",
+        "Q_LAYOUT",
+        "Q_GEMM"
+      ],
+      "physical_action": "重排量化权重、收集索引、balanced Metal sparse GEMV",
+      "state_lifecycle": {
+        "initialization": "离线重排与量化权重",
+        "refresh_or_consumption": "在线索引逐次生成，无跨步 anchor",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "无需重训；重新量化/布局",
+      "evidence_boundary": "作者采用dense prefill，多token不属于该fast path",
+      "source_ids": [
+        "R6"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "GEMV_speedup",
+          "decode_speedup"
+        ],
+        "quality_families": [
+          "perplexity"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L72",
+      "name": "SQ-DM",
+      "primary_url": "https://arxiv.org/abs/2501.15448",
+      "source_reading_depth_inherited": "ORIGINAL_AR5IV_AUTHOR_FULL_HTML_2501.15448_SECIII_IV_TABLEI_II_FIGURES_TEXT_VERIFIED__PDF_OVERSIZE",
+      "exploited_property": "ReLU严格零与逐步稀疏性可服务低位混合稀疏/稠密硬件",
+      "observable_features": [
+        "改造后activation zero fraction",
+        "step-dependent channel classification"
+      ],
+      "decision_availability": "前一算子激活已形成、下一算子前",
+      "intervention_nodes": [
+        "F_ACT",
+        "Q_ACTIVATION",
+        "Q_GEMM"
+      ],
+      "physical_action": "更换激活函数、低位表示、定制DPE/SPE调度",
+      "state_lifecycle": {
+        "initialization": "微调激活改造后的全精度模型，再PTQ",
+        "refresh_or_consumption": "逐step更新channel类别",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "微调 + PTQ",
+      "evidence_boundary": "EDM/EDM2 U-Net与STONNE硬件模拟；不是冻结video DiT kernel",
+      "source_ids": [
+        "R6"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "simulated_speedup",
+          "energy_saving",
+          "activation_zero_fraction"
+        ],
+        "quality_families": [
+          "FID"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L73",
+      "name": "CodeGEMM",
+      "primary_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/3151e460c41ba67dc55412861184ef35-Abstract-Conference.html",
+      "source_reading_depth_inherited": "NEURIPS_2025_AUTHOR_FULL_ARXIV_2512.17970v1_SEC2_3_4_EQ2_3_AND_AUTHOR_PYTHON_CUDA_BLOBS_READ",
+      "exploited_property": "量化码本使许多weight-input子内积可以重用",
+      "observable_features": [
+        "当前input chunks",
+        "codebook centroids",
+        "weight code ids",
+        "scale"
+      ],
+      "decision_availability": "输入到达后先建立Psumbook",
+      "intervention_nodes": [
+        "Q_LAYOUT",
+        "Q_GEMM"
+      ],
+      "physical_action": "centroid内积预计算后lookup/accumulate",
+      "state_lifecycle": {
+        "initialization": "离线权重量化码本；每次input建立Psumbook",
+        "refresh_or_consumption": "input变化就重新算table，非diffusion anchor",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "部署利用已量化模型，无新基础模型训练",
+      "evidence_boundary": "已核release仅B×T=1走Psum GEMV，多token完整解量化后matmul",
+      "source_ids": [
+        "R6"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "GEMV_latency",
+          "speedup_vs_AQLM"
+        ],
+        "quality_families": [
+          "quantized_model_perplexity"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L74",
+      "name": "SharQ",
+      "primary_url": "https://arxiv.org/html/2606.26587",
+      "source_reading_depth_inherited": "ORIGINAL_ARXIV_V1_METHOD_EQ6_13_TABLE3_4_5_FIG4_AND_AUTHOR_SOURCE_INSPECTED",
+      "exploited_property": "少量outlier支撑与量化误差可以由sparse backbone和dense residual分担",
+      "observable_features": [
+        "当前输入 outlier mask",
+        "在线量化 scale",
+        "sparse/dense两套视图"
+      ],
+      "decision_availability": "当前真实输入准备阶段",
+      "intervention_nodes": [
+        "Q_ACTIVATION",
+        "Q_LAYOUT",
+        "Q_GEMM"
+      ],
+      "physical_action": "sparse FP4 GEMM + dense FP4 residual GEMM",
+      "state_lifecycle": {
+        "initialization": "预备低位weight payload及scale布局",
+        "refresh_or_consumption": "每次当前输入生成两路表示",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "training-free",
+      "evidence_boundary": "同一weight payload两路GEMM仍付费；原评估Blackwell/T2V，不自动适用A100/I2V",
+      "source_ids": [
+        "R9"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "e2e_speedup",
+          "kernel_latency"
+        ],
+        "quality_families": [
+          "perplexity",
+          "task_accuracy",
+          "video_quality"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L95",
+      "name": "Deja Vu",
+      "primary_url": "https://proceedings.mlr.press/v202/liu23am.html",
+      "source_reading_depth_inherited": "PRIMARY_ICML_PDF_SEC4_1_4_3_READ_CODE_NOT_REVIEWED_20261028",
+      "exploited_property": "早层状态可预测后层contextual sparsity，使预测与前序计算重叠",
+      "observable_features": [
+        "earlier-layer input",
+        "训练的sparsity predictor"
+      ],
+      "decision_availability": "目标层输入尚未到达的lookahead时点",
+      "intervention_nodes": [
+        "F_LOOKAHEAD",
+        "F_PROXY",
+        "F_UP"
+      ],
+      "physical_action": "提前选择MLP神经元/attention heads并sparse执行",
+      "state_lifecycle": {
+        "initialization": "dense activation labels训练预测器",
+        "refresh_or_consumption": "每调用动态预测，无diffusion anchor",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "离线训练小预测器，基础模型冻结",
+      "evidence_boundary": "以同层postnorm U替代早层输入会改变overlap语义；大M需重新计资源竞争",
+      "source_ids": [
+        "R7"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "e2e_latency",
+          "prediction_overlap"
+        ],
+        "quality_families": [
+          "task_accuracy",
+          "perplexity"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L96",
+      "name": "HiFloat4",
+      "primary_url": "https://arxiv.org/abs/2602.11287",
+      "source_reading_depth_inherited": "PRIMARY_ARXIV_V2_SEC_II_B_ALG1_III_B_EQ3_AND_PINNED_LOCAL_CUDA_READ_20261028",
+      "exploited_property": "分层幅值范围支持低位表示与高效点积实现",
+      "observable_features": [
+        "当前64组幅值归约",
+        "hierarchical scale metadata",
+        "signed code"
+      ],
+      "decision_availability": "当前activation已读取且完成group reductions之后",
+      "intervention_nodes": [
+        "Q_ACTIVATION",
+        "Q_LAYOUT",
+        "Q_GEMM"
+      ],
+      "physical_action": "分层块浮点量化表示；相关点积",
+      "state_lifecycle": {
+        "initialization": "离线格式与weight表示；当前activation在线编码",
+        "refresh_or_consumption": "当前input变化重新编码",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "格式/PTQ；非FFNDS训练",
+      "evidence_boundary": "metadata符号不敏感、不是免费mask；当前J11没有旧HiF4 Q1/Q2算子路径",
+      "source_ids": [
+        "R7"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "bitwidth",
+          "storage",
+          "quantized_operator_cost"
+        ],
+        "quality_families": [
+          "quantization_error",
+          "language_task_quality"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L52",
+      "name": "Data-Driven Linear Predictor",
+      "primary_url": "https://openaccess.thecvf.com/content/CVPR2026/html/Shen_Beyond_Fixed_Formulas_Data-Driven_Linear_Predictor_for_Efficient_Diffusion_Models_CVPR_2026_paper.html",
+      "source_reading_depth_inherited": "AUTHOR_CVPR_ABSTRACT_AND_FLUX_CODE_METHOD_CHECKED",
+      "exploited_property": "DiT完整特征历史可用因果系数预测后续时步",
+      "observable_features": [
+        "已存在真实/预测历史",
+        "离线因果lower-triangular系数"
+      ],
+      "decision_availability": "先前历史已有、当前整步执行决策时",
+      "intervention_nodes": [
+        "S_SCHEDULE",
+        "S_ANCHOR",
+        "S_HIT"
+      ],
+      "physical_action": "whole-step skip，加历史访问/FFT/I/O",
+      "state_lifecycle": {
+        "initialization": "frozen model采集轨迹并拟合50×50系数",
+        "refresh_or_consumption": "按full/cache schedule添加与刷新history",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "基础模型冻结；有系数postfit",
+      "evidence_boundary": "继承CVPR摘要与FLUX code method核读；不升级成四步双专家实证",
+      "source_ids": [
+        "R11"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "whole_step_speedup",
+          "history_io_cost"
+        ],
+        "quality_families": [
+          "image_video_quality"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "L90",
+      "name": "Balanced truncation of state and gradient covariance",
+      "primary_url": "https://arxiv.org/html/2207.14387v4",
+      "source_reading_depth_inherited": "PRIMARY_ARXIV_V4_METHOD_SECTIONS_2_3_AND_SELECTED_RESULTS_READ_CODE_NOT_REVIEWED_20261028",
+      "exploited_property": "同时保留状态变化大且对输出敏感的方向",
+      "observable_features": [
+        "轨迹state snapshots",
+        "adjoint response snapshots",
+        "cross covariance"
+      ],
+      "decision_availability": "离线state与adjoint采集之后",
+      "intervention_nodes": [
+        "F_DOWN",
+        "F_GATE",
+        "F_SUFFIX"
+      ],
+      "physical_action": "构造双基/斜投影的降阶模型",
+      "state_lifecycle": {
+        "initialization": "offline snapshot与SVD",
+        "refresh_or_consumption": "换目标/动力系统需要重新估计；非Wan cache",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "离线降阶；部分版本回归非线性特征",
+      "evidence_boundary": "conditional-Gaussian等原文条件保留；分开平均的stats不等于同源gate-conditioned目标",
+      "source_ids": [
+        "R12"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "reduced_state_dimension",
+          "reduced_model_cost"
+        ],
+        "quality_families": [
+          "output_error",
+          "reduction_error_bound"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    },
+    {
+      "id": "FFNDS_CURRENT",
+      "name": "FFNDS wide8192 / M00 / J11 / T2V recal",
+      "primary_url": null,
+      "source_reading_depth_inherited": null,
+      "exploited_property": "跨步有限非线性余量可用selected响应、折叠线性项与当前原生探针恢复",
+      "observable_features": [
+        "当前U",
+        "同层同角色Ua/Ya/ZaS",
+        "selected ΔH",
+        "A0",
+        "16输出模态",
+        "P64原生全宽响应",
+        "kernel features与同帧边度量"
+      ],
+      "decision_availability": "支撑和参数离线；selected当前响应与P64真值在线付费后可用",
+      "intervention_nodes": [
+        "F_INPUT",
+        "F_UP",
+        "F_ACT",
+        "F_DOWN",
+        "F_BASE",
+        "F_PROBE",
+        "F_READOUT",
+        "F_GATE",
+        "F_RESIDUAL",
+        "S_ANCHOR",
+        "S_HIT",
+        "Q_HISTORY"
+      ],
+      "physical_action": "全行selected2560列W1/GELU/W2 + omitted A0 + P64全宽 + 模态/核校正；probe覆写",
+      "state_lifecycle": {
+        "initialization": "s=0,2每层原生全宽写Ua/Ya/ZaS；J11压缩Ua且另存exact P输入",
+        "refresh_or_consumption": "s=1,3命中后释放层槽；新请求重建；compact也保留s2完整FFN锚",
+        "transfer_invalidation": "模型权重、算子边界、专家、输入网格或编码定义改变后需要重新绑定；该条件是本谱系的迁移推导，不概括作者未核实现。"
+      },
+      "training_or_calibration": "原模型冻结；离线回归、选通道/探针；每次命中重新拟合增益与核系数",
+      "evidence_boundary": "8192是行块，2560是hidden支撑，64是probe，16是模态；不同于旧Q1r2；当前主图是BF16计算/历史INT8，不自动含HiF4",
+      "source_ids": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "metric_links": {
+        "speed_or_cost_families": [
+          "e2e_video_latency_s",
+          "peak_gpu_memory",
+          "cache_payload",
+          "anchor_hit_cycle_MACs",
+          "probe_cost",
+          "solve_readout_cost"
+        ],
+        "quality_families": [
+          "gated_local_point_edge_error",
+          "heldout_error",
+          "latent_L2",
+          "RGB_RMSE",
+          "VBench_dimensions",
+          "motion_flow_magnitude",
+          "motion_flow_direction",
+          "subject_consistency",
+          "human_paired_video"
+        ],
+        "completeness": "仅登记本分册已读/继承来源的相关指标家族；完整逐数值审计依原结果账本，不将本列视为全文指标穷尽清单。"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "E_FFN_01",
+      "source": "L05",
+      "target": "L04",
+      "type": "mechanism_comparison",
+      "relation": "从单权重低损伤分数到结构可由均值补偿的分数",
+      "applicability_condition": "比较对象、删去结构与输出补偿明确",
+      "source_ids": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "id": "E_FFN_02",
+      "source": "L04",
+      "target": "FFNDS_CURRENT",
+      "type": "mechanism_analogy",
+      "relation": "都显式表示遗漏贡献；静态均值对应物换为跨步有限变化基底",
+      "applicability_condition": "不是作者继承或算法相同声明",
+      "source_ids": [
+        "P1",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_03",
+      "source": "L08",
+      "target": "FFNDS_CURRENT",
+      "type": "mechanism_comparison",
+      "relation": "输入范数恢复与有符号门后输出恢复针对不同误差对象",
+      "applicability_condition": "full RT-Lynx residual训练与SA-NC分列",
+      "source_ids": [
+        "R8",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_04",
+      "source": "L99",
+      "target": "FFNDS_CURRENT",
+      "type": "mechanism_comparison",
+      "relation": "历史+增量校正；分层低秩W近似对比完整FFN有限余量输出恢复",
+      "applicability_condition": "同锚点预算、同专家、同输入边界与完整周期成本",
+      "source_ids": [
+        "P5",
+        "R10",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_05",
+      "source": "L09",
+      "target": "FFNDS_CURRENT",
+      "type": "mechanism_comparison",
+      "relation": "选择当前变化列并重算；动态局部proxy对比固定校准S与遗漏线性响应",
+      "applicability_condition": "区分作者selector/Global-P64/Block-P64；原video MLP未启用",
+      "source_ids": [
+        "P6",
+        "R10",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_06",
+      "source": "L14",
+      "target": "L134",
+      "type": "paper_explicit_comparison",
+      "relation": "MagCache正文对比TeaCache的输入差重标定，改以校准幅值比建误差模型",
+      "applicability_condition": "不同model、schedule下的经验规律需重新验证",
+      "source_ids": [
+        "P4",
+        "P3"
+      ]
+    },
+    {
+      "id": "E_FFN_07",
+      "source": "L14",
+      "target": "FFNDS_CURRENT",
+      "type": "state_scale_comparison",
+      "relation": "model residual cache调度与层内有限响应恢复作用粒度不同",
+      "applicability_condition": "整步与算子边界、刷新和端到端质量分开",
+      "source_ids": [
+        "P3",
+        "R1"
+      ]
+    },
+    {
+      "id": "E_FFN_08",
+      "source": "L134",
+      "target": "FFNDS_CURRENT",
+      "type": "state_scale_comparison",
+      "relation": "幅值近共线规律与有方向的省略函数不是同一个充分统计量",
+      "applicability_condition": "四步同专家两次调用需重新校准，不能继承多步曲线",
+      "source_ids": [
+        "P4",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_09",
+      "source": "L110",
+      "target": "FFNDS_CURRENT",
+      "type": "mathematical_analogy",
+      "relation": "有限观测恢复分成表示遗漏与选点放大",
+      "applicability_condition": "Q-DEIM固定基插值与动态ridge不同，选中求值必须依赖闭合",
+      "source_ids": [
+        "R13",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_10",
+      "source": "L110",
+      "target": "L127",
+      "type": "mathematical_analogy",
+      "relation": "少量真实坐标/queries识别未计算响应",
+      "applicability_condition": "attention query的全键计算仍付费；不把QR直接等同当前probe选法",
+      "source_ids": [
+        "R13",
+        "R14"
+      ]
+    },
+    {
+      "id": "E_FFN_11",
+      "source": "L127",
+      "target": "FFNDS_CURRENT",
+      "type": "readout_structure_analogy",
+      "relation": "当前原生probe→residual fit→全域读出→probe覆写",
+      "applicability_condition": "FFN16模态+核与attention affine ridge不同；跨步state另列",
+      "source_ids": [
+        "R14",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_12",
+      "source": "L69",
+      "target": "L95",
+      "type": "availability_comparison",
+      "relation": "当前付费proxy与较早层lookahead预测的信息时点不同",
+      "applicability_condition": "前者不能无条件继承后者的计算重叠",
+      "source_ids": [
+        "R6",
+        "R7"
+      ]
+    },
+    {
+      "id": "E_FFN_13",
+      "source": "L69",
+      "target": "L70",
+      "type": "training_comparison",
+      "relation": "代理预测支撑与共同训练预测子空间提供两种信息获取方案",
+      "applicability_condition": "冻结模型proxy成本与预训练架构成本分开",
+      "source_ids": [
+        "R6"
+      ]
+    },
+    {
+      "id": "E_FFN_14",
+      "source": "L96",
+      "target": "L69",
+      "type": "availability_comparison",
+      "relation": "幅值元数据与付费proxy都是候选可用特征但含不同符号/函数信息",
+      "applicability_condition": "metadata必须在当前group reductions后存在，不假定其为免费mask",
+      "source_ids": [
+        "R6",
+        "R7"
+      ]
+    },
+    {
+      "id": "E_FFN_15",
+      "source": "L71",
+      "target": "L09",
+      "type": "hardware_comparison",
+      "relation": "支撑的粒度和物理布局共同决定能否跳算",
+      "applicability_condition": "单token GEMV与多token column-sparse GEMM分别测量",
+      "source_ids": [
+        "R6",
+        "P6"
+      ]
+    },
+    {
+      "id": "E_FFN_16",
+      "source": "L73",
+      "target": "L71",
+      "type": "hardware_comparison",
+      "relation": "低位表示支持特定执行快路，已核多token路径与单向量不同",
+      "applicability_condition": "不得用单vector speedup代替video M大M收益",
+      "source_ids": [
+        "R6"
+      ]
+    },
+    {
+      "id": "E_FFN_17",
+      "source": "L74",
+      "target": "FFNDS_CURRENT",
+      "type": "precision_location_comparison",
+      "relation": "当前算子低位双GEMM与历史缓存低位化改变不同图边",
+      "applicability_condition": "保留量化对象、probe是否同解码、计算精度和硬件身份",
+      "source_ids": [
+        "R9",
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_18",
+      "source": "L72",
+      "target": "L70",
+      "type": "training_comparison",
+      "relation": "训练改变可执行稀疏性：严格零/训练路由",
+      "applicability_condition": "已改函数的证据不能说明冻结tanh-GELU存在相同结构",
+      "source_ids": [
+        "R6"
+      ]
+    },
+    {
+      "id": "E_FFN_19",
+      "source": "L06",
+      "target": "FFNDS_CURRENT",
+      "type": "coordinate_compatibility",
+      "relation": "坐标降维需覆盖normalization/modulation/gate与所有残差消费者",
+      "applicability_condition": "方阵等价与截断近似分开；末端读出不代替完整图等价",
+      "source_ids": [
+        "R5",
+        "R1"
+      ]
+    },
+    {
+      "id": "E_FFN_20",
+      "source": "L90",
+      "target": "FFNDS_CURRENT",
+      "type": "objective_analogy",
+      "relation": "变化方向与输出敏感性共同决定保留价值",
+      "applicability_condition": "保留同源gate/suffix配对与交叉项，不直接交换期望与乘积",
+      "source_ids": [
+        "R12",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_21",
+      "source": "L52",
+      "target": "FFNDS_CURRENT",
+      "type": "state_scale_comparison",
+      "relation": "拟合历史轨迹系数和当前native probes都降低未计算输出的不确定性",
+      "applicability_condition": "50步历史、多步window与4步HHLL状态寿命不同",
+      "source_ids": [
+        "R11",
+        "R1"
+      ]
+    },
+    {
+      "id": "E_FFN_22",
+      "source": "F_BASE",
+      "target": "F_READOUT",
+      "type": "derived_interference",
+      "relation": "固定读出下基底变化D的留出净效应为D_H-L D_P",
+      "applicability_condition": "特征、P、L固定；若改变特征则重新求解",
+      "source_ids": [
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_23",
+      "source": "Q_HISTORY",
+      "target": "F_PROBE",
+      "type": "derived_observability",
+      "relation": "J11 FFN exact历史P使缓存量化误差未以同方式进入probe标签",
+      "applicability_condition": "固定当前input；attention C128在P也解码，需分开",
+      "source_ids": [
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_24",
+      "source": "A_READOUT",
+      "target": "F_INPUT",
+      "type": "implemented_dependency",
+      "relation": "attention恢复经投影/gate/cross-attn/norm改变当前FFN输入",
+      "applicability_condition": "比较FFN自身误差须固定其实际收到输入",
+      "source_ids": [
+        "R1",
+        "R3"
+      ]
+    },
+    {
+      "id": "E_FFN_25",
+      "source": "F_GATE",
+      "target": "F_SUFFIX",
+      "type": "derived_error_transport",
+      "relation": "门后误差沿后续层/步传递，平方范数包含交叉内积",
+      "applicability_condition": "局部改善不自动推出终端视频改善",
+      "source_ids": [
+        "R3"
+      ]
+    }
+  ],
+  "derivations": [
+    {
+      "id": "D_FFN_01",
+      "status": "derived_exact_real_arithmetic",
+      "formula": "Y_s-B_s = E_notS W2_notS",
+      "assumptions": [
+        "same layer and same weights",
+        "real arithmetic",
+        "E=DeltaH-DeltaZ diag(beta)",
+        "B=Ya+DeltaU A0+DeltaH_S W2_S"
+      ],
+      "consequence": "selected支撑与遗漏线性响应分开；离线beta非逐位置真实割线"
+    },
+    {
+      "id": "D_FFN_02",
+      "status": "derived_exact_fixed_readout",
+      "formula": "DeltaYhat_H = D_H-L D_P",
+      "assumptions": [
+        "P fixed",
+        "features and L fixed",
+        "native current targets fixed"
+      ],
+      "consequence": "base改善可被已有readout吸收；ridge保留恒等式但改变固定点空间"
+    },
+    {
+      "id": "D_FFN_03",
+      "status": "derived_fixed_current_input_ignoring_rounding",
+      "formula": "DeltaYhat_H=-epsilon_H A0+epsilon_H J diag(g) V",
+      "assumptions": [
+        "J11 FFN exact historical U_a[P]",
+        "g and kernel coefficients fixed",
+        "epsilon=decoded_Ua-Ua",
+        "X depends on current selected preactivation and cached ZaS, not decoded Ua"
+      ],
+      "consequence": "FFN历史量化误差不以同样方式进入probe标签；与attention decoded-C probe不同"
+    },
+    {
+      "id": "D_FFN_04",
+      "status": "derived_exact_error_energy",
+      "formula": "||E W2 G||_F^2=sum_jk <E_j,E_k>(W2 G^2 W2^T)_jk",
+      "assumptions": [
+        "G diagonal current gate",
+        "real arithmetic"
+      ],
+      "consequence": "单列能量排序保留对角项但可能遗漏跨列抵消与协同"
+    },
+    {
+      "id": "D_FFN_05",
+      "status": "derived_exact_attention_partition",
+      "formula": "O-Z=rho(Vbar-Z)",
+      "assumptions": [
+        "same current QKV",
+        "selected softmax renormalized",
+        "rho is omitted mass of full softmax"
+      ],
+      "consequence": "mass alone cannot fix signed direction; FFN column-additivity and attention normalization differ"
+    },
+    {
+      "id": "D_FFN_06",
+      "status": "derived_leading_MAC_only",
+      "formula": "(2dm+d^2+2dk)/(4dm)=0.6851851851851852",
+      "assumptions": [
+        "d=5120",
+        "m=13824",
+        "k=2560",
+        "one dense anchor plus one hit",
+        "exclude probes modes kernels solve decode IO"
+      ],
+      "consequence": "相同主体MAC比不是算法同一或实测speedup"
+    }
+  ],
+  "paired_result_examples": [
+    {
+      "paper_id": "L134",
+      "version": "2506.09045v1",
+      "locator": "Table1; Section4.1",
+      "model": "Wan2.1 1.3B",
+      "frames": 81,
+      "resolution": "480P",
+      "steps": 50,
+      "hardware": "single A800",
+      "first_steps_dense_fraction": 0.2,
+      "method": "Dense",
+      "flops_p": 8.21,
+      "speedup_e2e": 1.0,
+      "latency_s": 187.21,
+      "LPIPS": null,
+      "SSIM": null,
+      "PSNR": null,
+      "source_id": "P4",
+      "evidence": "paper_reported_not_reproduced",
+      "missing_value_policy": "null denotes paper dash, not zero"
+    },
+    {
+      "paper_id": "L134",
+      "version": "2506.09045v1",
+      "locator": "Table1; Section4.1",
+      "model": "Wan2.1 1.3B",
+      "frames": 81,
+      "resolution": "480P",
+      "steps": 50,
+      "hardware": "single A800",
+      "first_steps_dense_fraction": 0.2,
+      "method": "MagCache-slow",
+      "max_skip_K": 2,
+      "delta": 0.12,
+      "flops_p": 3.94,
+      "speedup_e2e": 2.14,
+      "latency_s": 87.27,
+      "LPIPS": 0.1206,
+      "SSIM": 0.8133,
+      "PSNR": 23.42,
+      "source_id": "P4",
+      "evidence": "paper_reported_not_reproduced",
+      "missing_value_policy": "null denotes paper dash, not zero"
+    },
+    {
+      "paper_id": "L134",
+      "version": "2506.09045v1",
+      "locator": "Table1; Section4.1",
+      "model": "Wan2.1 1.3B",
+      "frames": 81,
+      "resolution": "480P",
+      "steps": 50,
+      "hardware": "single A800",
+      "first_steps_dense_fraction": 0.2,
+      "method": "MagCache-fast",
+      "max_skip_K": 4,
+      "delta": 0.12,
+      "flops_p": 3.11,
+      "speedup_e2e": 2.68,
+      "latency_s": 69.75,
+      "LPIPS": 0.1748,
+      "SSIM": 0.749,
+      "PSNR": 21.54,
+      "source_id": "P4",
+      "evidence": "paper_reported_not_reproduced",
+      "missing_value_policy": "null denotes paper dash, not zero"
+    }
+  ],
+  "sources": {
+    "P1": {
+      "url": "https://arxiv.org/html/2312.11983v1",
+      "scope": "Methodology Eq2–6; Experimental settings and Tables1–2 visible ranges",
+      "reading": "new_primary_method_read"
+    },
+    "P2": {
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/14c856c7a41297804de4c4890e846b25-Paper-Conference.pdf",
+      "scope": "Section3 Eq1–3 Algorithm1 N:M paragraph; Section4 setup",
+      "reading": "new_primary_method_read"
+    },
+    "P3": {
+      "url": "https://arxiv.org/html/2411.19108v2",
+      "scope": "Sections3.2–3.3 Eq4–7; Table1 metric header",
+      "reading": "new_primary_method_recheck"
+    },
+    "P4": {
+      "url": "https://arxiv.org/html/2506.09045v1",
+      "scope": "Sections3.2–3.3 Eq4–11; Section4.1 and Table1",
+      "reading": "new_primary_method_and_selected_table_read"
+    },
+    "P5": {
+      "url": "https://arxiv.org/html/2505.05829v1",
+      "scope": "Sections3.3–3.4 Eq4–6 Algorithm1; Section4.1; appendix6",
+      "reading": "new_primary_method_recheck; pinned_code_audit_inherited"
+    },
+    "P6": {
+      "url": "https://arxiv.org/html/2506.03275v1",
+      "scope": "Algorithms5–6; AppendixD.1",
+      "reading": "new_primary_method_recheck; pinned_selector_code_audit_inherited"
+    },
+    "R1": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "docs/method/COMPUTATION_GRAPH.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R2": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "docs/method/DEFINITION.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R3": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "docs/method/DERIVATION.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R4": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "reports/20261201/unified-probe-calibration/FFNDS_METHODS_AND_EVIDENCE.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R5": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261028/SLICEGPT_NORMALIZATION_AND_TRUNCATION_RECHECK_20261028.json",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R6": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261027/G11_FIVE_PRIMARY_PAPERS_EQUATIONS_CODE_AND_COUNTERFACTUALS.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R7": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261028/QMETA_TIMING_PRIMARY_AUDIT_20261028.json",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R8": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261029/L08_RT_LYNX_PRIMARY_METHOD_AUDIT_20261030.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R9": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261027/G11_SHARQ_FP4_VIDEO_SOURCE_AND_FUNCTION_AUDIT.md",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R10": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/20261116/ICC_CHIPMUNK_WAN_FIDELITY_AND_FFN_STRUCTURE_20261116.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R11": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261026/PRIMARY_LITERATURE_INDEX.json#L52",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R12": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261026/PRIMARY_LITERATURE_INDEX.json#L90",
+      "reading": "inherited_primary_audit_scope_via_master_index"
+    },
+    "R13": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261118/QDEIM_RESIDUAL_EXTENSION_SOURCE_NOTE.md",
+      "reading": "current_repo_doc_read"
+    },
+    "R14": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261204/compensation_papers.json#sparsepr",
+      "reading": "current_repo_doc_read"
+    },
+    "R15": {
+      "repo": "Qesire/FFNDS",
+      "ref": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+      "path": "research/literature/20261204/README.md",
+      "reading": "current_repo_doc_read"
+    }
+  },
+  "metric_ledger_paths": [
+    "research/literature/20261204/RESULT_ROWS.csv",
+    "research/literature/20261204/MEASUREMENTS_LONG.csv",
+    "research/literature/20261204/CONFIGURATIONS.json",
+    "research/literature/20261204/STANDARDS.json"
+  ],
+  "reading_upgrades": [
+    {
+      "id": "L04",
+      "source_id": "P1"
+    },
+    {
+      "id": "L05",
+      "source_id": "P2"
+    },
+    {
+      "id": "L14",
+      "source_id": "P3"
+    },
+    {
+      "id": "L134",
+      "source_id": "P4"
+    },
+    {
+      "id": "L99",
+      "source_id": "P5"
+    },
+    {
+      "id": "L09",
+      "source_id": "P6"
+    }
+  ],
+  "exclusions": [
+    "Do not label current BF16/J11 graph as old HiF4 Q1/Q2 graph",
+    "Do not call proposed native-FFN-only attention a deployed main method",
+    "Do not call Chipmunk video table a sparse-MLP benchmark",
+    "Do not treat within-call SparsePR recovery as same algorithm as FFNDS temporal anchors",
+    "Do not substitute primary MAC counts for e2e measured speed",
+    "Do not infer historical intellectual lineage from mechanism analogies"
+  ]
+}
