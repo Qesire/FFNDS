@@ -1,5 +1,7 @@
 # FFNDS 研究导航
 
+**2026-12-04 · 注意力加速文献核验。** [25项重点文献、加速与质量指标总账](literature/20261204/README.md)记录原文版本、训练要求、四步适用性、计时范围、完整数值表与判定标准；附件内部计数保留待源表复核身份。
+
 查询当前算法，从[方法定义](../docs/method/DEFINITION.md)、[推导](../docs/method/DERIVATION.md)或[执行计算图](../docs/method/COMPUTATION_GRAPH.md)进入。日期目录用于追溯具体实现、队列、原片与评价条件。
 
 按模型和任务查阅[保留方法目录](20261201/methods/README.md)与[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)。Wan2.2 I2V 的独立 FFN 命令行默认使用固定 P64 的 [`wide8192`](../tools/ffnds_fourstep/README.md)。旧方案的停用理由、原始证据与适用范围见[归档目录](../archive/20261201/methods/README.md)。
@@ -55,3 +57,4 @@
 | G20 中 Q1r2、ICC、Chipmunk 怎样复现比较？ | [严格复现结果](../reports/20261117/ffnds_strict_reproduction/README.md) · [G20 两条研究线](../reports/20261114/g20_two_track_core/README.md) |
 | 早期少数层的局部改善能否迁移？ | [六站点状态条件 FFN](../reports/20261118/state_conditioned_ffn_operator/README.md) · [全 80 站点状态调制割线](../reports/20261119/state_coupled_secant_ffn_operator/README.md) |
 | 更早的研究目标、队列和审批上下文来自哪里？ | [历史入口的归档映射](../archive/20261121/handoff/README.md) · [历史实验与证据索引](EXPERIMENT_EVIDENCE_INDEX.md) · [逐 scope 状态记录](ACTIVE_RESEARCH.json) |
+

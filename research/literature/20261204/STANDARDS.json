@@ -1,0 +1,129 @@
+{
+  "audit_date": "2026-12-04",
+  "compensation_standards": [
+    {
+      "paper": "allot",
+      "name": "win/tie/loss",
+      "definition": "atmatched/fastertime,win iff pairedPSNR95%tCI lower>0 AND meanLPIPS lower;loss iff upper<0 ANDmeanLPIPShigher;else tie;VBenchexcluded",
+      "source": "AppendixA.1"
+    },
+    {
+      "paper": "allot",
+      "name": "matchedwallclock",
+      "definition": "method≤1.01×baselineper-videomedian; includesencoding+DiT+VAE; eachpipelineownDense",
+      "source": "AppendixA.2"
+    },
+    {
+      "paper": "allot",
+      "name": "calibration",
+      "definition": "4OpenVidrealvideos×8densities×9noiselevels;8trajectoryprompts;10five-stepwindows b.30;50UniPCsteps CFG5;offline~6/17/23GPUh, Wan2.2 26+6.5GPUh;resolve~4sCPU",
+      "source": "Sec5.1/F.6/K.4"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "densityaccounting",
+      "definition": "target.200 band.195–.205;allcomputedpadded128×96blocks; denseunitsone;baselinesat.20orofficialhigherminimum (Wan2.2SVG2.225/EAR.224)",
+      "source": "Table4/AppendixC"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "planconstants",
+      "definition": "densityoptions.05,.10,.15,.20,.30,.45 plusDense/CompOnly;C880;kmeans10;firststep/layerdense;blockranking16clips;distortion/J4clips;seed1000",
+      "source": "Table4/codeconstants"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "reassignment / speedguard",
+      "definition": "staleness threshold1dB;Smax densefallback threshold1.10 (paperexperimentsdoNOTapplyspeedcheck);shapevalidationdecisiongap.1dB",
+      "source": "AppendixB"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "uncertainty",
+      "definition": "Table1 perclipmeans+SD;Table6 pairedablationΔmean±SD &wins/8;Fig4 bootstrap95%;notallreported±areSE/CI",
+      "source": "Tables1,6/Fig4"
+    },
+    {
+      "paper": "instagen",
+      "name": "warmup/density",
+      "definition": "E+S=sparsecallkeyshares;overall density counts first30%steps+3%layersdense;50UniPCsteps flowshift5 CFG5;22prompts singlefixedseed",
+      "source": "Table1/Sec5"
+    },
+    {
+      "paper": "token2tile",
+      "name": "budget vs density",
+      "definition": "b=per-querykeyfraction;ρ=Σquerycluster|Q_a|Σselectedkeycluster n_c/N²;wholeclusters+unionsinflateρ; R4default/R1eightstep;d128→r32;Ck2048;Cq≈N/128",
+      "source": "Sec3Eqs3–7"
+    },
+    {
+      "paper": "token2tile",
+      "name": "matchedbaselinepolicies",
+      "definition": "SOL/SubBlock10denseprefixcalls vsToken12;keepingall12boostsbaselineH3PSNR1.2dB;doNOTclaimstrictmatchedwarmupunlesscontrolled",
+      "source": "AppendixB"
+    },
+    {
+      "paper": "token2tile",
+      "name": "uncertainty/human",
+      "definition": "video95%CI uses5000promptbootstrap;human95%CI bootsraters;score=win+.5tie;ratersincludeauthor;ablationtieΔPSNRwithin.1dB",
+      "source": "AppendixB/A1/A16"
+    },
+    {
+      "paper": "token2tile",
+      "name": "kernelaccounting",
+      "definition": "CUPTIdurationsums includeallGPUrouting/structurekernels excludehost;1refresh+3reuse mean;actualkernelqualityvsFP32dense;same-maskFlashInfercomparisonseparatefromwholecall",
+      "source": "AppendixB/A4/A6"
+    },
+    {
+      "paper": "sparsepr",
+      "name": "executeddensity",
+      "definition": "ρ_exec=ρ_route+M/Nq;M64 exactprobes recomputationscount;target22% exceptNano26%;realized21.92/21.97/22.14/25.96%",
+      "source": "Sec4.3/AppendixB.3"
+    },
+    {
+      "paper": "sparsepr",
+      "name": "fitconfiguration",
+      "definition": "Cq300/Ck1000,rK48/rQ64;querysample2048/head;kmeans25/2max,tol1e-4;λ1;defaultoutputtruncationNone;RMSfloor1e-6",
+      "source": "TableC.1"
+    },
+    {
+      "paper": "svg2",
+      "name": "warmup/kernel",
+      "definition": "first30%stepsdense;Cq100/Ck500;H100CUDA12.8;13%pairworkcapturing95%attentionmass isdiagnostic,notguaranteeallgenerationmetrics",
+      "source": "Secs3,5"
+    },
+    {
+      "paper": "svg_ear",
+      "name": "EARnormalizer",
+      "definition": "boundassumesnormalizerstability;measuredaveragerelativeZchange4.18%;50samples;50stepswith10dense",
+      "source": "Secs4–5/AppendixD"
+    },
+    {
+      "paper": "pisa",
+      "name": "sparsity",
+      "definition": "ratioofapproximatedblocks,notzeroedblocks;kernel64×64;benchmark12.5%density at32K gives3.5×FA3;fasterifdensity<50%for≥8K or<30%for4K underreportedH800shape",
+      "source": "Sec4.1–4.2"
+    },
+    {
+      "paper": "survey",
+      "name": "pairedqualityandefficiency",
+      "definition": "samecheckpoint,input,seeds,sampler,steps,hardware,precision,resolution,frames;logicaldensity/actualkernel/E2E/peakmemorydistinct;includeoverheads;composedspeedupsnotautomaticproducts",
+      "source": "SecsVI–VII"
+    }
+  ],
+  "systems_cross_paper_standards": [
+    "训练类别按实际参数更新判断：冻结backbone训练外部predictor仍属于有训练；Veda二阶段还解冻backbone。",
+    "速度比较必须固定模型/权重、task、steps/CFG、frames/resolution、GPU数量/互联、precision/backend、batch与计时范围。",
+    "Attention speedup、per-layer speedup、DiT speedup、完整pipeline speedup分列，不能选择性拼接。",
+    "Top-p阈值、Top-k保留率、实际被移除计算比例、FLOPs降低率各有不同分母。",
+    "参考密集视频的PSNR/SSIM/LPIPS/CLIP-Sim衡量同源保真；无参考质量与文本CLIP-Score衡量别的对象。",
+    "VBench各文选维度和归一化不同，保留原0–1/0–100与T2V/I2V聚合规则。",
+    "论文未报告峰值显存不能填0或将cache容量估计当peak VRAM。",
+    "50源不是上述论文的通用公认验收标准；附件的50源、多seed、联合通过率属于项目设计，需要定义独立校准/验证/测试。",
+    "本次所读五篇没有建立可推广的'任何4步免训练稀疏不可能>1.3×且保运动'定理。",
+    "HEART已有QK漂移刷新、频率加权velocity预算；Veda已有Motion Quality人工评测；这些使'前沿无人触及'需要收窄。",
+    "峰值显存、统计显著性、多种子方差和逐片光流方向指标在这些主表中未齐备；应明确补测，而不把未报告等同失败。"
+  ],
+  "project_thresholds_are_not_community_standards": true,
+  "metric_formulas_and_official_implementation": "metric_definitions.json",
+  "protocol_document": "METRICS_AND_PROTOCOLS.md"
+}

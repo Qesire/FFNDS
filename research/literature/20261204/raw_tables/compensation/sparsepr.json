@@ -1,0 +1,1065 @@
+{
+  "configs": [
+    {
+      "id": "spr_hy",
+      "paper": "sparsepr",
+      "model": "HunyuanVideo13B",
+      "task": "T2V",
+      "nq": 118800,
+      "height": 720,
+      "width": "NR",
+      "frames": "NR in inspectedsetup",
+      "steps": "NR; fixed sampling schedule, no4step declaration found",
+      "n": "NR in paper inspected; author rebuttal says50/config but OpenReview direct blocked",
+      "hardware": "1×H100",
+      "dtype": "BF16 activations; FP32 metrics/statistics; TF32 projected multiplication",
+      "clusters": {
+        "query": 300,
+        "key": 1000
+      },
+      "rank": {
+        "key": 48,
+        "query": 64
+      },
+      "probes": 64,
+      "ridge_lambda": 1,
+      "output_truncation": "None",
+      "scope": "E2E all online overheads",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "section": "Sec5/AppendixC"
+    },
+    {
+      "id": "spr_wan22",
+      "paper": "sparsepr",
+      "model": "Wan2.2-I2V-A14B",
+      "task": "I2V",
+      "nq": 75600,
+      "height": 720,
+      "width": "NR",
+      "frames": "NR in inspectedsetup",
+      "steps": "NR; fixed sampling schedule, no4step declaration found",
+      "n": "NR in paper inspected; author rebuttal says50/config but OpenReview direct blocked",
+      "hardware": "1×H100",
+      "dtype": "BF16 activations; FP32 metrics/statistics; TF32 projected multiplication",
+      "clusters": {
+        "query": 300,
+        "key": 1000
+      },
+      "rank": {
+        "key": 48,
+        "query": 64
+      },
+      "probes": 64,
+      "ridge_lambda": 1,
+      "output_truncation": "None",
+      "scope": "E2E all online overheads",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "section": "Sec5/AppendixC"
+    },
+    {
+      "id": "spr_cp25",
+      "paper": "sparsepr",
+      "model": "Cosmos-Predict2.5-14B",
+      "task": "I2W",
+      "nq": 84480,
+      "height": 720,
+      "width": "NR",
+      "frames": "NR in inspectedsetup",
+      "steps": "NR; fixed sampling schedule, no4step declaration found",
+      "n": "NR in paper inspected; author rebuttal says50/config but OpenReview direct blocked",
+      "hardware": "1×H100",
+      "dtype": "BF16 activations; FP32 metrics/statistics; TF32 projected multiplication",
+      "clusters": {
+        "query": 300,
+        "key": 1000
+      },
+      "rank": {
+        "key": 48,
+        "query": 64
+      },
+      "probes": 64,
+      "ridge_lambda": 1,
+      "output_truncation": "None",
+      "scope": "E2E all online overheads",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "section": "Sec5/AppendixC"
+    },
+    {
+      "id": "spr_nano",
+      "paper": "sparsepr",
+      "model": "Cosmos3-Nano16B",
+      "task": "I2W",
+      "nq": 44160,
+      "height": 720,
+      "width": "NR",
+      "frames": "NR in inspectedsetup",
+      "steps": "NR; fixed sampling schedule, no4step declaration found",
+      "n": "NR in paper inspected; author rebuttal says50/config but OpenReview direct blocked",
+      "hardware": "1×H100",
+      "dtype": "BF16 activations; FP32 metrics/statistics; TF32 projected multiplication",
+      "clusters": {
+        "query": 300,
+        "key": 1000
+      },
+      "rank": {
+        "key": 48,
+        "query": 64
+      },
+      "probes": 64,
+      "ridge_lambda": 1,
+      "output_truncation": "None",
+      "scope": "E2E all online overheads",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "section": "Sec5/AppendixC"
+    }
+  ],
+  "measurements": [
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_hy",
+      "method": "Dense",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": null,
+        "ssim": null,
+        "lpips": null,
+        "imaging_quality": 0.85,
+        "subject_consistency": 0.976,
+        "pbench_quality": null,
+        "density_pct": 100,
+        "flops_pf": 612.38,
+        "speedup_e2e": 1
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_hy",
+      "method": "SpargeAttn",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 25.31,
+        "ssim": 0.832,
+        "lpips": 0.217,
+        "imaging_quality": 0.763,
+        "subject_consistency": 0.928,
+        "pbench_quality": null,
+        "density_pct": 40.19,
+        "flops_pf": 389.76,
+        "speedup_e2e": 1.38
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_hy",
+      "method": "SVG2",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 29.87,
+        "ssim": 0.907,
+        "lpips": 0.121,
+        "imaging_quality": 0.85,
+        "subject_consistency": 0.927,
+        "pbench_quality": null,
+        "density_pct": 25.45,
+        "flops_pf": 299.02,
+        "speedup_e2e": 2.3
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_hy",
+      "method": "SVOO",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 24.87,
+        "ssim": 0.843,
+        "lpips": 0.224,
+        "imaging_quality": 0.679,
+        "subject_consistency": 0.976,
+        "pbench_quality": null,
+        "density_pct": 33.26,
+        "flops_pf": 345.81,
+        "speedup_e2e": 2.17
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_hy",
+      "method": "SVG-EAR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 30.54,
+        "ssim": 0.918,
+        "lpips": 0.098,
+        "imaging_quality": 0.845,
+        "subject_consistency": 0.903,
+        "pbench_quality": null,
+        "density_pct": 22.17,
+        "flops_pf": 281.86,
+        "speedup_e2e": 1.93
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_hy",
+      "method": "SparsePR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 31.84,
+        "ssim": 0.932,
+        "lpips": 0.087,
+        "imaging_quality": 0.85,
+        "subject_consistency": 0.976,
+        "pbench_quality": null,
+        "density_pct": 21.92,
+        "flops_pf": 255.95,
+        "speedup_e2e": 2.61
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_wan22",
+      "method": "Dense",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": null,
+        "ssim": null,
+        "lpips": null,
+        "imaging_quality": 0.689,
+        "subject_consistency": 0.974,
+        "pbench_quality": null,
+        "density_pct": 100,
+        "flops_pf": 658.46,
+        "speedup_e2e": 1
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_wan22",
+      "method": "SpargeAttn",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 26.74,
+        "ssim": 0.871,
+        "lpips": 0.116,
+        "imaging_quality": 0.68,
+        "subject_consistency": 0.953,
+        "pbench_quality": null,
+        "density_pct": 30.15,
+        "flops_pf": 396.83,
+        "speedup_e2e": 1.58
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_wan22",
+      "method": "SVG2",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 28.18,
+        "ssim": 0.878,
+        "lpips": 0.105,
+        "imaging_quality": 0.668,
+        "subject_consistency": 0.97,
+        "pbench_quality": null,
+        "density_pct": 31.28,
+        "flops_pf": 393.95,
+        "speedup_e2e": 1.59
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_wan22",
+      "method": "SVOO",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 29.67,
+        "ssim": 0.913,
+        "lpips": 0.095,
+        "imaging_quality": 0.689,
+        "subject_consistency": 0.973,
+        "pbench_quality": null,
+        "density_pct": 31.67,
+        "flops_pf": 389.62,
+        "speedup_e2e": 1.61
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_wan22",
+      "method": "SVG-EAR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 29.75,
+        "ssim": 0.921,
+        "lpips": 0.086,
+        "imaging_quality": 0.68,
+        "subject_consistency": 0.97,
+        "pbench_quality": null,
+        "density_pct": 23.64,
+        "flops_pf": 378.88,
+        "speedup_e2e": 1.61
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_wan22",
+      "method": "SparsePR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 30.66,
+        "ssim": 0.907,
+        "lpips": 0.044,
+        "imaging_quality": 0.687,
+        "subject_consistency": 0.973,
+        "pbench_quality": null,
+        "density_pct": 21.97,
+        "flops_pf": 336.55,
+        "speedup_e2e": 1.8
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_cp25",
+      "method": "Dense",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": null,
+        "ssim": null,
+        "lpips": null,
+        "imaging_quality": 0.714,
+        "subject_consistency": 0.976,
+        "pbench_quality": 77.76,
+        "density_pct": 100,
+        "flops_pf": 526.87,
+        "speedup_e2e": 1
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_cp25",
+      "method": "SVG2",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 20.07,
+        "ssim": 0.624,
+        "lpips": 0.33,
+        "imaging_quality": 0.678,
+        "subject_consistency": 0.896,
+        "pbench_quality": 76.14,
+        "density_pct": 28.81,
+        "flops_pf": 286.51,
+        "speedup_e2e": 1.24
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_cp25",
+      "method": "SVOO",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 22.06,
+        "ssim": 0.685,
+        "lpips": 0.289,
+        "imaging_quality": 0.701,
+        "subject_consistency": 0.909,
+        "pbench_quality": 76.03,
+        "density_pct": 37.63,
+        "flops_pf": 315.38,
+        "speedup_e2e": 1.03
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_cp25",
+      "method": "SVG-EAR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 25.54,
+        "ssim": 0.908,
+        "lpips": 0.062,
+        "imaging_quality": 0.71,
+        "subject_consistency": 0.976,
+        "pbench_quality": 77.76,
+        "density_pct": 29.75,
+        "flops_pf": 289.69,
+        "speedup_e2e": 1.1
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_cp25",
+      "method": "SparsePR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 26.33,
+        "ssim": 0.942,
+        "lpips": 0.068,
+        "imaging_quality": 0.714,
+        "subject_consistency": 0.976,
+        "pbench_quality": 77.75,
+        "density_pct": 22.14,
+        "flops_pf": 253.61,
+        "speedup_e2e": 1.51
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_nano",
+      "method": "Dense",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": null,
+        "ssim": null,
+        "lpips": null,
+        "imaging_quality": 0.7,
+        "subject_consistency": 0.95,
+        "pbench_quality": 77.31,
+        "density_pct": 100,
+        "flops_pf": 127.61,
+        "speedup_e2e": 1
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_nano",
+      "method": "SVG2",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 22.45,
+        "ssim": 0.735,
+        "lpips": 0.216,
+        "imaging_quality": 0.677,
+        "subject_consistency": 0.915,
+        "pbench_quality": 75.03,
+        "density_pct": 37.29,
+        "flops_pf": 96.19,
+        "speedup_e2e": 1.16
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_nano",
+      "method": "SVOO",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 16.64,
+        "ssim": 0.573,
+        "lpips": 0.381,
+        "imaging_quality": 0.707,
+        "subject_consistency": 0.962,
+        "pbench_quality": 77.59,
+        "density_pct": 67.32,
+        "flops_pf": 108.01,
+        "speedup_e2e": 1.02
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_nano",
+      "method": "SVG-EAR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 21.16,
+        "ssim": 0.709,
+        "lpips": 0.261,
+        "imaging_quality": 0.658,
+        "subject_consistency": 0.872,
+        "pbench_quality": 72.85,
+        "density_pct": 37.18,
+        "flops_pf": 96.14,
+        "speedup_e2e": 1.1
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "1",
+      "config_id": "spr_nano",
+      "method": "SparsePR",
+      "baseline": "Dense same model",
+      "scope": "full_request",
+      "metrics": {
+        "psnr_db": 24.42,
+        "ssim": 0.801,
+        "lpips": 0.176,
+        "imaging_quality": 0.699,
+        "subject_consistency": 0.949,
+        "pbench_quality": 77.3,
+        "density_pct": 25.96,
+        "flops_pf": 81.79,
+        "speedup_e2e": 1.48
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence_type": "original_html",
+      "notes": "Density includes exact probes; retained mass not output fidelity; note Cosmos2.5LPIPS.068 is worse thanEAR.062 despite higherPSNRand speed.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_hy",
+      "method": "Semantic partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.089,
+        "attention_p99_relative_l2": 0.714
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_wan22",
+      "method": "Semantic partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.164,
+        "attention_p99_relative_l2": 1.734
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_cp25",
+      "method": "Semantic partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.791,
+        "attention_p99_relative_l2": 7.532
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_nano",
+      "method": "Semantic partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.359,
+        "attention_p99_relative_l2": 3.356
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_hy",
+      "method": "Key-response K/V",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.085,
+        "attention_p99_relative_l2": 0.812
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_wan22",
+      "method": "Key-response K/V",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.156,
+        "attention_p99_relative_l2": 1.659
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_cp25",
+      "method": "Key-response K/V",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.769,
+        "attention_p99_relative_l2": 7.27
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_nano",
+      "method": "Key-response K/V",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.341,
+        "attention_p99_relative_l2": 3.174
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_hy",
+      "method": "Response-coupled partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.073,
+        "attention_p99_relative_l2": 0.696
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_wan22",
+      "method": "Response-coupled partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.108,
+        "attention_p99_relative_l2": 0.647
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_cp25",
+      "method": "Response-coupled partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.761,
+        "attention_p99_relative_l2": 7.227
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_nano",
+      "method": "Response-coupled partition",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.331,
+        "attention_p99_relative_l2": 3.15
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_hy",
+      "method": "Semantic + probe repair",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.053,
+        "attention_p99_relative_l2": 0.356
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_wan22",
+      "method": "Semantic + probe repair",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.105,
+        "attention_p99_relative_l2": 0.819
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_cp25",
+      "method": "Semantic + probe repair",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.262,
+        "attention_p99_relative_l2": 0.826
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_nano",
+      "method": "Semantic + probe repair",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.124,
+        "attention_p99_relative_l2": 0.668
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_hy",
+      "method": "SparsePR",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.03,
+        "attention_p99_relative_l2": 0.207
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_wan22",
+      "method": "SparsePR",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.063,
+        "attention_p99_relative_l2": 0.323
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_cp25",
+      "method": "SparsePR",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.075,
+        "attention_p99_relative_l2": 0.489
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    },
+    {
+      "paper": "sparsepr",
+      "table": "2",
+      "config_id": "spr_nano",
+      "method": "SparsePR",
+      "scope": "captured attention, unprobed rows; notgenerationTable1density",
+      "metrics": {
+        "density_pct": 22,
+        "attention_relative_l2": 0.076,
+        "attention_p99_relative_l2": 0.447
+      },
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "notes": "Mean/p99 normalizedoutputerror; repaircomparisonsfixed probes&estimator.",
+      "source_version": "v2",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_html_and_official_project"
+    }
+  ],
+  "claims": [
+    {
+      "id": "SPARSEPR-1",
+      "paper": "sparsepr",
+      "claim": "SparsePR2026.08/09身份矛盾",
+      "verdict": "可调和",
+      "correction": "arXiv首发2026-08-19，v2更新2026-09-27。引用时标版本与日期，补编号2608.18484、作者Taghavi/Langari/Pandey。",
+      "section": "arXivsubmissionhistory",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence": "不是虚构论文。"
+    },
+    {
+      "id": "SPARSEPR-2",
+      "paper": "sparsepr",
+      "claim": "64probe affine残差拟合是显式低秩输出补丁",
+      "verdict": "需精确化",
+      "correction": "v2使用M64的weightedridge B∈R^{d×d}，默认无residualSVD、输出截断或normcap；预测自然落在中心化probe残差span，但不能等同另加低秩截断。官网旧文low-ranksubspace表述应以正文v2为准。",
+      "section": "Sec4.2 Eq7–8,AppendixA.3,C.2",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence": "K/V聚类低秩responsefeatures与输出回归是两处不同操作。"
+    },
+    {
+      "id": "SPARSEPR-3",
+      "paper": "sparsepr",
+      "claim": "低秩/质心补偿导致运动方向抹平已被证明",
+      "verdict": "不支持因果",
+      "correction": "该论文测attentionrelativeL2、mean/p99和dense-fidelity/任务分数，不提供本项目光流方向因果实验；其结果也不能直接反证项目的特定失败。回归和平滑之间需受控干预。",
+      "section": "Sec5,AppendixD",
+      "source_url": "https://arxiv.org/html/2608.18484v2",
+      "evidence": "已有route/repair独立ablation，不宜说完全未拆分两者。"
+    }
+  ],
+  "paper": {
+    "id": "sparsepr",
+    "title": "Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models",
+    "arxiv": "2608.18484",
+    "version": "v2",
+    "version_date": "2026-09-27",
+    "authors": [
+      "Pardis Taghavi",
+      "Reza Langari",
+      "Gaurav Pandey"
+    ],
+    "url": "https://arxiv.org/abs/2608.18484",
+    "read_url": "https://arxiv.org/html/2608.18484v2",
+    "code_url": "https://github.com/PardisTaghavi/SparsePR",
+    "evidence_type": "original_html_and_official_project",
+    "sections": "Sec4–5; Tables1–4; AppendicesA–D",
+    "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+    "first_submission_date": "2026-08-19",
+    "objective_mechanism": {
+      "formula": "Bλ=argmin ||W^(1/2)(Rbar_P−Xbar_P B)||F²+λ||B||F²; O_i=Osp_i+μ_R+xbar_iBλ; exactprobes use dense",
+      "meaning": "当前attentioncall M64probe，weightedaffineridge;默认无输出截断",
+      "not_guaranteed": [
+        "unprobedquery每个都improve",
+        "finiteprobe运动direction正确"
+      ]
+    },
+    "metrics": [
+      "psnr_db",
+      "ssim",
+      "lpips",
+      "imaging_quality",
+      "subject_consistency",
+      "pbench_quality",
+      "density_pct",
+      "flops_pf",
+      "speedup_e2e",
+      "attention_relative_l2",
+      "attention_p99_relative_l2",
+      "attention_mass_recall_pct",
+      "residual_explained_fraction",
+      "repair_worse_head_fraction",
+      "probe_fraction_pct"
+    ],
+    "four_step_evidence": "本次未找到4step模型主张",
+    "code_status": "Repository inspected at e028c78e6b40a29cb9683a9f90f7d7fa422b2b0e: only README, code will be released soon."
+  },
+  "audit_date": "2026-12-04"
+}
