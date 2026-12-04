@@ -1,6 +1,6 @@
 # 方法讨论与版本登记
 
-[当前接手说明](../agent_protocol/CURRENT_CONTEXT_PACKET.md)给出固定 64 点锚点基线及下一轮有判别力的对照。本目录保存不同阶段研究者提出了什么、同行检验了哪个精确版本，以及争议依赖哪些证据。按问题定位原始测量时使用[实验证据索引](../EXPERIMENT_EVIDENCE_INDEX.md)。
+本目录保存各阶段的提案、评议和图注。查询现行实现时使用[方法定义](../../docs/method/DEFINITION.md)、[数学推导](../../docs/method/DERIVATION.md)和[计算图](../../docs/method/COMPUTATION_GRAPH.md)。各方法的实验状态见[当前接手说明](../agent_protocol/CURRENT_CONTEXT_PACKET.md)，逐来源测量见[实验证据索引](../EXPERIMENT_EVIDENCE_INDEX.md)。
 
 | 要查找的记录 | 位置 |
 |---|---|

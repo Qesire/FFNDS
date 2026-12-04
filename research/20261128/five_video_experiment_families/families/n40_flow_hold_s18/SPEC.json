@@ -1,0 +1,151 @@
+{
+  "family_id": "n40_flow_hold_s18",
+  "model_namespace": "native40",
+  "role": "candidate",
+  "phase": "N3",
+  "tier": "core",
+  "quality_videos": 5,
+  "source_ids": [
+    "vbi_0632",
+    "vbi_0016",
+    "vbi_1095",
+    "vbi_0440",
+    "vbi_0616"
+  ],
+  "seed": 42,
+  "recipe": {
+    "mechanism": "latest native guided flow hold",
+    "parameters": {
+      "history_order": "increasing_scheduler_step_with_decreasing_native_model_time"
+    },
+    "model_namespace": "native40",
+    "schedule_id": "S18",
+    "schedule": {
+      "id": "S18",
+      "native_steps": [
+        0,
+        1,
+        2,
+        3,
+        9,
+        14,
+        15,
+        16,
+        17,
+        18,
+        24,
+        28,
+        31,
+        33,
+        35,
+        37,
+        38,
+        39
+      ],
+      "prediction_steps": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        29,
+        30,
+        32,
+        34,
+        36
+      ],
+      "high_full_steps": 6,
+      "low_full_steps": 12,
+      "native_CFG_branch_calls_per_video": 36,
+      "max_model_time_gap_within_expert": 0.128
+    },
+    "native40_contract": "protocol/NATIVE40_CONTRACT.json",
+    "solver_history": "native UniPC; never clear merely at expert switch",
+    "capture_policy": "quality passes may collect trace; clean timing is separate",
+    "common_flow_contract": {
+      "full_step_budget_fixed": true,
+      "adaptive_extra_native_queries": false,
+      "rollback_enabled": false,
+      "internal_current_P_teachers_on_predicted_steps": false,
+      "native_refresh_is_dense_both_CFG_branches": true,
+      "history_per_expert_max_native_pairs": 4,
+      "warmup_native_steps_per_expert": 4,
+      "raw_output_storage_dtype": "float32",
+      "small_Gram_SVD_dtype": "float64",
+      "predictor_uses_own_closed_loop_history": true,
+      "nonfinite_action": "mark_failure_and_stop_family_root_cause_review",
+      "forecast_at_native_checkpoint_before_history_update": true,
+      "predicted_flow_cast": "match_bound_native_guided_readout_dtype_before_scheduler"
+    },
+    "predictor_contract_sha256": "c49c2ebb3d6f14bcfd5f9baa02e3c685abc4a31d7cdc542bd33ae66a51db3a88"
+  },
+  "recipe_sha256": "41a4d80e129ae4ca5c8309aa5859c0d1e8d9d78230dfedb5afb66f0034740a3f",
+  "asset_requires": [
+    "native40_model_binding",
+    "adapter:native40_dense",
+    "acceptance:native40_dense",
+    "adapter:guided_flow",
+    "acceptance:guided_flow"
+  ],
+  "archive_reuse": false,
+  "reference_family": "n40_dense",
+  "required_families": [],
+  "runtime_status": "IMPLEMENTATION_OR_EXECUTION_BINDING_REQUIRED",
+  "runner_contract": "NATIVE40_GUIDED_FLOW_FAMILY_V1",
+  "full_steps": [
+    0,
+    1,
+    2,
+    3,
+    9,
+    14,
+    15,
+    16,
+    17,
+    18,
+    24,
+    28,
+    31,
+    33,
+    35,
+    37,
+    38,
+    39
+  ],
+  "native_branch_calls_per_video": 36,
+  "diagnostic_kind": "same current input and same native history; cross-replay all four predictor formulas; teacher does not update generation",
+  "diagnostic_requires": [
+    "capture:native40_dense_trace",
+    "native40_model_binding",
+    "adapter:guided_flow"
+  ],
+  "diagnostic_windows": {
+    "steps": [
+      6,
+      21,
+      32
+    ],
+    "owner": "this family own closed-loop trajectory",
+    "teacher_windows_per_family": 15,
+    "native_CFG_branch_calls_per_family": 30,
+    "same_window_predictors": [
+      "hold",
+      "velocity_generator_reference",
+      "scalar_input_response_control",
+      "input_multisecant_rank2"
+    ],
+    "aggregation_group": "S18_primary_four_owner"
+  }
+}

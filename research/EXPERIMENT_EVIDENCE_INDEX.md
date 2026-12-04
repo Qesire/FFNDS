@@ -1,9 +1,13 @@
 # FFNDS 实验证据索引
 
-[研究导航](RESEARCH_NAVIGATION.md)解释各入口的关系。[实验发现](EXPERIMENT_FINDINGS_ATLAS.md)解释下列记录支持哪些判断。表中指向 11 月 21 日的链接固定到同一 Git 提交，可用于后续逐项复算。
+各模型当前保留的主方法和备选见[方法目录](20261201/methods/README.md)，旧构造的停用理由及原记录见[方法归档](../archive/20261201/methods/README.md)。[研究导航](RESEARCH_NAVIGATION.md)和[实验发现](EXPERIMENT_FINDINGS_ATLAS.md)按问题组织证据。表中指向 11 月 21 日的链接固定到同一 Git 提交，可用于后续逐项复算。
 
 | 要核查的主张 | 原始记录或实现 | 比较单位与边界 |
 |---|---|---|
+| FFN 与注意力共同恢复什么，校准能迁移到视频吗？ | [统一推导、校准与成片汇总](../reports/20261201/unified-probe-calibration/README.md) | I2V 的两组四源诊断与 50 源历史。T2V 的三个留一校准折、一个复现提示、两个新提示。 |
+| Wan2.2 I2V 四步联合 J11 在 50 源上如何？ | [学校正式结果](20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.md) | Dense4、M00、J11 配对比较。质量 50 源，稳态 12 源各三轮，独立进程峰值限 1095。F10、A01 消融暂停。 |
+| Wan2.1 T2V 四步的重校双锚 J11 和两种 31 列 attention 如何取舍？ | [新方法、正式计时、原片与评分](../reports/20261201/wan21-fourstep-methods/README.md) | 第 258、259 条开发，第 260 条冻结确认。计时使用第 258 条，每臂独立预热后测三次完整请求，与各自同卡 J11 配对。 |
+| 外部 Chipmunk 在同一四步学生上有何结果？ | [Chipmunk 稳态与评分](20261130/wan21_t2v_distill/CHIPMUNK_STEADY_TIMING.md) | 第 258 条，三次正式计时，质量取首条正式原片。沿用这次四步迁移的比较边界。 |
 | BF16 wide8192 与省显存变体如何取舍？ | [十片同卡对照、缓存筛选与逐片数据](../reports/20261123/wide8192-cache/README.md) | 同种子、五对正序五对反序。合并写入的 INT8 使 FFN 含后处理平均省 17.67 ms，整片平均多用 35.41 ms。 |
 | 四步默认 wide8192 的实测收益是多少？ | [默认入口](../tools/ffnds_fourstep/README.md) · [六组成片计时](../reports/20261122/fourstep-wide8192-185220/timing.json) | 三个开发来源，整片 41.532→39.440 秒， FFN 含门控残差 5.906→4.879 秒。 |
 | 11 月 21 日的 fast512 怎样执行？ | [数学与计算图](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_scale24/保留锚点方法总结.md) · [fast512 实现](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/work/anchored_scale/exact_port.py) | 两个专家、各 40 层，HHLL 四步，同一专家相邻两步之间保留逐位置状态。 |

@@ -1,6 +1,6 @@
 # FFNDS 实验发现与适用范围
 
-默认方法是保留逐位置锚点、每次命中观测 64 个固定位置的 [`wide8192`](../tools/ffnds_fourstep/README.md)。三个开发来源共六对，整片平均较 Dense 省 5.04%。逐片、逐层、逐次计时的原始依据见[证据索引](EXPERIMENT_EVIDENCE_INDEX.md)。当前工作入口见[研究导航](RESEARCH_NAVIGATION.md)和[交接上下文](agent_protocol/CURRENT_CONTEXT_PACKET.md)。
+下表回顾 Wan2.2 I2V 四步 FFN 单模块实验。该入口默认使用 [`wide8192`](../tools/ffnds_fourstep/README.md)，每个位置保留锚点，每次命中观测 64 个固定位置。三个开发来源共六对，整片平均较 Dense 省 5.04%。联合 FFN 与注意力的 I2V J11、T2V 重校 J11 及两个 T2V 备选已有独立的成片比较。[当前方法表](20261201/methods/README.md) · [旧方法归档](../archive/20261201/methods/README.md) · [证据索引](EXPERIMENT_EVIDENCE_INDEX.md) · [研究导航](RESEARCH_NAVIGATION.md) · [交接上下文](agent_protocol/CURRENT_CONTEXT_PACKET.md)
 
 | 问题 | 观察与含义 |
 |---|---|

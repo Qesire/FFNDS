@@ -1,0 +1,1523 @@
+{
+  "schema_version": "1.0",
+  "audit_date": "2026-12-04",
+  "language": "zh-CN",
+  "scope": "ALLOT / DecoupAttn / InstaGen / Token2Tile / SparsePR / SVG2 / SVG-EAR / PISA / Survey",
+  "source_attachment": "ai_studio_code (1).txt",
+  "conventions": {
+    "missing": "NR = 本次已读取原文未报告或未能确认；NA = 不适用。空值不代表零。",
+    "quality": "对同种子 dense 的 PSNR/SSIM/LPIPS 反映相似性，不能单独等同美学、运动或任务质量。",
+    "speed": "attention、DiT、full_request 三种scope分别存储，不跨论文直接排名。",
+    "provenance": "数值为作者报告，未在本任务重新跑模型。原始HTML、官方代码或原始PDF镜像核对；版本独立。",
+    "dense_fidelity": "Dense 与自身的 PSNR/SSIM/LPIPS 在论文以破折号呈现时记录null；不擅自填∞/1/0。",
+    "coverage": "主结果表完整提取；辅助表只提取与附件论断、评价口径、关键阈值和系统约束直接有关的结果。无数值综述列metrics并标NA。"
+  },
+  "papers": [
+    {
+      "id": "allot",
+      "title": "Sparsity Should Be ALLOTted by Output: Training-Free Allocation of Block-Sparse Attention for Video Diffusion Transformers",
+      "arxiv": "2610.29441",
+      "version": "v1",
+      "version_date": "2026-10-21",
+      "authors": [
+        "Tianze Xia",
+        "Xiaoling Zhou",
+        "Ruya Lan",
+        "Yiqiao Liao",
+        "Chengru Song",
+        "Shiming Xiang"
+      ],
+      "url": "https://arxiv.org/abs/2610.29441",
+      "read_url": "https://arxiv.org/html/2610.29441v1",
+      "code_url": "https://github.com/Mukayi/allot-project-page",
+      "evidence_type": "original_html",
+      "sections": "Sec4–5; Tables1–4; AppendicesA,E–K",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "objective_mechanism": {
+        "formula": "min_{b_ls} Σ_ls w(s)e_hat_l(t_s,b_ls), s.t. Σ_ls r(b_ls)≤C; w(s)=M_pixel(window)/Σwindow e_hat",
+        "meaning": "局部velocity MSE经最终pixel MSE校准的可分代理",
+        "assumptions": [
+          "layer扰动一阶叠加",
+          "cell误差crossmoments约为零",
+          "同step各layer传播gain近似可分"
+        ],
+        "not_guaranteed": [
+          "final latent exactglobaloptimum",
+          "aesthetic/motiondirectionquality"
+        ]
+      },
+      "metrics": [
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "vbench",
+        "latency_s",
+        "speedup_e2e",
+        "dists",
+        "final_latent_mse",
+        "final_pixel_mse",
+        "local_velocity_mse",
+        "spearman_correlation",
+        "kendall_tau",
+        "calibration_gpu_h",
+        "plan_solve_s"
+      ],
+      "four_step_evidence": "主试验50steps，未找到4step"
+    },
+    {
+      "id": "decoupattn",
+      "title": "DecoupAttn: Decoupled Sparse Attention for Training-Free Acceleration of Video Diffusion",
+      "arxiv": "2611.05917",
+      "version": "v1",
+      "version_date": "2026-11-04",
+      "authors": [
+        "Yanjin Li",
+        "Bingbing Qiu",
+        "Qiang Huang",
+        "Rui Qian",
+        "Yanfeng Li",
+        "Jian Wang",
+        "Xiaoying Tang",
+        "Mingda Zhang"
+      ],
+      "url": "https://arxiv.org/abs/2611.05917",
+      "read_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_url": "https://github.com/YJLi-new/DecoupAttn",
+      "evidence_type": "original_pdf_mirror_and_official_code",
+      "sections": "Secs4–5; Tables1–2,4–5,7,27–35; code",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "objective_mechanism": {
+        "formula": "min_options Σ_u J_u w_u ε_u(option), s.t. Σ_u w_u density_u≤budget; J_group∝(final_latent_MSE_sparse−floor)/Σgroup wε",
+        "meaning": "ε是local Wo projectederror；J是finallatent sensitivity",
+        "assumptions": [
+          "分组敏感度可迁移",
+          "可分误差预算代理",
+          "块抵消定理需随机性/独立等条件"
+        ],
+        "not_guaranteed": [
+          "精确globalfinallatent优化",
+          "motiondirection"
+        ]
+      },
+      "metrics": [
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "vbench",
+        "speedup_dit",
+        "attention_latency_ms",
+        "dit_latency_ms",
+        "latency_s",
+        "peak_memory_gib",
+        "speedup_attention",
+        "speedup_e2e",
+        "subject_consistency",
+        "background_consistency",
+        "temporal_flickering",
+        "motion_smoothness",
+        "dynamic_degree",
+        "imaging_quality",
+        "aesthetic_quality",
+        "overall_consistency",
+        "edge_f1",
+        "gt_psnr_db",
+        "calibration_gpu_h",
+        "plan_solve_s",
+        "saving_s_per_video",
+        "break_even_videos",
+        "final_latent_mse",
+        "local_projected_distortion",
+        "coherence_kappa",
+        "normalized_coherence_zeta",
+        "worst10_psnr_db",
+        "minimum_psnr_db",
+        "spearman_correlation",
+        "cluster_variance"
+      ],
+      "four_step_evidence": "明确五种4step含Wan2.1/Wan2.2",
+      "code_status": "Code and model configs inspected at523a9ca8e8d57b1558743c18bb111c3b61298918; officialplans https://huggingface.co/datasets/LLKLL/DecoupAttn-plans"
+    },
+    {
+      "id": "instagen",
+      "title": "InstaGen: Group-Shared Importance Sampling for Fast Video Generation",
+      "arxiv": "2611.08610",
+      "version": "v1",
+      "version_date": "2026-11-05",
+      "authors": [
+        "Kislay Aditya Oj",
+        "Kumar Krishna Agrawal",
+        "Sri Surya Varma Datla",
+        "Aditya Desai"
+      ],
+      "url": "https://arxiv.org/abs/2611.08610",
+      "read_url": "https://arxiv.cnoctave.top/pdf/2611.08610",
+      "code_url": null,
+      "evidence_type": "original_pdf_mirror",
+      "sections": "Secs3–5; Table1; Figures4,6",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "objective_mechanism": {
+        "formula": "Nhat=N_exact+Σsample exp(logit_j)v_j/π_j; Dhat=D_exact+Σsample exp(logit_j)/π_j; Ohat=Nhat/Dhat",
+        "meaning": "HT sums分别无偏；group-shared PPSWOR实现",
+        "not_guaranteed": [
+          "ratio unbiasedness",
+          "motionvector unbiasedness"
+        ]
+      },
+      "metrics": [
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "imaging_quality",
+        "aesthetic_quality",
+        "subject_consistency",
+        "background_consistency",
+        "density_pct",
+        "speedup_e2e",
+        "dit_latency_ms",
+        "speedup_dit",
+        "attention_relative_l2",
+        "kernel_latency_ms"
+      ],
+      "four_step_evidence": "主试验50steps，未找到4step"
+    },
+    {
+      "id": "token2tile",
+      "title": "Token2Tile: Token-Wise Sparse Attention with Tile Execution through a Low-Rank Space for Video DiTs",
+      "arxiv": "2611.17930",
+      "version": "v1",
+      "version_date": "2026-11-13",
+      "authors": [
+        "Xuecheng Wu",
+        "Aichen Feng",
+        "Jinyan Chen",
+        "Qingjie Zhao",
+        "Julien Lai"
+      ],
+      "url": "https://arxiv.org/abs/2611.17930",
+      "read_url": "https://arxiv.cnoctave.top/pdf/2611.17930#page=2",
+      "code_url": null,
+      "evidence_type": "original_pdf_mirror",
+      "sections": "Secs3–4; Tables1–3,A1,A4–A6; AppendixB",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "objective_mechanism": {
+        "formula": "min_{Pq,Pk} ||QKᵀ−QPqPkᵀKᵀ||F²/N²; Ohat=(Σexactexp(l)v+Σtailclusterexp(g)s_c)/(Σexactexp(l)+Σtailclusterexp(g)n_c)",
+        "meaning": "保logit在线低秩空间+per-query centroid residual+clusteruniontile",
+        "not_guaranteed": [
+          "directoutputL2optimality",
+          "motiondirectionsafe"
+        ]
+      },
+      "metrics": [
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "subject_consistency",
+        "background_consistency",
+        "motion_smoothness",
+        "aesthetic_quality",
+        "latency_s",
+        "speedup_e2e",
+        "speedup_dit",
+        "vbench",
+        "win_pct",
+        "tie_pct",
+        "loss_pct",
+        "human_preference_pct",
+        "speedup_e2e_range",
+        "baseline_speedup_e2e_range",
+        "nominal_budget_pct",
+        "speedup_kernel",
+        "attention_snr_db",
+        "qkv_gib",
+        "fa3_peak_gib",
+        "workspace_gib",
+        "score_buffer_gib",
+        "transient_call_gib",
+        "state_per_layer_mib",
+        "layers",
+        "all_layer_state_gib",
+        "resident_memory_gib",
+        "attention_mass_recall_pct",
+        "logit_relative_error",
+        "spearman_correlation",
+        "cluster_variance",
+        "selection_jaccard",
+        "union_inflation"
+      ],
+      "four_step_evidence": "8stepH3实测；4stepWan未找到"
+    },
+    {
+      "id": "sparsepr",
+      "title": "Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models",
+      "arxiv": "2608.18484",
+      "version": "v2",
+      "version_date": "2026-09-27",
+      "authors": [
+        "Pardis Taghavi",
+        "Reza Langari",
+        "Gaurav Pandey"
+      ],
+      "url": "https://arxiv.org/abs/2608.18484",
+      "read_url": "https://arxiv.org/html/2608.18484v2",
+      "code_url": "https://github.com/PardisTaghavi/SparsePR",
+      "evidence_type": "original_html_and_official_project",
+      "sections": "Sec4–5; Tables1–4; AppendicesA–D",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "first_submission_date": "2026-08-19",
+      "objective_mechanism": {
+        "formula": "Bλ=argmin ||W^(1/2)(Rbar_P−Xbar_P B)||F²+λ||B||F²; O_i=Osp_i+μ_R+xbar_iBλ; exactprobes use dense",
+        "meaning": "当前attentioncall M64probe，weightedaffineridge;默认无输出截断",
+        "not_guaranteed": [
+          "unprobedquery每个都improve",
+          "finiteprobe运动direction正确"
+        ]
+      },
+      "metrics": [
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "imaging_quality",
+        "subject_consistency",
+        "pbench_quality",
+        "density_pct",
+        "flops_pf",
+        "speedup_e2e",
+        "attention_relative_l2",
+        "attention_p99_relative_l2",
+        "attention_mass_recall_pct",
+        "residual_explained_fraction",
+        "repair_worse_head_fraction",
+        "probe_fraction_pct"
+      ],
+      "four_step_evidence": "本次未找到4step模型主张",
+      "code_status": "Repository inspected at e028c78e6b40a29cb9683a9f90f7d7fa422b2b0e: only README, code will be released soon."
+    },
+    {
+      "id": "svg2",
+      "title": "Sparse VideoGen2: Accelerate Video Generation with Sparse Attention via Semantic-Aware Permutation",
+      "arxiv": "2505.18875",
+      "version": "v4",
+      "version_date": "2026-04-30",
+      "authors": [
+        "Shuo Yang",
+        "Haocheng Xi",
+        "Yilong Zhao",
+        "Muyang Li",
+        "Jintao Zhang",
+        "Han Cai",
+        "Yujun Lin",
+        "Xiuyu Li",
+        "Chenfeng Xu",
+        "Jianfei Chen",
+        "Song Han",
+        "Kurt Keutzer",
+        "Ion Stoica"
+      ],
+      "url": "https://arxiv.org/abs/2505.18875",
+      "read_url": "https://arxiv.org/html/2505.18875v4",
+      "code_url": "https://github.com/svg-project/Sparse-VideoGen",
+      "evidence_type": "original_html",
+      "sections": "Sec5; Table1; AppendicesB–E",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "first_submission_date": "2025-05-24",
+      "objective_mechanism": {
+        "formula": "k-meansQ/K separately→centroid top-p retainedmass→variable-block exact attention",
+        "meaning": "semanticpermutation improvesroutability; no discarded-tailcompensation"
+      },
+      "metrics": [
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "vbench",
+        "density_pct",
+        "flops_pf",
+        "speedup_e2e",
+        "attention_mass_recall_pct",
+        "adjusted_rand_index",
+        "kernel_latency_ms"
+      ],
+      "four_step_evidence": "本次未找到4step模型主张"
+    },
+    {
+      "id": "svg_ear",
+      "title": "SVG-EAR: Parameter-Free Linear Compensation for Sparse Video Generation via Error-aware Routing",
+      "arxiv": "2603.08982",
+      "version": "v2",
+      "version_date": "2026-07-05",
+      "authors": [
+        "Xuanyi Zhou",
+        "Qiuyang Mang",
+        "Shuo Yang",
+        "Haocheng Xi",
+        "Jintao Zhang",
+        "Huanzhi Mao",
+        "Joseph E. Gonzalez",
+        "Kurt Keutzer",
+        "Ion Stoica",
+        "Alvin Cheung"
+      ],
+      "url": "https://arxiv.org/abs/2603.08982",
+      "read_url": "https://arxiv.org/html/2603.08982v2",
+      "code_url": "https://github.com/svg-project/Sparse-VideoGen",
+      "evidence_type": "original_html",
+      "sections": "Secs4–5; Table1; AppendixD",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "first_submission_date": "2026-03-09",
+      "objective_mechanism": {
+        "formula": "relax normalizedattentionmap MSE to blockwise squaredexp-logit approximationerror; select error/cost blocks; compensate remainingwithkey/valuecentroids in same softmax",
+        "meaning": "erroraware proxy, valuecompensation parameterfree",
+        "assumptions": [
+          "normalizerstable",
+          "clustermeans approximateindividualqueries"
+        ]
+      },
+      "metrics": [
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "imaging_quality",
+        "subject_consistency",
+        "density_pct",
+        "flops_pf",
+        "speedup_e2e",
+        "normalizer_relative_error",
+        "kernel_latency_ms"
+      ],
+      "four_step_evidence": "本次未找到4step模型主张"
+    },
+    {
+      "id": "pisa",
+      "title": "PISA: Piecewise Sparse Attention Is Wiser for Efficient Diffusion Transformers",
+      "arxiv": "2602.01077",
+      "version": "v5",
+      "version_date": "2026-11-21",
+      "authors": [
+        "Haopeng Li",
+        "Shitong Shao",
+        "Wenliang Zhong",
+        "Zikai Zhou",
+        "Lichen Bai",
+        "Hui Xiong",
+        "Zeke Xie"
+      ],
+      "url": "https://arxiv.org/abs/2602.01077",
+      "read_url": "https://arxiv.org/html/2602.01077v5",
+      "code_url": "https://github.com/xie-lab-ml/piecewise-sparse-attention",
+      "evidence_type": "original_html",
+      "sections": "Secs3–4; Tables1–2; AppendicesC–E",
+      "peer_review_status": "arXiv v5 作者备注 Accepted by NeurIPS 2026（未独立核验会议录）",
+      "first_submission_date": "2026-02-01",
+      "objective_mechanism": {
+        "formula": "exact selectedblocks + blockzeroth-order tail + globalfirst-orderstatistic; covariance-aware selector",
+        "meaning": "piecewiseTaylor approximation, notharddrop",
+        "assumptions": [
+          "withinblocklogitdeviations bounded",
+          "globalcovariance replacement error controlled"
+        ]
+      },
+      "metrics": [
+        "sparsity_pct",
+        "subject_consistency",
+        "imaging_quality",
+        "aesthetic_quality",
+        "ssim",
+        "psnr_db",
+        "lpips",
+        "latency_s",
+        "speedup_e2e",
+        "fid",
+        "image_reward",
+        "mps_pct",
+        "hpsv2",
+        "density_pct",
+        "speedup_kernel",
+        "attention_relative_l2"
+      ],
+      "four_step_evidence": "本次未找到4step模型主张"
+    },
+    {
+      "id": "survey",
+      "title": "Sparse Attention for Visual Generation: Toward Algorithm–System Co-Design",
+      "arxiv": "2611.21029",
+      "version": "v1",
+      "version_date": "2026-11-16",
+      "authors": [
+        "Majun Zhang",
+        "Yuan Guo",
+        "Decheng Wu",
+        "Jiayang Xu",
+        "Changhao Pan",
+        "Fan Zhuo",
+        "Xiaoda Yang",
+        "Chenyuhao Wen",
+        "Zhou Zhao"
+      ],
+      "url": "https://arxiv.org/abs/2611.21029",
+      "read_url": "https://arxiv.org/html/2611.21029v1",
+      "code_url": null,
+      "evidence_type": "original_html",
+      "sections": "SecsIV,VI–VII; TablesV–VI",
+      "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+      "objective_mechanism": {
+        "formula": "4 supportconstruction dims (source,evidenceconstruction,granularity,supportspecification) + 1 auxiliarymechanisms category (reuse,correction) + 3 systemsdims(dataorganization,execution,dataflow)",
+        "meaning": "taxonomy andevaluation synthesis, no ownbenchmarkmethodscores"
+      },
+      "metrics": [
+        "fid",
+        "inception_score",
+        "psnr_db",
+        "ssim",
+        "lpips",
+        "clipscore",
+        "fvd",
+        "chamfer_distance",
+        "sync_c",
+        "sync_d",
+        "sparsity_pct",
+        "flops_pf",
+        "attention_latency_ms",
+        "speedup_attention",
+        "latency_s",
+        "speedup_e2e",
+        "throughput",
+        "first_frame_latency",
+        "per_frame_latency",
+        "peak_memory_gib",
+        "communication_volume",
+        "scaling_efficiency",
+        "selection_overhead_ms",
+        "layout_overhead_ms"
+      ],
+      "four_step_evidence": "NA综述"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "psnr_db",
+      "name": "PSNR",
+      "kind": "quality_fidelity",
+      "unit": "dB",
+      "direction": "higher",
+      "definition": "10 log10(MAX²/MSE)，与同prompt/seed的dense参考比较；逐帧或全片聚合依论文。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "Decoup按整片RGB MSE；Token2Tile用mean frame MSE；不是任务/美学金标准。"
+    },
+    {
+      "id": "ssim",
+      "name": "SSIM",
+      "kind": "quality_fidelity",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "亮度、对比度、局部结构的参考相似度。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "Decoup Wan使用uniform 7×7 sample-cov；其他模型Gaussian σ1.5 population-cov。"
+    },
+    {
+      "id": "lpips",
+      "name": "LPIPS",
+      "kind": "quality_fidelity",
+      "unit": "distance",
+      "direction": "lower",
+      "definition": "学习特征感知距离，相对dense参考。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "Decoup和Token2Tile明确AlexNet；平均帧分。"
+    },
+    {
+      "id": "dists",
+      "name": "DISTS",
+      "kind": "quality_fidelity",
+      "unit": "distance",
+      "direction": "lower",
+      "definition": "基于深特征结构和纹理的参考距离。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "ALLOT附录补充；不纳入win判据。"
+    },
+    {
+      "id": "vbench",
+      "name": "VBench论文总分/六维均值",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "必须保留作者具体aggregation。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "ALLOT为HEART六维权重；Decoup六维算术平均；SVG2使用其论文VBench总分。不可直接同列横比。"
+    },
+    {
+      "id": "subject_consistency",
+      "name": "Subject Consistency",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "跨帧主体保持。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "background_consistency",
+      "name": "Background Consistency",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "跨帧背景保持。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "temporal_flickering",
+      "name": "Temporal Flickering",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "帧间闪烁评价的VBench得分。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "motion_smoothness",
+      "name": "Motion Smoothness",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "运动连续/平滑得分，不能等同运动量或方向正确。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "dynamic_degree",
+      "name": "Dynamic Degree",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "task_dependent",
+      "definition": "发生运动的视频比例/运动程度，需按prompt目标解释；越大不必然越好。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "imaging_quality",
+      "name": "Imaging Quality",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "成像质量评价。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "aesthetic_quality",
+      "name": "Aesthetic Quality",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "美学评价。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "overall_consistency",
+      "name": "Overall Consistency",
+      "kind": "quality_task",
+      "unit": "score_or_percent",
+      "direction": "higher",
+      "definition": "文本与视频整体语义一致。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "pbench_quality",
+      "name": "PBench Quality",
+      "kind": "quality_task",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "世界模型生成质量套件分数。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "edge_f1",
+      "name": "Edge F1",
+      "kind": "quality_condition",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "输入边缘与输出边缘的一致性F1。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "gt_psnr_db",
+      "name": "PSNR to ground truth",
+      "kind": "quality_task",
+      "unit": "dB",
+      "direction": "higher",
+      "definition": "与真值帧比较的PSNR，不同于与dense比较。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "latency_s",
+      "name": "Full-request latency",
+      "kind": "efficiency",
+      "unit": "s",
+      "direction": "lower",
+      "definition": "完整生成墙钟时间，是否包括text/VAE/transfer见config。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "dit_latency_ms",
+      "name": "DiT latency",
+      "kind": "efficiency",
+      "unit": "ms",
+      "direction": "lower",
+      "definition": "去噪循环的延迟；不含文本编码和VAE。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "attention_latency_ms",
+      "name": "Attention latency",
+      "kind": "efficiency",
+      "unit": "ms",
+      "direction": "lower",
+      "definition": "完整注意力算子延迟，routing/merge是否包含见scope。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "kernel_latency_ms",
+      "name": "Kernel latency",
+      "kind": "efficiency",
+      "unit": "ms",
+      "direction": "lower",
+      "definition": "GPU kernel时间，不保证包括host开销。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "calibration_gpu_h",
+      "name": "Offline calibration GPU hours",
+      "kind": "efficiency",
+      "unit": "GPU-hour",
+      "direction": "lower",
+      "definition": "离线校准成本。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "plan_solve_s",
+      "name": "Plan solve time",
+      "kind": "efficiency",
+      "unit": "s",
+      "direction": "lower",
+      "definition": "离线离散预算求解时间。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "peak_memory_gib",
+      "name": "Peak allocated GPU memory",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "lower",
+      "definition": "最大已分配显存，非reserved和系统总用量。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "resident_memory_gib",
+      "name": "Attention resident state",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "lower",
+      "definition": "workspace+跨层保留状态；不是模型峰值。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "selection_overhead_ms",
+      "name": "Selection overhead",
+      "kind": "efficiency",
+      "unit": "ms",
+      "direction": "lower",
+      "definition": "构建稀疏支持、索引的运行开销。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "layout_overhead_ms",
+      "name": "Layout overhead",
+      "kind": "efficiency",
+      "unit": "ms",
+      "direction": "lower",
+      "definition": "排列、搬移、聚合开销。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "speedup_e2e",
+      "name": "End-to-end speedup",
+      "kind": "efficiency",
+      "unit": "times",
+      "direction": "higher",
+      "definition": "matched dense full-request time / sparse full-request time",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "speedup_dit",
+      "name": "DiT speedup",
+      "kind": "efficiency",
+      "unit": "times",
+      "direction": "higher",
+      "definition": "matched dense DiT time / sparse DiT time",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "speedup_attention",
+      "name": "Attention speedup",
+      "kind": "efficiency",
+      "unit": "times",
+      "direction": "higher",
+      "definition": "same-shape dense complete operator time / sparse complete operator time",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "speedup_kernel",
+      "name": "Kernel speedup",
+      "kind": "efficiency",
+      "unit": "times",
+      "direction": "higher",
+      "definition": "same-shape dense GPU kernel duration sum / sparse GPU kernel duration sum",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "density_pct",
+      "name": "Executed density",
+      "kind": "efficiency",
+      "unit": "percent",
+      "direction": "budget",
+      "definition": "实际exact pairs或blocks占dense的百分比；paper/accounting-specific。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "Token名义budget不等于union执行density；SparsePR含probe重算；Decoup含padding和densecalls；Insta整体density含warmup。"
+    },
+    {
+      "id": "sparsity_pct",
+      "name": "Sparsity",
+      "kind": "efficiency",
+      "unit": "percent",
+      "direction": "budget",
+      "definition": "被省略/近似的blocks占比，通常100-density，但需同scope。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "PISA skipped blocks有近似补偿，不是置零。"
+    },
+    {
+      "id": "nominal_budget_pct",
+      "name": "Nominal token budget",
+      "kind": "configuration",
+      "unit": "percent",
+      "direction": "budget",
+      "definition": "Token2Tile每个query请求保留key token份额；整簇和query union导致实际更多。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "flops_pf",
+      "name": "Total generation FLOPs",
+      "kind": "efficiency",
+      "unit": "PFLOPs",
+      "direction": "lower",
+      "definition": "完整生成算术量，论文SVG2/EAR/SparsePR主表。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": "SparsePR项目页称attention PFLOPs而正文称end-to-end；采用正文并保留冲突。FLOPs不等于FLOP/s。"
+    },
+    {
+      "id": "attention_relative_l2",
+      "name": "Relative attention-output L2",
+      "kind": "quality_operator",
+      "unit": "ratio",
+      "direction": "lower",
+      "definition": "||Oapprox−Odense||2/||Odense||2；SparsePR逐query再汇总mean/p99，不等于全矩阵同一范数。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "attention_p99_relative_l2",
+      "name": "p99 attention-output relative L2",
+      "kind": "quality_operator",
+      "unit": "ratio",
+      "direction": "lower",
+      "definition": "逐query归一误差的99th percentile，head聚合见论文。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "attention_snr_db",
+      "name": "Attention SNR",
+      "kind": "quality_operator",
+      "unit": "dB",
+      "direction": "higher",
+      "definition": "−20log10(relative L2 error to FP32 dense)，Token2Tile。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "attention_mass_recall_pct",
+      "name": "Retained attention mass",
+      "kind": "quality_operator",
+      "unit": "percent",
+      "direction": "higher",
+      "definition": "保留的dense attention概率质量；不等于token recall，不保证输出误差或运动。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "logit_relative_error",
+      "name": "Relative logit error",
+      "kind": "quality_operator",
+      "unit": "ratio",
+      "direction": "lower",
+      "definition": "QKᵀ与近似logits的相对误差。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "coherence_kappa",
+      "name": "Residual coherence κ",
+      "kind": "diagnostic",
+      "unit": "ratio",
+      "direction": "context",
+      "definition": "Σi||Σb r_ib||² / Σib||r_ib||²；同方向越强越大。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "normalized_coherence_zeta",
+      "name": "Normalized coherence ζ",
+      "kind": "diagnostic",
+      "unit": "ratio",
+      "direction": "context",
+      "definition": "(κ−1)/(K_g−1)，等范数时等于平均pairwise cosine。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "final_latent_mse",
+      "name": "Final latent MSE",
+      "kind": "proxy",
+      "unit": "squared latent units",
+      "direction": "lower",
+      "definition": "最终latent相对dense的均方差；非运动/美学验收。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "final_pixel_mse",
+      "name": "Final video pixel MSE",
+      "kind": "proxy",
+      "unit": "squared pixel units",
+      "direction": "lower",
+      "definition": "最终解码video相对dense的像素均方差。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "local_projected_distortion",
+      "name": "Local projected distortion",
+      "kind": "proxy",
+      "unit": "squared output units",
+      "direction": "lower",
+      "definition": "Decoup各head attention error经W_o,h后的平方范数。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "human_preference_pct",
+      "name": "Dense-reference blind preference score",
+      "kind": "quality_human",
+      "unit": "percent",
+      "direction": "higher",
+      "definition": "win + 0.5×tie；Token2Tile比较哪条加速视频更接近dense，非无参考美学偏好。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "fid",
+      "name": "FID",
+      "kind": "quality_distribution",
+      "unit": "distance",
+      "direction": "lower",
+      "definition": "真实与生成图像feature分布距离。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "image_reward",
+      "name": "ImageReward",
+      "kind": "quality_preference",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "图文人类偏好预测分。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "hpsv2",
+      "name": "HPSv2",
+      "kind": "quality_preference",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "人类偏好分数v2。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "mps_pct",
+      "name": "MPS",
+      "kind": "quality_preference",
+      "unit": "percent",
+      "direction": "higher",
+      "definition": "PISA报告的多维偏好评分/胜率式指标；具体标准按其实现。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "inception_score",
+      "name": "IS",
+      "kind": "quality_distribution",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "分类器置信与类别多样性。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "clipscore",
+      "name": "CLIPScore",
+      "kind": "quality_semantic",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "生成内容与文本条件语义一致性。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "fvd",
+      "name": "FVD",
+      "kind": "quality_distribution",
+      "unit": "distance",
+      "direction": "lower",
+      "definition": "时空特征分布距离。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "chamfer_distance",
+      "name": "Chamfer distance",
+      "kind": "quality_geometry",
+      "unit": "distance",
+      "direction": "lower",
+      "definition": "生成与参考点集几何距离。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "sync_c",
+      "name": "Sync-C",
+      "kind": "quality_sync",
+      "unit": "score",
+      "direction": "higher",
+      "definition": "语音与唇动同步置信度。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "sync_d",
+      "name": "Sync-D",
+      "kind": "quality_sync",
+      "unit": "distance",
+      "direction": "lower",
+      "definition": "语音与唇动embedding距离。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "throughput",
+      "name": "Throughput",
+      "kind": "efficiency",
+      "unit": "samples/frames/tokens per second",
+      "direction": "higher",
+      "definition": "稳态单位时间输出量。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "first_frame_latency",
+      "name": "First-frame latency",
+      "kind": "efficiency",
+      "unit": "s",
+      "direction": "lower",
+      "definition": "生成首帧的启动延迟。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "per_frame_latency",
+      "name": "Per-frame latency",
+      "kind": "efficiency",
+      "unit": "s/frame",
+      "direction": "lower",
+      "definition": "启动后的稳态帧延迟。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "communication_volume",
+      "name": "Communication volume",
+      "kind": "efficiency",
+      "unit": "bytes",
+      "direction": "lower",
+      "definition": "跨设备传输数据量。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "scaling_efficiency",
+      "name": "Scaling efficiency",
+      "kind": "efficiency",
+      "unit": "ratio",
+      "direction": "higher",
+      "definition": "设备数量变化下吞吐/时延扩展效率。",
+      "threshold": "NR（论文特定阈值另见standards）",
+      "notes": ""
+    },
+    {
+      "id": "spearman_correlation",
+      "name": "Spearman ρ",
+      "kind": "diagnostic",
+      "unit": "correlation",
+      "direction": "higher",
+      "definition": "敏感度排序/低秩logit排序的一致程度；对象按论文。",
+      "threshold": "NR"
+    },
+    {
+      "id": "kendall_tau",
+      "name": "Kendall τ",
+      "kind": "diagnostic",
+      "unit": "correlation",
+      "direction": "higher",
+      "definition": "ALLOT代理总误差与真实终端误差排名一致程度。",
+      "threshold": "NR"
+    },
+    {
+      "id": "adjusted_rand_index",
+      "name": "ARI",
+      "kind": "diagnostic",
+      "unit": "score",
+      "direction": "context",
+      "definition": "SVG2 Q/K cluster assignments一致性。",
+      "threshold": "NR"
+    },
+    {
+      "id": "cluster_variance",
+      "name": "Within-cluster variance",
+      "kind": "diagnostic",
+      "unit": "squared feature units",
+      "direction": "lower",
+      "definition": "聚类内偏离质心的平方距离。",
+      "threshold": "NR"
+    },
+    {
+      "id": "selection_jaccard",
+      "name": "Selection Jaccard",
+      "kind": "diagnostic",
+      "unit": "ratio",
+      "direction": "context",
+      "definition": "相邻调用exact支持的交并比，Token2Tile可tokenweighted。",
+      "threshold": "NR"
+    },
+    {
+      "id": "union_inflation",
+      "name": "Union inflation",
+      "kind": "efficiency",
+      "unit": "ratio",
+      "direction": "lower",
+      "definition": "querycluster union执行支持相对per-query支持的膨胀。",
+      "threshold": "NR"
+    },
+    {
+      "id": "residual_explained_fraction",
+      "name": "Residual norm explained",
+      "kind": "diagnostic",
+      "unit": "percent",
+      "direction": "higher",
+      "definition": "SparsePR oracleaffinefit解释的residual平方范数比例。",
+      "threshold": "NR"
+    },
+    {
+      "id": "repair_worse_head_fraction",
+      "name": "Fraction of worse heads",
+      "kind": "quality_operator",
+      "unit": "percent",
+      "direction": "lower",
+      "definition": "加probe修复后误差上升的head比例；不等同视频级退化率。",
+      "threshold": "NR"
+    },
+    {
+      "id": "probe_fraction_pct",
+      "name": "Exact probe fraction",
+      "kind": "configuration",
+      "unit": "percent",
+      "direction": "budget",
+      "definition": "M/Nq×100%;全键探测计算开销份额。",
+      "threshold": "NR"
+    },
+    {
+      "id": "worst10_psnr_db",
+      "name": "Worst-10% PSNR",
+      "kind": "quality_tail",
+      "unit": "dB",
+      "direction": "higher",
+      "definition": "每分组最差10%样本PSNR汇总。",
+      "threshold": "NR"
+    },
+    {
+      "id": "minimum_psnr_db",
+      "name": "Minimum video PSNR",
+      "kind": "quality_tail",
+      "unit": "dB",
+      "direction": "higher",
+      "definition": "样本最低PSNR，配worstclipID。",
+      "threshold": "NR"
+    },
+    {
+      "id": "normalizer_relative_error",
+      "name": "Softmax normalizer relative change",
+      "kind": "quality_operator",
+      "unit": "percent",
+      "direction": "lower",
+      "definition": "近似与dense归一化Z的相对变化。",
+      "threshold": "NR"
+    },
+    {
+      "id": "break_even_videos",
+      "name": "Offline-cost break-even videos",
+      "kind": "efficiency",
+      "unit": "count",
+      "direction": "lower",
+      "definition": "ceil(offline calibrationtime / E2E per-video saving)。",
+      "threshold": "NR"
+    },
+    {
+      "id": "saving_s_per_video",
+      "name": "Per-video wallclock saving",
+      "kind": "efficiency",
+      "unit": "s",
+      "direction": "higher",
+      "definition": "DenseE2E−methodE2E。",
+      "threshold": "NR"
+    },
+    {
+      "id": "local_velocity_mse",
+      "name": "Local velocity MSE",
+      "kind": "proxy",
+      "unit": "squared output units",
+      "direction": "lower",
+      "definition": "ALLOT单个layer稀疏导致单步denoiser velocity prediction与dense的均方差。",
+      "threshold": "NR"
+    },
+    {
+      "id": "win_pct",
+      "name": "win_pct",
+      "kind": "supplementary",
+      "unit": "percent",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "tie_pct",
+      "name": "tie_pct",
+      "kind": "supplementary",
+      "unit": "percent",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "loss_pct",
+      "name": "loss_pct",
+      "kind": "supplementary",
+      "unit": "percent",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "speedup_e2e_range",
+      "name": "speedup_e2e_range",
+      "kind": "supplementary",
+      "unit": "see row",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "baseline_speedup_e2e_range",
+      "name": "baseline_speedup_e2e_range",
+      "kind": "supplementary",
+      "unit": "see row",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "qkv_gib",
+      "name": "qkv_gib",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "fa3_peak_gib",
+      "name": "fa3_peak_gib",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "workspace_gib",
+      "name": "workspace_gib",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "score_buffer_gib",
+      "name": "score_buffer_gib",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "transient_call_gib",
+      "name": "transient_call_gib",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "state_per_layer_mib",
+      "name": "state_per_layer_mib",
+      "kind": "efficiency",
+      "unit": "MiB",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "layers",
+      "name": "layers",
+      "kind": "supplementary",
+      "unit": "see row",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    },
+    {
+      "id": "all_layer_state_gib",
+      "name": "all_layer_state_gib",
+      "kind": "efficiency",
+      "unit": "GiB",
+      "direction": "see row",
+      "definition": "论文表中原始补充量，保留原单位/统计范围；定义见行notes或对应表。",
+      "threshold": "NR"
+    }
+  ],
+  "standards": [
+    {
+      "paper": "allot",
+      "name": "win/tie/loss",
+      "definition": "atmatched/fastertime,win iff pairedPSNR95%tCI lower>0 AND meanLPIPS lower;loss iff upper<0 ANDmeanLPIPShigher;else tie;VBenchexcluded",
+      "source": "AppendixA.1"
+    },
+    {
+      "paper": "allot",
+      "name": "matchedwallclock",
+      "definition": "method≤1.01×baselineper-videomedian; includesencoding+DiT+VAE; eachpipelineownDense",
+      "source": "AppendixA.2"
+    },
+    {
+      "paper": "allot",
+      "name": "calibration",
+      "definition": "4OpenVidrealvideos×8densities×9noiselevels;8trajectoryprompts;10five-stepwindows b.30;50UniPCsteps CFG5;offline~6/17/23GPUh, Wan2.2 26+6.5GPUh;resolve~4sCPU",
+      "source": "Sec5.1/F.6/K.4"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "densityaccounting",
+      "definition": "target.200 band.195–.205;allcomputedpadded128×96blocks; denseunitsone;baselinesat.20orofficialhigherminimum (Wan2.2SVG2.225/EAR.224)",
+      "source": "Table4/AppendixC"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "planconstants",
+      "definition": "densityoptions.05,.10,.15,.20,.30,.45 plusDense/CompOnly;C880;kmeans10;firststep/layerdense;blockranking16clips;distortion/J4clips;seed1000",
+      "source": "Table4/codeconstants"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "reassignment / speedguard",
+      "definition": "staleness threshold1dB;Smax densefallback threshold1.10 (paperexperimentsdoNOTapplyspeedcheck);shapevalidationdecisiongap.1dB",
+      "source": "AppendixB"
+    },
+    {
+      "paper": "decoupattn",
+      "name": "uncertainty",
+      "definition": "Table1 perclipmeans+SD;Table6 pairedablationΔmean±SD &wins/8;Fig4 bootstrap95%;notallreported±areSE/CI",
+      "source": "Tables1,6/Fig4"
+    },
+    {
+      "paper": "instagen",
+      "name": "warmup/density",
+      "definition": "E+S=sparsecallkeyshares;overall density counts first30%steps+3%layersdense;50UniPCsteps flowshift5 CFG5;22prompts singlefixedseed",
+      "source": "Table1/Sec5"
+    },
+    {
+      "paper": "token2tile",
+      "name": "budget vs density",
+      "definition": "b=per-querykeyfraction;ρ=Σquerycluster|Q_a|Σselectedkeycluster n_c/N²;wholeclusters+unionsinflateρ; R4default/R1eightstep;d128→r32;Ck2048;Cq≈N/128",
+      "source": "Sec3Eqs3–7"
+    },
+    {
+      "paper": "token2tile",
+      "name": "matchedbaselinepolicies",
+      "definition": "SOL/SubBlock10denseprefixcalls vsToken12;keepingall12boostsbaselineH3PSNR1.2dB;doNOTclaimstrictmatchedwarmupunlesscontrolled",
+      "source": "AppendixB"
+    },
+    {
+      "paper": "token2tile",
+      "name": "uncertainty/human",
+      "definition": "video95%CI uses5000promptbootstrap;human95%CI bootsraters;score=win+.5tie;ratersincludeauthor;ablationtieΔPSNRwithin.1dB",
+      "source": "AppendixB/A1/A16"
+    },
+    {
+      "paper": "token2tile",
+      "name": "kernelaccounting",
+      "definition": "CUPTIdurationsums includeallGPUrouting/structurekernels excludehost;1refresh+3reuse mean;actualkernelqualityvsFP32dense;same-maskFlashInfercomparisonseparatefromwholecall",
+      "source": "AppendixB/A4/A6"
+    },
+    {
+      "paper": "sparsepr",
+      "name": "executeddensity",
+      "definition": "ρ_exec=ρ_route+M/Nq;M64 exactprobes recomputationscount;target22% exceptNano26%;realized21.92/21.97/22.14/25.96%",
+      "source": "Sec4.3/AppendixB.3"
+    },
+    {
+      "paper": "sparsepr",
+      "name": "fitconfiguration",
+      "definition": "Cq300/Ck1000,rK48/rQ64;querysample2048/head;kmeans25/2max,tol1e-4;λ1;defaultoutputtruncationNone;RMSfloor1e-6",
+      "source": "TableC.1"
+    },
+    {
+      "paper": "svg2",
+      "name": "warmup/kernel",
+      "definition": "first30%stepsdense;Cq100/Ck500;H100CUDA12.8;13%pairworkcapturing95%attentionmass isdiagnostic,notguaranteeallgenerationmetrics",
+      "source": "Secs3,5"
+    },
+    {
+      "paper": "svg_ear",
+      "name": "EARnormalizer",
+      "definition": "boundassumesnormalizerstability;measuredaveragerelativeZchange4.18%;50samples;50stepswith10dense",
+      "source": "Secs4–5/AppendixD"
+    },
+    {
+      "paper": "pisa",
+      "name": "sparsity",
+      "definition": "ratioofapproximatedblocks,notzeroedblocks;kernel64×64;benchmark12.5%density at32K gives3.5×FA3;fasterifdensity<50%for≥8K or<30%for4K underreportedH800shape",
+      "source": "Sec4.1–4.2"
+    },
+    {
+      "paper": "survey",
+      "name": "pairedqualityandefficiency",
+      "definition": "samecheckpoint,input,seeds,sampler,steps,hardware,precision,resolution,frames;logicaldensity/actualkernel/E2E/peakmemorydistinct;includeoverheads;composedspeedupsnotautomaticproducts",
+      "source": "SecsVI–VII"
+    }
+  ],
+  "web_refs": {
+    "allot": [
+      "turn787457328view2",
+      "turn941927088view2",
+      "turn902038712view2"
+    ],
+    "decoupattn": [
+      "turn133908423view2",
+      "turn725389357view0",
+      "turn387166437view1",
+      "turn211596051view0",
+      "turn902038712view3"
+    ],
+    "instagen": [
+      "turn177924835view1",
+      "turn728328685view1"
+    ],
+    "token2tile": [
+      "turn445166802view0",
+      "turn445166802view1",
+      "turn564605259view3",
+      "turn564605259view4",
+      "turn564605259view5",
+      "turn658780644view3"
+    ],
+    "sparsepr": [
+      "turn330824796view0",
+      "turn129242986view1",
+      "turn848509737view0",
+      "turn848509737view1",
+      "turn658780644view0"
+    ],
+    "svg2": [
+      "turn445456827view4",
+      "turn722552190view0",
+      "turn902038712view0"
+    ],
+    "svg_ear": [
+      "turn906496958view6",
+      "turn497821927view0",
+      "turn658780644view2"
+    ],
+    "pisa": [
+      "turn221282778view5",
+      "turn387166437view2",
+      "turn725389357view2",
+      "turn728328685view2"
+    ],
+    "survey": [
+      "turn941927088view1",
+      "turn902038712view1",
+      "turn848509737view2"
+    ]
+  },
+  "data_files": {
+    "allot": "raw_tables/compensation/allot.json",
+    "decoupattn": "raw_tables/compensation/decoupattn.json",
+    "instagen": "raw_tables/compensation/instagen.json",
+    "token2tile": "raw_tables/compensation/token2tile.json",
+    "sparsepr": "raw_tables/compensation/sparsepr.json",
+    "svg2": "raw_tables/compensation/svg2.json",
+    "svg_ear": "raw_tables/compensation/svg_ear.json",
+    "pisa": "raw_tables/compensation/pisa.json",
+    "survey": "raw_tables/compensation/survey.json"
+  }
+}

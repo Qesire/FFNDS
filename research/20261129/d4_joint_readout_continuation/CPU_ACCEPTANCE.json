@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "verify_continuous_joint_recovery.py"
+      ],
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "verify_conditional_bounds.py"
+      ],
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "independent_recompute.py",
+        "../d4_recovery_and_conditional_cache/statistics/source",
+        "--out",
+        "REPRODUCIBLE_RECOMPUTATION.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "endpoint_gram.py",
+        "--selftest"
+      ],
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "py_compile",
+        "codec_gain_runtime.py"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "new_wan_runs": 0,
+  "new_gpu_runs": 0,
+  "real_endpoint_gram": "NOT_COMPUTED_FINAL_LATENTS_NOT_IN_WORKSPACE",
+  "torch_adapter": "SYNTAX_CHECK_ONLY_PYTORCH_UNAVAILABLE"
+}

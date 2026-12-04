@@ -1,0 +1,174 @@
+{
+  "schema": "FFNDS_PLANNER_CPU_ACCEPTANCE_V1",
+  "status": "PASS_CPU_PLANNER_ACCEPTANCE",
+  "completed_at_utc": "2026-11-28T15:23:17.421481+00:00",
+  "python": "3.12.14",
+  "dependency_scope": "Python standard library only",
+  "evidence_kind": "CPU_STATIC_DAG_AND_SYNTHETIC_ARTIFACT_PROTOCOL_ACCEPTANCE",
+  "new_GPU_jobs": 0,
+  "new_model_forwards": 0,
+  "new_videos": 0,
+  "tested_artifacts": {
+    "plan.py_sha256_at_import": "bda420e197c3a0772b50dae5717bf6bb8fceec69ebd31c9942c422f28f56526c",
+    "plan.py_unchanged_during_run": true,
+    "build_suite.py_sha256": "60e8012fe2aa49e8d579cfbdb04ec92e26f97f6e82ec3ae42c6455a1b7863c30",
+    "SUITE.json_sha256": "1c1da1144fe510819819d7294b791c0be8e07fde7fd5326e4dd06b71a5f39573",
+    "COHORT.json_sha256": "194f985d361ac4db6309df2917fbae19279dc9dd28097b633caa07668669ea49",
+    "verify_plan.py_sha256": "023ba4d6595ce74bfa2c27b83e0c836178307b6f2ec5a035047bd4bc962c1b86"
+  },
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "fixed_five_sources_and_60_55_budget",
+      "status": "PASS",
+      "details": {
+        "core_families": 12,
+        "quality_slots": 60,
+        "new_originals_after_verified_reuse": 55,
+        "one_original_per_family_source": true
+      }
+    },
+    {
+      "name": "D4_prefix_fork_35_vs_80_symbolic_steps",
+      "status": "PASS",
+      "details": {
+        "four_candidate_full_steps": 80,
+        "source_online_fork_steps": 35,
+        "candidate_originals": 20,
+        "reference_slots": 5,
+        "step_count_is_throughput_accounting_not_measured_speedup": true
+      }
+    },
+    {
+      "name": "W8_and_S14_family_dependency_closure",
+      "status": "PASS",
+      "details": {
+        "W8": [
+          "n40_dense",
+          "n40_layer_w4_host",
+          "n40_layer_w8_host"
+        ],
+        "S14": {
+          "n40_flow_ms_r2_s14": [
+            "n40_dense",
+            "n40_flow_hold_s18",
+            "n40_flow_ms_r2_s14",
+            "n40_flow_ms_r2_s18",
+            "n40_flow_scalar_s18",
+            "n40_flow_vgen_s14",
+            "n40_flow_vgen_s18"
+          ],
+          "n40_flow_vgen_s14": [
+            "n40_dense",
+            "n40_flow_hold_s18",
+            "n40_flow_ms_r2_s14",
+            "n40_flow_ms_r2_s18",
+            "n40_flow_scalar_s18",
+            "n40_flow_vgen_s14",
+            "n40_flow_vgen_s18"
+          ]
+        }
+      }
+    },
+    {
+      "name": "screen_control_edge_does_not_mask_online_oracle_leak",
+      "status": "PASS",
+      "details": {
+        "gate_control_evidence_allowed": true,
+        "ordinary_asset_oracle_path_rejected": "Offline teacher trace in runtime dependency ancestry: quality:n40_flow_ms_r2_s14:vbi_0632",
+        "unrelated_gate_does_not_exempt_online_data_dependencies": true
+      }
+    },
+    {
+      "name": "INT8_only_avoids_C64_training",
+      "status": "PASS",
+      "details": {
+        "selected": [
+          "d4_frozen_reference",
+          "d4_c128i8_sidecar"
+        ],
+        "C64_training_dependency": false
+      }
+    },
+    {
+      "name": "partial_family_selection_preserves_valid_contrasts",
+      "status": "PASS",
+      "details": {
+        "empty_observation_report": false,
+        "valid_codec_report": true
+      }
+    },
+    {
+      "name": "candidate_owned_diagnostics_and_fresh_timing",
+      "status": "PASS",
+      "details": {
+        "own_trace_flow_families": 4,
+        "fresh_paired_source_tasks": 50,
+        "historical_seconds_eligible": false,
+        "diagnostics_feed_online_trajectory": false
+      }
+    },
+    {
+      "name": "materialize_idempotence_and_selection_freeze",
+      "status": "PASS",
+      "details": {
+        "same_spec_byte_idempotent": true,
+        "selection_mutation_rejected": "Refusing to overwrite a different frozen artifact: /tmp/ffnds-plan-freeze-m9_fo1gx/work/SUITE_LOCK.json",
+        "unchanged_after_rejection": true,
+        "requests": 10
+      }
+    },
+    {
+      "name": "D4_fresh_reference_render_avoids_archive_dependency",
+      "status": "PASS",
+      "details": {
+        "reference_render_tasks": 5,
+        "archive_dependency": false,
+        "fresh_reference_runtime_binding": true,
+        "new_quality_originals": 10
+      }
+    },
+    {
+      "name": "receipt_hash_dependency_and_decision_gates",
+      "status": "PASS",
+      "details": {
+        "missing_parent_usable": false,
+        "changed_payload_usable": false,
+        "valid_chain_usable_nodes": 2,
+        "failed_screen_usable": false
+      }
+    },
+    {
+      "name": "CPU_fixture_PASS_cannot_become_runtime_acceptance",
+      "status": "PASS",
+      "details": {
+        "PASS_CPU_fixture_observed": true,
+        "usable_for_target_runtime": false,
+        "runtime_consumer_blocked": true,
+        "actual_target_device_test_performed": false
+      }
+    },
+    {
+      "name": "source_summary_missing_duplicate_cross_model_guards",
+      "status": "PASS",
+      "details": {
+        "missing_source_status": "PARTIAL",
+        "duplicate_rejected": "Repeated rows are not independent source replicates; aggregate repeats first",
+        "cross_model_rejected": "Unbound or cross-model reference family",
+        "five_source_numeric_summary": true
+      }
+    },
+    {
+      "name": "synthetic_input_binding_prompt_hash",
+      "status": "PASS",
+      "details": {
+        "synthetic_only": true,
+        "valid_hashes": true,
+        "wrong_prompt_rejected": "Prompt identity mismatch: synthetic_0",
+        "real_images_or_prompts_used": false
+      }
+    }
+  ],
+  "scope": "Validates experiment planning, dependency and artifact bookkeeping; no CUDA adapter or model/video quality acceptance is implied."
+}

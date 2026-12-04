@@ -1,0 +1,127 @@
+{
+  "status": "PASS_CPU_MATHEMATICAL_WITNESSES",
+  "evidence_scope": "Real frozen CAL channel reader; synthetic A, C, current features, labels and errors. No Wan C/A correlation measurement; no new forward, video, or GPU run.",
+  "seed": 20261129,
+  "cal_sources": [
+    "vbi_0032",
+    "vbi_0304",
+    "vbi_0456"
+  ],
+  "cal_inputs": [
+    {
+      "path": "plan_assets/bases/P_v.npy",
+      "sha256": "cfc5a6febf99b37f04ba2989038546bda0d404d9e15db659793bbc88125ca3ff"
+    },
+    {
+      "path": "calibration/self_low_transform.npz",
+      "sha256": "04c15a63f6e4ffd34b61714a1be79d2651c195d104e4007aa5c8c22e2dd356e1"
+    }
+  ],
+  "reader_shape": [
+    128,
+    31
+  ],
+  "synthetic_results": {
+    "A_predictable_plus_rank32": {
+      "raw_relative_l2_conditional_rank32": 0.004559280774224932,
+      "raw_relative_l2_C_only_same_basis_rank32": 0.8558692311088828,
+      "raw_relative_l2_C_only_SVD64": 0.003698147029431017,
+      "fixed_input_recovery_relative_l2_conditional_rank32": 0.0055557322912422385,
+      "fixed_input_recovery_relative_l2_C_only_SVD64": 0.004464929194624018,
+      "conditional_projection_identity_maxabs": 1.1060596882828122e-14,
+      "folded_reader_real_identity_maxabs": 1.2434497875801753e-14,
+      "naive_BF16_fold_vs_explicit_BF16_decode_maxabs": 0.08020795029488781,
+      "BF16_fold_note": "Same algebra but omitted reconstruction BF16 cast; mismatch is intentionally not asserted zero.",
+      "raw_relative_l2_C_only_INT8_BF16_decode": 0.006683739520275316,
+      "raw_relative_l2_innovation_INT8_plus_exact_predictor": 0.0008575367756853216,
+      "INT8_note": "Synthetic rate-distortion witness; innovation decode does not claim current production cast equivalence.",
+      "actual_BF16_Z_U_conditional_decoder": {
+        "raw_relative_l2_plain_prefinal_decode": 0.8558753936254536,
+        "raw_relative_l2_conditional_prefinal_decode": 0.004641691525851772,
+        "raw_relative_l2_conditional_final_BF16_M_FP32": 0.004860806265299051,
+        "projection_identity_maxabs": 1.7763568394002505e-15,
+        "streamed_cross_rhs_identity_maxabs": 9.094947017729282e-13,
+        "U_orthogonality_error_maxabs": 0.0014014551079526427,
+        "note": "Projection guarantee applies before final BF16 cast; actual basis need not be orthogonal. FP32 M and final cast are measured separately."
+      }
+    },
+    "A_independent_full_rank": {
+      "raw_relative_l2_conditional_rank32": 0.7599760339593948,
+      "raw_relative_l2_C_only_same_basis_rank32": 0.7799586476831718,
+      "raw_relative_l2_C_only_SVD64": 0.5725255289525635,
+      "fixed_input_recovery_relative_l2_conditional_rank32": 0.6480416196306472,
+      "fixed_input_recovery_relative_l2_C_only_SVD64": 0.48756629952694264,
+      "conditional_projection_identity_maxabs": 2.220446049250313e-15,
+      "folded_reader_real_identity_maxabs": 6.8833827526759706e-15,
+      "naive_BF16_fold_vs_explicit_BF16_decode_maxabs": 0.010213595209250137,
+      "BF16_fold_note": "Same algebra but omitted reconstruction BF16 cast; mismatch is intentionally not asserted zero.",
+      "raw_relative_l2_C_only_INT8_BF16_decode": 0.006655304125375308,
+      "raw_relative_l2_innovation_INT8_plus_exact_predictor": 0.006570525424407136,
+      "INT8_note": "Synthetic rate-distortion witness; innovation decode does not claim current production cast equivalence.",
+      "actual_BF16_Z_U_conditional_decoder": {
+        "raw_relative_l2_plain_prefinal_decode": 0.7799603284991188,
+        "raw_relative_l2_conditional_prefinal_decode": 0.7599773504963542,
+        "raw_relative_l2_conditional_final_BF16_M_FP32": 0.7599766328768006,
+        "projection_identity_maxabs": 4.440892098500626e-16,
+        "streamed_cross_rhs_identity_maxabs": 5.684341886080802e-14,
+        "U_orthogonality_error_maxabs": 0.0010138053075934295,
+        "note": "Projection guarantee applies before final BF16 cast; actual basis need not be orthogonal. FP32 M and final cast are measured separately."
+      }
+    }
+  },
+  "downstream_order_counterexample": {
+    "bare_defect_before": 11.874974985410553,
+    "bare_defect_after": 5.855704646594786,
+    "recovery_defect_before": 2.4973315231588645e-15,
+    "recovery_defect_after": 4.449915953035058,
+    "meaning": "An orthogonal row projection can reduce raw C error yet increase the recovered output error, even with full-rank probe design."
+  },
+  "static_cost": {
+    "shape": {
+      "tokens": 31668,
+      "heads": 40,
+      "low_layers": 40,
+      "C_channels": 128,
+      "A_features": 31,
+      "innovation_rank": 32
+    },
+    "fields_bytes": {
+      "BF16_Z32": 3242803200,
+      "BF16_A31": 3141465600,
+      "FP32_rho": 202675200,
+      "BF16_U32_static": 13107200,
+      "FP32_M_dynamic": 25395200
+    },
+    "total_GiB": 6.1704277992248535,
+    "M_MiB": 24.21875,
+    "C64_decoded_total_GiB": 9.179079532623291,
+    "INT8_decoded_total_GiB": 9.343874454498291,
+    "anchor_A_gram_TFLOP": 0.0973854336,
+    "anchor_AC_cross_TFLOP": 0.4021075968,
+    "anchor_Z32_TFLOP": 0.4150788096,
+    "anchor_AZ_cross_TFLOP_actual_BF16_code": 0.1005268992,
+    "anchor_ideal_orthonormal_basis_total_dominant_TFLOP": 0.91457184,
+    "anchor_actual_BF16_code_total_dominant_TFLOP": 1.0150987392,
+    "hit_explicit_conditional_decode_plus_original_correction_TFLOP": 1.232265216,
+    "hit_real_fold_if_decode_cast_is_removed_TFLOP": 1.2192940032,
+    "C64_hit_decode_plus_original_correction_TFLOP": 1.2452364288,
+    "C64_anchor_encode_TFLOP": 0.8301576192,
+    "exclusions": [
+      "current selected attention and feature projection shared with baseline",
+      "teacher",
+      "P fit",
+      "small per-head solves/composition",
+      "layout and packing",
+      "quantization/reconstruction casts",
+      "matrix eigensolve for offline frozen U",
+      "allocation and memory bandwidth",
+      "all other model modules"
+    ],
+    "important": "Fused real-arithmetic factorization changes BF16 cast locations unless explicitly retained. Counts do not certify production equivalence or wall-clock gain."
+  },
+  "remaining_real_evidence": [
+    "full-token A^T A and A^T C per low layer/head",
+    "held-out C and X or fixed-input readout action sufficient to measure recovery error",
+    "actual production casts, peak memory, build+hit timing"
+  ]
+}

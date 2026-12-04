@@ -1,0 +1,1781 @@
+{
+  "schema": "ffnds.lineage.metric_extensions.v1",
+  "scope": "Selected supporting-source readings, not exhaustive paper-wide extraction; existing552 rows remain separate.",
+  "null_policy": "NR in source or selected read; never zero",
+  "metric_definitions": [
+    {
+      "source": "WAN21",
+      "name": "PSNR",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Video reconstruction peak signal-to-noise ratio.",
+      "protocol": "200 videos,25 frames,720×720; compression/channel differences between VAEs matter.",
+      "locator": "§4.1.4 Fig.7",
+      "literature_id": "L136"
+    },
+    {
+      "source": "WAN21",
+      "name": "reconstruction FPS",
+      "family": "speed",
+      "direction": "higher",
+      "definition": "Frames processed per reconstruction latency second.",
+      "protocol": "Same stated hardware across VAE comparisons; model/device/batch/timing split not resolved in read scope.",
+      "locator": "§4.1.4 Fig.7",
+      "literature_id": "L136"
+    },
+    {
+      "source": "WAN21",
+      "name": "VAE parameters / compression / latent channels",
+      "family": "resource",
+      "direction": "context",
+      "definition": "127M parameters; 4×8×8 spatiotemporal factor and16channels are architecture, not E2E speed.",
+      "protocol": "First frame exception; compare like latent shapes.",
+      "locator": "§4.1.1",
+      "literature_id": "L136"
+    },
+    {
+      "source": "WAN22_CODE",
+      "name": "speed and quality measurements",
+      "family": "both",
+      "direction": "NR",
+      "definition": "Architecture code evidence only.",
+      "protocol": "No new benchmark run or table extracted.",
+      "locator": "Pinned code",
+      "literature_id": null
+    },
+    {
+      "source": "PCM",
+      "name": "inference steps",
+      "family": "speed_proxy",
+      "direction": "lower",
+      "definition": "Reported sampling-step count; not an independently timed speedup or confirmed CFG-expanded NFE.",
+      "protocol": "Video1/2/4; image1/2/4/8/16; guidance calls must be specified separately.",
+      "locator": "Tables1–8",
+      "literature_id": "L137"
+    },
+    {
+      "source": "PCM",
+      "name": "latency / throughput / peak memory",
+      "family": "speed_and_resource",
+      "direction": "NR",
+      "definition": "Not provided with Table4 configurations in read scope.",
+      "protocol": "Appendix V.1 broad20×+ claim lacks paired timing details; do not treat as Wan E2E speed.",
+      "locator": "Table4; Appendix V.1",
+      "literature_id": "L137"
+    },
+    {
+      "source": "PCM",
+      "name": "CLIP Score",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Prompt-video/image alignment under chosen CLIP scorer.",
+      "protocol": "Video UCF101 captions; image COCO30k/CC12M30k; values are paper scale.",
+      "locator": "§4.1;Table4",
+      "literature_id": "L137"
+    },
+    {
+      "source": "PCM",
+      "name": "CLIP Consistency",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Inter-frame CLIP feature consistency.",
+      "protocol": "Not the separate cross-step consistency metric.",
+      "locator": "§4.1;Table4",
+      "literature_id": "L137"
+    },
+    {
+      "source": "PCM",
+      "name": "Flow Magnitude",
+      "family": "quality_motion_amount",
+      "direction": "higher as reported",
+      "definition": "Motion magnitude from RAFT-Large.",
+      "protocol": "Motion amount does not prove valid direction or physics; noisy DDIM/DPM1/2step cells intentionally not evaluated.",
+      "locator": "§4.1;Table4",
+      "literature_id": "L137"
+    },
+    {
+      "source": "PCM",
+      "name": "FID / FID-CLIP / FID-SD",
+      "family": "quality_distribution",
+      "direction": "lower",
+      "definition": "FID using ordinary/CLIP features; FID-SD against original pretrained-model generated images.",
+      "protocol": "30k COCO2014 Karpathy or random CC12M split; preserve feature/reference choice.",
+      "locator": "§4.1;Tables1–3,5",
+      "literature_id": "L137"
+    },
+    {
+      "source": "PCM",
+      "name": "cross-step generation consistency",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Mean CLIP similarity between1-step and16-step results.",
+      "protocol": "Separate from video inter-frame CLIP Consistency.",
+      "locator": "§4.3;Tables2,5",
+      "literature_id": "L137"
+    },
+    {
+      "source": "PCM",
+      "name": "HPSv2 / PickScore / LAION Aesthetic Score",
+      "family": "quality_proxy",
+      "direction": "higher",
+      "definition": "Learned human-preference/aesthetic proxies.",
+      "protocol": "These are automated proxy scores, not a new human-rater experiment.",
+      "locator": "Tables6–8",
+      "literature_id": "L137"
+    },
+    {
+      "source": "DMD",
+      "name": "forward passes",
+      "family": "speed_proxy",
+      "direction": "lower",
+      "definition": "Number of denoiser evaluations reported in ImageNet64 table.",
+      "protocol": "EDM512 vs DMD1; not a measured512×wall-clock ratio.",
+      "locator": "Table1",
+      "literature_id": "L138"
+    },
+    {
+      "source": "DMD",
+      "name": "latency",
+      "family": "speed",
+      "direction": "lower",
+      "definition": "Per-image seconds at batch1.",
+      "protocol": "Table3 lowCFG3 and Table4 highCFG8; hardware/timing boundary/precision not fully specified in read scope.",
+      "locator": "Tables3–4",
+      "literature_id": "L138"
+    },
+    {
+      "source": "DMD",
+      "name": "throughput",
+      "family": "speed",
+      "direction": "higher",
+      "definition": "20 generated images/s reported for FP16.",
+      "protocol": "Do not mix with Table3 0.09s timing as one configuration; exact hardware boundary unresolved.",
+      "locator": "§4.3",
+      "literature_id": "L138"
+    },
+    {
+      "source": "DMD",
+      "name": "FID",
+      "family": "quality_distribution",
+      "direction": "lower",
+      "definition": "Generated-set FID on stated dataset.",
+      "protocol": "ImageNet64; CIFAR10; zero-shot MSCOCO30k; preserve teacher and guidance settings.",
+      "locator": "Tables1–6",
+      "literature_id": "L138"
+    },
+    {
+      "source": "DMD",
+      "name": "CLIP-Score",
+      "family": "quality_semantics",
+      "direction": "higher",
+      "definition": "Image-prompt CLIP alignment.",
+      "protocol": "HighCFG8 COCO30k Table4; raw scale differs from PCM CLIP Score.",
+      "locator": "Table4",
+      "literature_id": "L138"
+    },
+    {
+      "source": "DMD",
+      "name": "LPIPS / L2 regression",
+      "family": "training_target",
+      "direction": "lower",
+      "definition": "Paired noise-output teacher/student regression regularizer.",
+      "protocol": "DMD1 training objective; not inference quality figure by itself.",
+      "locator": "Eq.9;Appendix I",
+      "literature_id": "L138"
+    },
+    {
+      "source": "DMD",
+      "name": "training GPU/time",
+      "family": "offline_resource",
+      "direction": "lower conditional on same quality",
+      "definition": "72A100×~36h for low-guidance model; ~80A100×2weeks for high-guidance model.",
+      "protocol": "Separate dataset and teacher-pair generation costs; not amortized into inference latency.",
+      "locator": "§4.3;Appendix B.3–B.4",
+      "literature_id": "L138"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "Semantic Adherence (SA)",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Human semantic adherence percentage.",
+      "protocol": "344VideoPhy cases; overall and solid-solid,solid-fluid,fluid-fluid splits; rater count/seed detail NR.",
+      "locator": "Author original Table1",
+      "literature_id": "L139"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "Physical Commonsense (PC)",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Human physical commonsense percentage.",
+      "protocol": "Same VideoPhy split columns; prompt refinement and LoRA are separate factors.",
+      "locator": "Author original Table1",
+      "literature_id": "L139"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "trajectory convergence / causal velocity contribution",
+      "family": "diagnostic",
+      "direction": "context dependent",
+      "definition": "Head-map convergence and attribution-patching contribution to flow velocity in object region.",
+      "protocol": "Diagnostic selection plus zero ablation; no universal head-importance ranking.",
+      "locator": "README Findings",
+      "literature_id": "L139"
+    },
+    {
+      "source": "PHYSICS",
+      "name": "latency / throughput / speedup / memory",
+      "family": "speed_and_resource",
+      "direction": "NR",
+      "definition": "No measured acceleration table in read material.",
+      "protocol": "50samplingsteps; modified spatial RoPE applied first5steps; no conclusion of zero overhead.",
+      "locator": "README",
+      "literature_id": "L139"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "name": "flops_p",
+      "family": "acceleration_or_cost",
+      "direction": "lower",
+      "unit": "PFLOPs",
+      "definition": "Author-reported arithmetic work, not throughput",
+      "protocol": "Wan2.1 1.3B,81frames,480P,T50,singleA800; v1Table1",
+      "threshold": "No universal quality threshold; delta=.12 is cache control, not acceptance threshold"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "name": "speedup_e2e",
+      "family": "acceleration_or_cost",
+      "direction": "higher",
+      "unit": "times",
+      "definition": "Author-reported speedup relative to matched Dense table row",
+      "protocol": "Wan2.1 1.3B,81frames,480P,T50,singleA800; v1Table1",
+      "threshold": "No universal quality threshold; delta=.12 is cache control, not acceptance threshold"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "name": "latency_s",
+      "family": "acceleration_or_cost",
+      "direction": "lower",
+      "unit": "seconds",
+      "definition": "Author table generation latency; text/VAE inclusion NR in selected read",
+      "protocol": "Wan2.1 1.3B,81frames,480P,T50,singleA800; v1Table1",
+      "threshold": "No universal quality threshold; delta=.12 is cache control, not acceptance threshold"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "name": "LPIPS",
+      "family": "quality",
+      "direction": "lower",
+      "unit": "distance",
+      "definition": "Perceptual difference to Dense reference",
+      "protocol": "Wan2.1 1.3B,81frames,480P,T50,singleA800; v1Table1",
+      "threshold": "No universal quality threshold; delta=.12 is cache control, not acceptance threshold"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "name": "SSIM",
+      "family": "quality",
+      "direction": "higher",
+      "unit": "score",
+      "definition": "Structural similarity to Dense reference",
+      "protocol": "Wan2.1 1.3B,81frames,480P,T50,singleA800; v1Table1",
+      "threshold": "No universal quality threshold; delta=.12 is cache control, not acceptance threshold"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "name": "PSNR",
+      "family": "quality",
+      "direction": "higher",
+      "unit": "dB",
+      "definition": "Peak signal-to-noise ratio relative to Dense reference",
+      "protocol": "Wan2.1 1.3B,81frames,480P,T50,singleA800; v1Table1",
+      "threshold": "No universal quality threshold; delta=.12 is cache control, not acceptance threshold"
+    },
+    {
+      "source": "DMD2",
+      "name": "FID",
+      "family": "quality",
+      "direction": "lower",
+      "definition": "Fréchet Inception Distance on stated evaluation dataset",
+      "unit": "score",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    },
+    {
+      "source": "DMD2",
+      "name": "Patch FID",
+      "family": "quality",
+      "direction": "lower",
+      "definition": "FID on 299x299 center crops in SDXL protocol",
+      "unit": "score",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    },
+    {
+      "source": "DMD2",
+      "name": "CLIP",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Text-image alignment; preserve model/protocol",
+      "unit": "score",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    },
+    {
+      "source": "DMD2",
+      "name": "Diversity Score",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "Mean pairwise LPIPS for four images per PartiPrompts prompt",
+      "unit": "score",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    },
+    {
+      "source": "DMD2",
+      "name": "human preference",
+      "family": "quality",
+      "direction": "higher",
+      "definition": "128 PartiPrompts, five evaluators per comparison; appeal and alignment separately",
+      "unit": "preference",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    },
+    {
+      "source": "DMD2",
+      "name": "forward_passes",
+      "family": "acceleration_or_cost",
+      "direction": "lower",
+      "definition": "Reported network forward passes; not wall-clock speedup",
+      "unit": "calls",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    },
+    {
+      "source": "DMD2",
+      "name": "latency_s",
+      "family": "acceleration_or_cost",
+      "direction": "lower",
+      "definition": "Author table latency; hardware/stage boundary not established by selected read",
+      "unit": "s",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    },
+    {
+      "source": "DMD2",
+      "name": "training compute",
+      "family": "acceleration_or_cost",
+      "direction": "lower",
+      "definition": "Training/teacher-pair construction resource distinct from inference",
+      "unit": "GPU time",
+      "protocol": "Source-specific; section5 and selected Tables1,2,5,6 / AppendixB",
+      "threshold": "NR",
+      "literature_id": "L140"
+    }
+  ],
+  "result_rows": [
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 53.64,
+        "overall_PC_pct": 29.45,
+        "solid_solid_SA_pct": 46.89,
+        "solid_solid_PC_pct": 24.52,
+        "solid_fluid_SA_pct": 55.89,
+        "solid_fluid_PC_pct": 31.41,
+        "fluid_fluid_SA_pct": 63.74,
+        "fluid_fluid_PC_pct": 36.55
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows",
+      "result_id": "lineage_extension_001",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-PR",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 80.47,
+        "overall_PC_pct": 44.31,
+        "solid_solid_SA_pct": 70.48,
+        "solid_solid_PC_pct": 28.88,
+        "solid_fluid_SA_pct": 87.3,
+        "solid_fluid_PC_pct": 53.47,
+        "fluid_fluid_SA_pct": 90.94,
+        "fluid_fluid_PC_pct": 61.87
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows",
+      "result_id": "lineage_extension_002",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-LoRA",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 55.69,
+        "overall_PC_pct": 35.57,
+        "solid_solid_SA_pct": 47.82,
+        "solid_solid_PC_pct": 27.95,
+        "solid_fluid_SA_pct": 61.32,
+        "solid_fluid_PC_pct": 38.97,
+        "fluid_fluid_SA_pct": 63.74,
+        "fluid_fluid_PC_pct": 45.61
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant",
+      "result_id": "lineage_extension_003",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-VideoREPA",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 56.56,
+        "overall_PC_pct": 37.9,
+        "solid_solid_SA_pct": 48.69,
+        "solid_solid_PC_pct": 30.61,
+        "solid_fluid_SA_pct": 62.68,
+        "solid_fluid_PC_pct": 42.57,
+        "fluid_fluid_SA_pct": 64.72,
+        "fluid_fluid_PC_pct": 46.65
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant",
+      "result_id": "lineage_extension_004",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-modified RoPE",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 57.43,
+        "overall_PC_pct": 39.94,
+        "solid_solid_SA_pct": 48.75,
+        "solid_solid_PC_pct": 32.6,
+        "solid_fluid_SA_pct": 66.46,
+        "solid_fluid_PC_pct": 48.33,
+        "fluid_fluid_SA_pct": 61.87,
+        "fluid_fluid_PC_pct": 43.74
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows",
+      "result_id": "lineage_extension_005",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-modified RoPE+PR",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 86.3,
+        "overall_PC_pct": 58.89,
+        "solid_solid_SA_pct": 82.92,
+        "solid_solid_PC_pct": 45.32,
+        "solid_fluid_SA_pct": 87.3,
+        "solid_fluid_PC_pct": 68.88,
+        "fluid_fluid_SA_pct": 90.94,
+        "fluid_fluid_PC_pct": 72.81
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "no new training indicated for baseline/PR/RoPE rows",
+      "result_id": "lineage_extension_006",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-LoRA+modified RoPE",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 64.72,
+        "overall_PC_pct": 41.98,
+        "solid_solid_SA_pct": 54.33,
+        "solid_solid_PC_pct": 35.39,
+        "solid_fluid_SA_pct": 77.94,
+        "solid_fluid_PC_pct": 49.54,
+        "fluid_fluid_SA_pct": 67.48,
+        "fluid_fluid_PC_pct": 45.61
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant",
+      "result_id": "lineage_extension_007",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PHYSICS",
+      "locator": "Author original Table1 image",
+      "model": "Wan2.1-T2V-1.3B-LoRA+modified RoPE+PR",
+      "protocol": "344VideoPhy cases; human ratings; Wan2.1-T2V-1.3B; author README50steps; individual row seeds/hardware NR",
+      "quality": {
+        "overall_SA_pct": 87.46,
+        "overall_PC_pct": 62.68,
+        "solid_solid_SA_pct": 83.85,
+        "solid_solid_PC_pct": 50.61,
+        "solid_fluid_SA_pct": 87.3,
+        "solid_fluid_PC_pct": 72.81,
+        "fluid_fluid_SA_pct": 94.68,
+        "fluid_fluid_PC_pct": 72.81
+      },
+      "speed": {
+        "steps": 50,
+        "latency_s": null,
+        "throughput_fps": null,
+        "speedup": null
+      },
+      "speed_status": "NR; not an acceleration study",
+      "training": "trained variant",
+      "result_id": "lineage_extension_008",
+      "literature_id": "L139",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DDIM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 4.44,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM",
+      "result_id": "lineage_extension_009",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DDIM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 7.09,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM",
+      "result_id": "lineage_extension_010",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DDIM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 23.05,
+        "Flow_Magnitude_RAFT_Large": 1.47,
+        "CLIP_Consistency": 0.877
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_011",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DPM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 11.21,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM",
+      "result_id": "lineage_extension_012",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DPM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 17.93,
+        "Flow_Magnitude_RAFT_Large": null,
+        "CLIP_Consistency": null
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Flow/consistency deliberately unevaluated for very noisy low-step DDIM/DPM",
+      "result_id": "lineage_extension_013",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "DPM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 28.57,
+        "Flow_Magnitude_RAFT_Large": 1.95,
+        "CLIP_Consistency": 0.947
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_014",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "AnimateLCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 25.41,
+        "Flow_Magnitude_RAFT_Large": 1.1,
+        "CLIP_Consistency": 0.967
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_015",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "AnimateLCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 29.39,
+        "Flow_Magnitude_RAFT_Large": 1.81,
+        "CLIP_Consistency": 0.957
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_016",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "AnimateLCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 30.62,
+        "Flow_Magnitude_RAFT_Large": 2.4,
+        "CLIP_Consistency": 0.965
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_017",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "PCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 29.88,
+        "Flow_Magnitude_RAFT_Large": 4.56,
+        "CLIP_Consistency": 0.956
+      },
+      "speed": {
+        "steps": 1,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_018",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "PCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 30.22,
+        "Flow_Magnitude_RAFT_Large": 4.38,
+        "CLIP_Consistency": 0.962
+      },
+      "speed": {
+        "steps": 2,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_019",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Table4",
+      "model": "PCM",
+      "protocol": "UCF101 captions; WebVid2M training; AnimateLCM-style backbone; frames/resolution/sample count/hardware/timing boundary NR in cited table/§4.1",
+      "quality": {
+        "CLIP_Score": 30.72,
+        "Flow_Magnitude_RAFT_Large": 4.69,
+        "CLIP_Consistency": 0.968
+      },
+      "speed": {
+        "steps": 4,
+        "cfg_expanded_NFE": null,
+        "latency_s": null,
+        "throughput_fps": null
+      },
+      "missing_reason": "Wall-clock not reported for this paired table row",
+      "result_id": "lineage_extension_020",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD",
+      "locator": "Table1",
+      "model": "EDM teacher",
+      "protocol": "ImageNet64",
+      "quality": {
+        "FID": 2.32,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": 512,
+        "latency_s": null,
+        "steps": null,
+        "batch": null,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions.",
+      "result_id": "lineage_extension_021",
+      "literature_id": "L138",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD",
+      "locator": "Table1",
+      "model": "DMD",
+      "protocol": "ImageNet64",
+      "quality": {
+        "FID": 2.62,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "steps": null,
+        "batch": null,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions.",
+      "result_id": "lineage_extension_022",
+      "literature_id": "L138",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD",
+      "locator": "Table3",
+      "model": "SD1.5 teacher",
+      "protocol": "COCO30k CFG3",
+      "quality": {
+        "FID": 8.78,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": null,
+        "latency_s": 2.59,
+        "steps": 50,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions.",
+      "result_id": "lineage_extension_023",
+      "literature_id": "L138",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD",
+      "locator": "Table3",
+      "model": "DMD",
+      "protocol": "COCO30k CFG3",
+      "quality": {
+        "FID": 11.49,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": 0.09,
+        "steps": 1,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions.",
+      "result_id": "lineage_extension_024",
+      "literature_id": "L138",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD",
+      "locator": "Table4",
+      "model": "SD1.5 teacher",
+      "protocol": "COCO30k CFG8",
+      "quality": {
+        "FID": 13.45,
+        "CLIP_Score": 0.322
+      },
+      "speed": {
+        "forward_passes": null,
+        "latency_s": 2.59,
+        "steps": 50,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions.",
+      "result_id": "lineage_extension_025",
+      "literature_id": "L138",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD",
+      "locator": "Table4",
+      "model": "DMD",
+      "protocol": "COCO30k CFG8",
+      "quality": {
+        "FID": 14.93,
+        "CLIP_Score": 0.32
+      },
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": 0.09,
+        "steps": 1,
+        "batch": 1,
+        "hardware": null,
+        "precision": null,
+        "timing_boundary": null
+      },
+      "notes": "Image generator; not transferable to Wan video. Source provides a separate FP16 20images/s claim with incompletely paired conditions.",
+      "result_id": "lineage_extension_026",
+      "literature_id": "L138",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD",
+      "locator": "§4.3 FP16 statement",
+      "model": "DMD",
+      "protocol": "FP16 image inference; modern hardware not specified here",
+      "quality": {
+        "FID": null,
+        "CLIP_Score": null
+      },
+      "speed": {
+        "throughput_images_per_s": 20
+      },
+      "quality_pair_status": "No exact table-condition pairing established; keep separate from 0.09s rows.",
+      "result_id": "lineage_extension_027",
+      "literature_id": "L138",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "WAN21",
+      "locator": "§4.1.4 Fig.7 narrative",
+      "model": "Wan-VAE",
+      "protocol": "200videos,25frames,720×720; same hardware as HunyuanVideo VAE comparison; device/batch and precise timing split NR",
+      "quality": {
+        "PSNR": null,
+        "PSNR_status": "Plot metric read; numeric point not transcribed"
+      },
+      "speed": {
+        "reconstruction_speedup_vs_HunyuanVideo": 2.5,
+        "absolute_fps": null
+      },
+      "notes": "Authors' reconstruction-stage claim only; not full generation speed.",
+      "result_id": "lineage_extension_028",
+      "literature_id": "L136",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "PCM",
+      "locator": "Appendix V.1",
+      "model": "PCM broad claim",
+      "protocol": "Unpaired overview statement",
+      "quality": {
+        "paired_quality": null
+      },
+      "speed": {
+        "claimed_speedup_text": "up to 20 times or more",
+        "latency_s": null
+      },
+      "notes": "Not a measured paired configuration; excluded from comparability conclusions.",
+      "result_id": "lineage_extension_029",
+      "literature_id": "L137",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "locator": "Table1; Section4.1",
+      "version": "2506.09045v1",
+      "model": "Wan2.1 1.3B",
+      "protocol": {
+        "frames": 81,
+        "resolution": "480P",
+        "steps": 50,
+        "hardware": "single A800",
+        "first_steps_dense_fraction": 0.2
+      },
+      "method": "Dense",
+      "speed": {
+        "flops_p": 8.21,
+        "speedup_e2e": 1.0,
+        "latency_s": 187.21
+      },
+      "quality": {
+        "LPIPS": null,
+        "SSIM": null,
+        "PSNR": null
+      },
+      "source_record": {
+        "paper_id": "L134",
+        "version": "2506.09045v1",
+        "locator": "Table1; Section4.1",
+        "model": "Wan2.1 1.3B",
+        "frames": 81,
+        "resolution": "480P",
+        "steps": 50,
+        "hardware": "single A800",
+        "first_steps_dense_fraction": 0.2,
+        "method": "Dense",
+        "flops_p": 8.21,
+        "speedup_e2e": 1.0,
+        "latency_s": 187.21,
+        "LPIPS": null,
+        "SSIM": null,
+        "PSNR": null,
+        "source_id": "P4",
+        "evidence": "paper_reported_not_reproduced",
+        "missing_value_policy": "null denotes paper dash, not zero"
+      },
+      "result_id": "lineage_extension_030",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "locator": "Table1; Section4.1",
+      "version": "2506.09045v1",
+      "model": "Wan2.1 1.3B",
+      "protocol": {
+        "frames": 81,
+        "resolution": "480P",
+        "steps": 50,
+        "hardware": "single A800",
+        "first_steps_dense_fraction": 0.2
+      },
+      "method": "MagCache-slow",
+      "speed": {
+        "flops_p": 3.94,
+        "speedup_e2e": 2.14,
+        "latency_s": 87.27
+      },
+      "quality": {
+        "LPIPS": 0.1206,
+        "SSIM": 0.8133,
+        "PSNR": 23.42
+      },
+      "source_record": {
+        "paper_id": "L134",
+        "version": "2506.09045v1",
+        "locator": "Table1; Section4.1",
+        "model": "Wan2.1 1.3B",
+        "frames": 81,
+        "resolution": "480P",
+        "steps": 50,
+        "hardware": "single A800",
+        "first_steps_dense_fraction": 0.2,
+        "method": "MagCache-slow",
+        "max_skip_K": 2,
+        "delta": 0.12,
+        "flops_p": 3.94,
+        "speedup_e2e": 2.14,
+        "latency_s": 87.27,
+        "LPIPS": 0.1206,
+        "SSIM": 0.8133,
+        "PSNR": 23.42,
+        "source_id": "P4",
+        "evidence": "paper_reported_not_reproduced",
+        "missing_value_policy": "null denotes paper dash, not zero"
+      },
+      "result_id": "lineage_extension_031",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "MAGCACHE",
+      "literature_id": "L134",
+      "locator": "Table1; Section4.1",
+      "version": "2506.09045v1",
+      "model": "Wan2.1 1.3B",
+      "protocol": {
+        "frames": 81,
+        "resolution": "480P",
+        "steps": 50,
+        "hardware": "single A800",
+        "first_steps_dense_fraction": 0.2
+      },
+      "method": "MagCache-fast",
+      "speed": {
+        "flops_p": 3.11,
+        "speedup_e2e": 2.68,
+        "latency_s": 69.75
+      },
+      "quality": {
+        "LPIPS": 0.1748,
+        "SSIM": 0.749,
+        "PSNR": 21.54
+      },
+      "source_record": {
+        "paper_id": "L134",
+        "version": "2506.09045v1",
+        "locator": "Table1; Section4.1",
+        "model": "Wan2.1 1.3B",
+        "frames": 81,
+        "resolution": "480P",
+        "steps": 50,
+        "hardware": "single A800",
+        "first_steps_dense_fraction": 0.2,
+        "method": "MagCache-fast",
+        "max_skip_K": 4,
+        "delta": 0.12,
+        "flops_p": 3.11,
+        "speedup_e2e": 2.68,
+        "latency_s": 69.75,
+        "LPIPS": 0.1748,
+        "SSIM": 0.749,
+        "PSNR": 21.54,
+        "source_id": "P4",
+        "evidence": "paper_reported_not_reproduced",
+        "missing_value_policy": "null denotes paper dash, not zero"
+      },
+      "result_id": "lineage_extension_032",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table1",
+      "model": "ImageNet64",
+      "method": "DMD2",
+      "protocol": "ImageNet64x64",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 1.51
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_033",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table1",
+      "model": "ImageNet64",
+      "method": "DMD2 longer training",
+      "protocol": "ImageNet64x64",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 1.28
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_034",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table1",
+      "model": "ImageNet64",
+      "method": "EDM teacher ODE",
+      "protocol": "ImageNet64x64",
+      "speed": {
+        "forward_passes": 511,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 2.32
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_035",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table1",
+      "model": "ImageNet64",
+      "method": "EDM teacher SDE",
+      "protocol": "ImageNet64x64",
+      "speed": {
+        "forward_passes": 511,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 1.36
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_036",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "LCM-SDXL",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 81.62,
+        "Patch FID": 154.4,
+        "CLIP": 0.275
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_037",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "LCM-SDXL",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 22.16,
+        "Patch FID": 33.92,
+        "CLIP": 0.317
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_038",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "SDXL-Turbo",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 24.57,
+        "Patch FID": 23.94,
+        "CLIP": 0.337
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_039",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "SDXL-Turbo",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 23.19,
+        "Patch FID": 23.27,
+        "CLIP": 0.334
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_040",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "SDXL-Lightning",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 23.92,
+        "Patch FID": 31.65,
+        "CLIP": 0.316
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_041",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "SDXL-Lightning",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 24.46,
+        "Patch FID": 24.56,
+        "CLIP": 0.323
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_042",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "DMD2",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 19.01,
+        "Patch FID": 26.98,
+        "CLIP": 0.336
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_043",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "DMD2",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 19.32,
+        "Patch FID": 20.86,
+        "CLIP": 0.332
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_044",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "SDXL teacher cfg6",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 100,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 19.36,
+        "Patch FID": 21.38,
+        "CLIP": 0.332
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_045",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table2",
+      "model": "SDXL",
+      "method": "SDXL teacher cfg8",
+      "protocol": "10K COCO2014 prompts",
+      "speed": {
+        "forward_passes": 100,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 20.39,
+        "Patch FID": 23.21,
+        "CLIP": 0.335
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_046",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table5",
+      "model": "SD1.5",
+      "method": "DMD",
+      "protocol": "30K COCO2014;512x512; teacher actual NFE NR here, steps in label",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": 0.09,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 11.49
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_047",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table5",
+      "model": "SD1.5",
+      "method": "DMD2",
+      "protocol": "30K COCO2014;512x512; teacher actual NFE NR here, steps in label",
+      "speed": {
+        "forward_passes": 1,
+        "latency_s": 0.09,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 8.35
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_048",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table5",
+      "model": "SD1.5",
+      "method": "SD1.5 teacher 50step cfg3 ODE",
+      "protocol": "30K COCO2014;512x512; teacher actual NFE NR here, steps in label",
+      "speed": {
+        "forward_passes": null,
+        "latency_s": 2.59,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 8.59
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_049",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table5",
+      "model": "SD1.5",
+      "method": "SD1.5 teacher 200step cfg2 SDE",
+      "protocol": "30K COCO2014;512x512; teacher actual NFE NR here, steps in label",
+      "speed": {
+        "forward_passes": null,
+        "latency_s": 10.25,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 7.21
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_050",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table6",
+      "model": "SDXL",
+      "method": "LCM-SDXL",
+      "protocol": "FID/CLIP:10K COCO2014; diversity:PartiPrompts subset,4 images/prompt,pairwise LPIPS",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 22.16,
+        "Patch FID": 33.92,
+        "CLIP": 0.317,
+        "Diversity Score": 0.61
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_051",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table6",
+      "model": "SDXL",
+      "method": "SDXL-Turbo",
+      "protocol": "FID/CLIP:10K COCO2014; diversity:PartiPrompts subset,4 images/prompt,pairwise LPIPS",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 23.19,
+        "Patch FID": 23.27,
+        "CLIP": 0.334,
+        "Diversity Score": 0.58
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_052",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table6",
+      "model": "SDXL",
+      "method": "SDXL-Lightning",
+      "protocol": "FID/CLIP:10K COCO2014; diversity:PartiPrompts subset,4 images/prompt,pairwise LPIPS",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 24.46,
+        "Patch FID": 24.56,
+        "CLIP": 0.323,
+        "Diversity Score": 0.63
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_053",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table6",
+      "model": "SDXL",
+      "method": "DMD2",
+      "protocol": "FID/CLIP:10K COCO2014; diversity:PartiPrompts subset,4 images/prompt,pairwise LPIPS",
+      "speed": {
+        "forward_passes": 4,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 19.32,
+        "Patch FID": 20.86,
+        "CLIP": 0.332,
+        "Diversity Score": 0.61
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_054",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table6",
+      "model": "SDXL",
+      "method": "SDXL teacher cfg6",
+      "protocol": "FID/CLIP:10K COCO2014; diversity:PartiPrompts subset,4 images/prompt,pairwise LPIPS",
+      "speed": {
+        "forward_passes": 100,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 19.36,
+        "Patch FID": 21.38,
+        "CLIP": 0.332,
+        "Diversity Score": 0.64
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_055",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    },
+    {
+      "source": "DMD2",
+      "version": "2405.14867v2",
+      "locator": "Table6",
+      "model": "SDXL",
+      "method": "SDXL teacher cfg8",
+      "protocol": "FID/CLIP:10K COCO2014; diversity:PartiPrompts subset,4 images/prompt,pairwise LPIPS",
+      "speed": {
+        "forward_passes": 100,
+        "latency_s": null,
+        "speedup_wallclock": null
+      },
+      "quality": {
+        "FID": 20.39,
+        "Patch FID": 23.21,
+        "CLIP": 0.335,
+        "Diversity Score": 0.64
+      },
+      "status": "paper_reported_not_reproduced",
+      "hardware": "NR in selected read",
+      "timing_scope": "NR in selected read; NFE not equated with time",
+      "result_id": "lineage_extension_056",
+      "literature_id": "L140",
+      "pairing_level": "author_table_or_configuration; not independent reproduction or same-run proof"
+    }
+  ],
+  "source_notes": [
+    {
+      "paper": "L04",
+      "note": "FLAPv1 Inference Speed prose reverses20%/50% gains relative toTable4; use Table4 if extracting. No additional performance rows asserted here."
+    },
+    {
+      "paper": "L138/L140",
+      "note": "DMD1 and DMD2 tables report distinct SD1.5 teacher FID8.78 vs8.59; source/version identities preserved."
+    }
+  ],
+  "existing_complete_audit_paths": [
+    "../RESULT_ROWS.csv",
+    "../METRIC_REGISTRY.csv",
+    "../CONFIGURATIONS.json",
+    "../STANDARDS.json"
+  ]
+}

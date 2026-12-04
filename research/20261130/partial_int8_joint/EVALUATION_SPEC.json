@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "protocol_id": "FFNDS-partial-int8-joint-20261130",
+  "status": "PREPARED_NOT_GPU_EXECUTED",
+  "created_local_date": "2026-11-30",
+  "repository": "Qesire/FFNDS",
+  "research_branch": "research/attention-wide8192-plan-20261124",
+  "parent_commit": "64aa619a92d6cdf6ba98cff5bd3edbbe57a5596d",
+  "candidate_id": "wide8192_u0_int8_high_OUT-ABS_low_mass-centered_OUT-D_C128_INT8_decoded-P_P64_HHLL",
+  "mode": "CUSTOM_PAIRED_MATCHED_EXTENSION",
+  "cohort_binding": "COHORT_BINDING.json",
+  "independent_unit": "source_cluster_after_image_sha256_alias_merge",
+  "seed": 42,
+  "geometry": {
+    "width": 832,
+    "height": 464,
+    "frames": 81,
+    "fps": 16
+  },
+  "method": {
+    "schedule": "HHLL",
+    "anchor_steps": [
+      0,
+      2
+    ],
+    "hit_steps": [
+      1,
+      3
+    ],
+    "layers": 40,
+    "probes": 64,
+    "ffn_selected_channels": 2560,
+    "ffn_tile_rows": 8192,
+    "ffn_input_anchor": {
+      "code": "INT8",
+      "scale": "BF16",
+      "group_channels": 128,
+      "probe_sidecar": "exact BF16 P64"
+    },
+    "ffn_other_fields": {
+      "y0": "BF16",
+      "z0k": "BF16",
+      "W1": "BF16",
+      "W2": "BF16"
+    },
+    "attention_high": "frozen OUT-ABS",
+    "attention_low": {
+      "base": "mass-centered OUT-D",
+      "C_channels": 128,
+      "C_code": "INT8",
+      "scale": "FP32 per head x 128-token group x channel",
+      "A31": "BF16",
+      "rho": "FP32",
+      "P_input": "decoded C at P",
+      "C_P_sidecar": false,
+      "current_P_teacher": "native attention P64 with final exact row overwrite",
+      "group_tokens": 128,
+      "scale_shape": [
+        40,
+        248,
+        128
+      ]
+    },
+    "trajectory_contract": {
+      "F10_and_J11": "own closed-loop trajectory beginning at step 1; only initial latent and native step 0 are shared",
+      "A01": "may retain original attention-only equality through first three outputs",
+      "prohibited": "no replay of frozen M later states/flows or caches"
+    }
+  },
+  "arms": {
+    "M00": {
+      "FFN": "wide8192 BF16 u0/y0/z0k",
+      "attention": "high OUT-ABS; low centered C128 BF16",
+      "role": "accepted full-method reference and 00 factorial cell",
+      "quality": "reuse exact-bound original M50",
+      "timing": "remeasure",
+      "peak": "independent process"
+    },
+    "F10": {
+      "FFN": "wide8192_u0_int8",
+      "attention": "same BF16 attention as M00",
+      "role": "FFN codec component",
+      "quality": "generate 50",
+      "timing": "outside primary timing budget",
+      "peak": "independent process"
+    },
+    "A01": {
+      "FFN": "same BF16 FFN as M00",
+      "attention": "C128 INT8 decoded-P",
+      "role": "attention codec component",
+      "quality": "generate 50",
+      "timing": "outside primary timing budget",
+      "peak": "independent process"
+    },
+    "J11": {
+      "FFN": "wide8192_u0_int8",
+      "attention": "C128 INT8 decoded-P",
+      "role": "user-selected joint candidate",
+      "quality": "generate 50",
+      "timing": "remeasure",
+      "peak": "independent process"
+    },
+    "D4": {
+      "FFN": "native",
+      "attention": "native",
+      "role": "same distilled Dense4 denominator",
+      "quality": "reuse exact-bound original 50 videos and scores",
+      "timing": "remeasure",
+      "peak": "independent process"
+    }
+  },
+  "quality": {
+    "sources": 50,
+    "new_arms": [
+      "F10",
+      "A01",
+      "J11"
+    ],
+    "new_requests": 150,
+    "reused_arms": [
+      "D4",
+      "M00"
+    ],
+    "retained_comparison_videos": 250,
+    "strata": {
+      "structured": 17,
+      "natural": 16,
+      "subject": 17
+    },
+    "first_source": "vbi_1095",
+    "first_source_is_part_of_50": true,
+    "first_source_is_not_a_quality_gate": true,
+    "other_source_order": "frozen original cohort order",
+    "arm_order": "vbi_1095 starts J11/F10/A01 for first complete comparison; other sources cycle all six F10/A01/J11 permutations",
+    "fixed_sample_stop_rule": "complete the fixed 50 once; preserve all failures and missing scores; no quality-selected reruns",
+    "reference_reuse": "only actual matching video bytes, input identity and scorer/environment binding; otherwise rescore same originals or regenerate transparently"
+  },
+  "comparisons": {
+    "primary": [
+      [
+        "J11",
+        "M00"
+      ],
+      [
+        "J11",
+        "D4"
+      ]
+    ],
+    "component": [
+      [
+        "F10",
+        "M00"
+      ],
+      [
+        "A01",
+        "M00"
+      ],
+      [
+        "J11",
+        "F10"
+      ],
+      [
+        "J11",
+        "A01"
+      ]
+    ],
+    "interaction": {
+      "formula": "I_i,d = q_J11,i,d - q_F10,i,d - q_A01,i,d + q_M00,i,d",
+      "unit": "score points; display percentage points",
+      "inference": "source-stratified paired bootstrap with same index draws",
+      "interpretation": "metric-level nonadditivity; alone does not identify a unique physical error-coupling mechanism"
+    }
+  },
+  "metrics": {
+    "dimensions": [
+      "subject_consistency",
+      "background_consistency",
+      "aesthetic_quality",
+      "motion_smoothness",
+      "imaging_quality",
+      "i2v_subject",
+      "i2v_background"
+    ],
+    "primary_eligibility": "all_50_custom_inputs_for_all_seven_dimensions",
+    "planned_n_per_arm_per_dimension": 50,
+    "original_dimension_tags": "preserve_and_report_tagged_subset_appendix_with_actual_n",
+    "higher_is_better": true,
+    "normalized_range": [
+      0,
+      1
+    ],
+    "noninferiority_delta": -0.005,
+    "noninferiority_delta_provenance": "study_chosen_practical_tolerance_not_community_standard",
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261127,
+    "bootstrap_unit": "paired_source_cluster_stratified_resample_17_16_17_within_fixed_strata",
+    "ci": "two_sided_95_percentile_pointwise",
+    "PASS": "all_seven_complete_and_all_lower_CI_bounds_gt_minus_0.005",
+    "FAIL": "one_or_more_dimension_upper_CI_bounds_lt_minus_0.005_report_specific_dimensions",
+    "INCONCLUSIVE": "otherwise_or_required_scores_missing",
+    "missing_scores": "NOT_RUN_or_ERROR_never_zero",
+    "adaptive_sample_extension": false,
+    "same_resampled_indices_for_all_arms_and_dimensions": true,
+    "score_range_numerical_tolerance": 0.000001,
+    "score_range_clamp": false,
+    "decision_numerical_tolerance": 1e-12,
+    "partial_dimension": "INCOMPLETE_keep_actual_n_missing_ids_available_paired_means_no_PASS",
+    "invalid_dimension": "ERROR_keep_range_audit_and_actual_n_no_PASS",
+    "planned_total_video_dimension_cells": 1750,
+    "planned_new_video_dimension_cells": 1050,
+    "scope": "same seven pinned official metric functions, offline assets, preprocessing and ranges",
+    "scope_status": "must bind actual school metric scope when running",
+    "aggregate_new_verdict": "report J/M and J/D independently; J/M PASS cannot imply J/D PASS; no scalar weighted total"
+  },
+  "timing": {
+    "sources": 12,
+    "sources_per_stratum": 4,
+    "rounds": 3,
+    "arms": [
+      "D4",
+      "M00",
+      "J11"
+    ],
+    "requests": 108,
+    "selection_salt": "FFNDS-centered-medium-20261127-timing-v1",
+    "even_index_orders": [
+      [
+        "D4",
+        "M00",
+        "J11"
+      ],
+      [
+        "M00",
+        "J11",
+        "D4"
+      ],
+      [
+        "J11",
+        "D4",
+        "M00"
+      ]
+    ],
+    "odd_index_orders": [
+      [
+        "D4",
+        "J11",
+        "M00"
+      ],
+      [
+        "J11",
+        "M00",
+        "D4"
+      ],
+      [
+        "M00",
+        "D4",
+        "J11"
+      ]
+    ],
+    "start_rotation": "(source_index//2)%3",
+    "statistic": "source-paired geometric mean of arithmetic mean-of-3 time ratios, J relative to D and M",
+    "bootstrap_unit": "source_cluster_stratified_resample_4_per_stratum_keep_all_3_rounds_together",
+    "primary_time": "warm_complete_request_including_native_anchors_cache_build_decode_save",
+    "separate_costs": [
+      "weight_loading",
+      "compilation",
+      "warmup",
+      "offline_fit",
+      "metric_scoring"
+    ],
+    "save_trajectory": false,
+    "engineering_target_point_speedup": 1.1,
+    "engineering_target_lower_95_CI_speedup": 1,
+    "execution_order": "independent timing process with identity checks in existing warmup/formal requests; formal timing disables quality-only tensor capture",
+    "baseline_rule": "remeasure all timing arms on same card/session; historical timing is not a denominator",
+    "instrumentation": "disable codec codeword D2H hashing, trajectory capture, all-layer profile and route archives",
+    "memory_lifetime": "one active FFN port; release old port before constructing next; preparation/compilation separate from full-request timer",
+    "targets": {
+      "J_over_D": "point speedup >=1.10 and 95% lower CI >1.00, same engineering target as prior study",
+      "J_over_M": "report measured ratio and CI without presuming quantization speeds up the request"
+    }
+  },
+  "peak": {
+    "source": "vbi_1095",
+    "arms": [
+      "D4",
+      "M00",
+      "F10",
+      "A01",
+      "J11"
+    ],
+    "separate_process_per_arm": true,
+    "measurement": "steady-state complete request after warmup plus record initialization peak separately",
+    "record": [
+      "torch max allocated",
+      "torch max reserved",
+      "logical persistent bytes",
+      "device model and capacity",
+      "actual CUDA memory admission outcome"
+    ],
+    "baseline_rule": "do not substitute shared-process D/W 47.56783 GiB for true independent Dense peak",
+    "status": "NOT_RUN"
+  },
+  "motion_and_human_review": {
+    "backend": "existing_Farneback",
+    "frames": 81,
+    "max_side": 320,
+    "record": [
+      "existing_full_and_windowed_flow",
+      "paired_motion_ratio",
+      "luma_frame_difference",
+      "paired_temporal_difference"
+    ],
+    "quality_direction": "prompt_dependent_not_monotone",
+    "blind_review_sources": 24,
+    "blind_review_sources_per_stratum": 8,
+    "selection_salt": "FFNDS-centered-medium-20261127-review-v1",
+    "all_original_videos_retained": true,
+    "blind_review_source_ids": [
+      "vbi_0552",
+      "vbi_1104",
+      "vbi_0913",
+      "vbi_0891",
+      "vbi_0994",
+      "vbi_1095",
+      "vbi_1090",
+      "vbi_1031",
+      "vbi_1035",
+      "vbi_0971",
+      "vbi_0416",
+      "vbi_0112",
+      "vbi_0360",
+      "vbi_0104",
+      "vbi_1073",
+      "vbi_1072",
+      "vbi_0544",
+      "vbi_0965",
+      "vbi_0408",
+      "vbi_0776",
+      "vbi_0688",
+      "vbi_0768",
+      "vbi_0376",
+      "vbi_0296"
+    ],
+    "paired_comparisons": [
+      [
+        "J11",
+        "M00"
+      ],
+      [
+        "J11",
+        "D4"
+      ]
+    ],
+    "blind_pairs": 48,
+    "review_status": "NOT_REVIEWED",
+    "review_protocol": "hide method labels; balanced deterministic left/right mapping; record prompt action, continuity, motion amplitude, layout/detail, occlusion, preference and reason",
+    "full_originals": "all 250 comparison originals retained or bound to available files",
+    "vbi1095": "first complete 81-frame original and synchronized comparison; keep in full cohort and original blind set",
+    "delivery": "original MP4s plus playable index, scores, raw timings and source mapping; hashes alone are not a playable deliverable"
+  },
+  "resource_projection": {
+    "label": "STATIC_MAIN_HISTORY_ONLY_NOT_MEASURED_PEAK",
+    "M00_gib": 45.39581537246704,
+    "F10_gib": 39.47441577911377,
+    "A01_gib": 39.544832706451416,
+    "J11_gib": 33.623433113098145,
+    "saved_gib": 11.772382259368896,
+    "saved_percent": 25.932747683410813,
+    "new_speed": "UNMEASURED",
+    "new_video_quality": "UNMEASURED"
+  },
+  "budget": {
+    "new_quality_requests": 150,
+    "formal_timing_requests": 108,
+    "core_requests": 258,
+    "core_only_historical_planning_seconds_per_request": [
+      35,
+      45
+    ],
+    "core_only_planning_gpu_hours": [
+      2.5083333333,
+      3.225
+    ],
+    "isolated_peak_measurements": 5,
+    "warmup_compilation_port_preparation": "additional, log actual requests and seconds",
+    "metric_scoring": "separate resumable job; 1050 new cells if reference cache binding succeeds",
+    "extra_seeds": [],
+    "first_1095_requests_included_in_150": true,
+    "not_a_measured_runtime": true,
+    "additional_timing_warmup_requests_cpu_schedule": 62,
+    "independent_peak_warmup_requests": 5,
+    "independent_peak_measured_requests": 5,
+    "normal_success_total_generation_requests_cpu_schedule": 330,
+    "budget_note": "330 = 150 new quality + 108 formal timing + 62 port-aware timing warmups + 5 peak warmups + 5 peak measurements; deterministic CPU queue calculation, not executed requests. Cold loading/compilation/port construction/scoring costs remain separate. Preserve actual attempts and completions."
+  },
+  "evidence_status": {
+    "partial_FFN": "existing 10-source whole-video evidence; dimension denominators 10/6/4 per original protocol",
+    "attention_codec": "existing five-source whole-video screen relative to M; not 50-source seven-dimensional noninferiority",
+    "base_M": "existing 50-source and 12x3 timing evidence",
+    "joint_candidate": "no new joint model output yet",
+    "ICML_claim": "whole-method research potential conditional on novelty and full-method Pareto evidence; combination alone not established standalone novel contribution"
+  },
+  "future_paper_evidence": {
+    "not_part_of_current_same_cohort_budget": true,
+    "requirements": [
+      "new independent source set after choosing final method",
+      "closest viable author-code baselines under matched model, weights, steps and request timing",
+      "a second meaningful model/regime or compelling general mechanism evidence",
+      "memory-quality-latency Pareto including all-INT8 prior variant if claiming partial precision is optimal",
+      "clear distinction between no retraining and existing offline/calibration work"
+    ]
+  },
+  "preserve_prior_work": {
+    "N40_full_video_source": "vbi_1095",
+    "plan": "research/20261129/global_video_review/runtime/RUN_PLAN.json",
+    "status": "separate previously prepared plan remains pending; D4 does not count as an N40 completion"
+  },
+  "concurrent_school_series": {
+    "commit": "64aa619a92d6cdf6ba98cff5bd3edbbe57a5596d",
+    "path": "research/20261130/d4_confirmed_series",
+    "generation_job": "217764",
+    "scoring_job": "217765",
+    "recorded_status": "SUBMITTED",
+    "arms": [
+      "dense",
+      "wide8192",
+      "centered",
+      "int8_sidecar"
+    ],
+    "sources": 5,
+    "new_joint_candidate_included": false,
+    "scope": "separate known-method five-source refresh; BF16 FFN and exact C_P; preserve execution"
+  },
+  "analysis_snapshot_commit": "4ca330a6e9de43a737cc0fc2307673b2f2b50f3b"
+}

@@ -1,0 +1,79 @@
+{
+  "source": "https://arxiv.org/html/2410.02367v6",
+  "paper": "SageAttention",
+  "scope": "Supporting baseline; selected original video rows, not full 25-paper audit",
+  "tables": [
+    {
+      "id": "Table7-CogVideoX",
+      "protocol": "RTX4090,QKV=(2,30,17776,64);attention throughput, not full-video latency",
+      "columns": [
+        "method",
+        "TOPS",
+        "attention_speedup"
+      ],
+      "rows": [
+        [
+          "FlashAttention2",
+          163.37,
+          1.0
+        ],
+        [
+          "SageAttention",
+          327.57,
+          2.01
+        ]
+      ]
+    },
+    {
+      "id": "Table8-CogVideoX",
+      "protocol": "end-model video metrics; no timing within this table",
+      "columns": [
+        "method",
+        "CLIPSIM",
+        "CLIP_T",
+        "VQA_a",
+        "VQA_t",
+        "FScore"
+      ],
+      "rows": [
+        [
+          "Full-Precision",
+          0.1837,
+          0.9976,
+          68.962,
+          75.925,
+          3.7684
+        ],
+        [
+          "SageAttention",
+          0.1836,
+          0.9976,
+          68.839,
+          75.037,
+          3.8339
+        ]
+      ]
+    },
+    {
+      "id": "Table11-CogVideoX-ablation",
+      "protocol": "adaptive vs per-token INT8 in CogVideoX; attention throughput paired with quality",
+      "columns": [
+        "method",
+        "CLIPSIM",
+        "TOPS"
+      ],
+      "rows": [
+        [
+          "SAGEAttn-T",
+          0.1827,
+          292.17
+        ],
+        [
+          "SageAttention",
+          0.1835,
+          327.57
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "FFNDS_DEV5_SCREEN_POLICY_V1",
+  "status": "PREREGISTERED_ENGINEERING_SCREEN_NOT_POPULATION_NONINFERIORITY",
+  "independent_unit": "source_cluster",
+  "source_count": 5,
+  "all_families_same_sources_and_seed": true,
+  "incomplete_identity_or_missing_source": "INCONCLUSIVE",
+  "nonfinite_output_or_wrong_execution_counts": "FAIL_RUNTIME",
+  "quality": {
+    "metrics": ["i2v_subject", "i2v_background", "imaging_quality", "motion_smoothness", "subject_consistency", "background_consistency", "aesthetic_quality"],
+    "raw_score_scale": "bound evaluator normalized 0..1; report difference times100 as percentage points",
+    "primary_mean_loss_max_pp": {"i2v_subject": 1.0, "i2v_background": 1.0, "imaging_quality": 1.0, "motion_smoothness": 1.0, "aesthetic_quality": 1.0},
+    "maximum_single_source_loss_pp": {"imaging_quality": 3.0, "aesthetic_quality": 3.0},
+    "loss_definition": "reference minus candidate, paired by source",
+    "decision": "PASS_NUMERIC only when all declared mean and worst-source tolerances hold; combine with identity and motion review before PASS screen receipt",
+    "motion_review": "all five complete original videos, method labels hidden and order balanced; record missing action, persistent freeze, geometry collapse and temporal discontinuity; unresolved review gives HOLD_REVIEW",
+    "diagnostic_metrics": ["final_latent_relative_L2", "decoded_rgb_RMSE", "temporal_delta_rgb_error", "reference_and_candidate_motion_amplitude"],
+    "missing_archived_final_latent": "mark latent metric UNAVAILABLE; use --d4-reference render if a complete latent comparison is required",
+    "no_composite_weighted_quality_score": true,
+    "engineering_tolerances_are_perceptual_equivalence_proof": false
+  },
+  "d4_mechanism": {
+    "window": "same frozen current input, teacher, original P64 and H448; fixed codec bytes within observation pair",
+    "primary": "source-equal recovered nonP storage-defect norm, followed by same block-tail action defect",
+    "source_aggregation": "equal mean over the 40 low layers of per-layer relative defects; report layer/tail strata separately",
+    "support": "at least4 of5 source differences nonpositive and source median strictly negative",
+    "counterevidence": "at least4 of5 source differences nonnegative and source median strictly positive",
+    "otherwise": "MIXED",
+    "two_codec_contrasts_kept_separate": true,
+    "codec_reconstruction_energy_alone_establishes_video_quality": false
+  },
+  "native40_direction_mechanism": {
+    "teacher_steps": [6, 21, 32],
+    "history_owners": ["n40_flow_hold_s18", "n40_flow_vgen_s18", "n40_flow_scalar_s18", "n40_flow_ms_r2_s18"],
+    "same_window_predictors": ["hold", "velocity_generator_reference", "scalar_input_response_control", "input_multisecant_rank2"],
+    "teacher_windows": 60,
+    "additional_native_CFG_branch_calls": 120,
+    "within_source_aggregation": "equal mean over all4 owners and all3 steps, 12 matched windows per predictor",
+    "ratio": "(source_mean_MS_relativeL2 + 1e-12)/(source_mean_control_relativeL2 + 1e-12)",
+    "screen_support": "for each of vgen and scalar: at least4 of5 source ratios below1 and median of5 ratios at most0.90",
+    "any_missing_window": "INCONCLUSIVE; no silent owner/time reweighting",
+    "own_trajectory_error_without_cross_replay_establishes_direction_mechanism": false
+  },
+  "conditional_activation": {
+    "n40_layer_w8_host": "W4 five-source quality PASS, lifecycle and teacher counts PASS, actual host/staging capacity PASS; no additional user confirmation implied",
+    "n40_flow_ms_r3_s18": "S18 MS quality PASS and same-window direction mechanism SCREEN_SUPPORT; frozen rank change only",
+    "n40_flow_ms_r2_s14_and_vgen_s14": "same prior gate; execute both pressure arms as a pair",
+    "d4_c64_decoded_tail": "RESERVED_NOT_INSTANTIATED: freeze optimizer, deployment rounding and CAL-only acceptance first"
+  },
+  "timing": {
+    "activation": "family five-source quality/identity screen PASS",
+    "first_stage": "one fresh candidate/reference full-request pair per source on same allocation; AB/BA alternate by frozen source order",
+    "contender_repeat": "two further pairs per source only for a chosen contender; balanced reversed order; aggregate repeats within source before five-source reporting",
+    "additional_requests_not_canonical_quality_videos": true,
+    "primary": "geometric mean across sources of reference warm full-request seconds divided by candidate seconds",
+    "warm_boundary": "synchronized entry before full generation request through VAE decode and video serialization; model-load and warmup excluded and separately reported; final diagnostic latent dump outside",
+    "cold_report": "model load, asset load, JIT/warmup, codec compilation and CAL acquisition recorded separately with reuse count",
+    "gpu_steps": "synchronized complete denoiser-step event sum, separate from full-request wall",
+    "memory": "max allocated and reserved GPU bytes after baseline reset, owned cache bytes, total host/pinned bytes, transfer bytes and temporary workspaces; clean full request only",
+    "speed_route_threshold": "paired geometric mean warm wall speedup at least1.05 after quality PASS",
+    "memory_route_threshold": "at least5GiB maximum GPU allocated reduction with warm wall speedup at least0.98 after quality PASS; report as memory tradeoff",
+    "prefix_fork_or_trace_capture_is_official_latency_or_peak_memory": false,
+    "old_archive_time_is_new_paired_time": false
+  },
+  "promotion": "No automatic frozen-method promotion or heldout/generalization claim from this five-source suite. Preserve all five rows, failed families and actual cost ledgers."
+}

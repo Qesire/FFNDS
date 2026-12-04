@@ -1,0 +1,74 @@
+{
+  "family_id": "d4_c64_sidecar",
+  "model_namespace": "d4",
+  "role": "candidate",
+  "phase": "D1",
+  "tier": "core",
+  "quality_videos": 5,
+  "source_ids": [
+    "vbi_0632",
+    "vbi_0016",
+    "vbi_1095",
+    "vbi_0440",
+    "vbi_0616"
+  ],
+  "seed": 42,
+  "recipe": {
+    "model_binding": "current frozen D4 HHLL original P64 centered+BF16 wide8192",
+    "ffn": "frozen BF16 wide8192",
+    "high_attention": "frozen OUT-ABS",
+    "low_attention": "mass-centered OUT-D C-only codec",
+    "A31_dtype": "BF16",
+    "rho_dtype": "FP32",
+    "rho_semantics": "frozen signed field and original fallback",
+    "native_P_teacher": "unchanged full-key native P64",
+    "P_overwrite": true,
+    "alpha": 6.4,
+    "intercept_penalized": true,
+    "new_graph_optimizations": false,
+    "native_anchor_steps": [
+      0,
+      2
+    ],
+    "hit_steps": [
+      1,
+      3
+    ],
+    "new_C_encoding_step": 2,
+    "new_C_hit_step": 3,
+    "codec": "c_rank64_bf16",
+    "probe_base_policy": "exact_C_P",
+    "dynamic_exact_C_P_sidecar": true,
+    "encoder_asset": "cal_c128_raw_svd64",
+    "C_main_code_bytes_per_token_head": 128,
+    "int8_recipe": null,
+    "codec_arithmetic": {
+      "c64": "same frozen BF16 basis bits; FP32 accumulation for C@B and code@B.T with TF32 disabled; code and reconstructed C rounded RNE to BF16",
+      "int8": "anchor BF16 C converted to FP32; FP32 full-group max/127; RNE signed INT8; FP32 code*scale then RNE to BF16",
+      "readout": "reconstructed BF16 C enters unchanged frozen readout arithmetic; exact sidecar is original BF16 C_P"
+    },
+    "runtime_policy": "preserve frozen graph; no combined_graph or staged rewrite",
+    "execution_contract_sha256": "5273cb3c1e8eca3f77c47f7f9a7937045a23d40bdaeaec6f0589dbe20c1d843d",
+    "sidecar_layout": "natural production layout; report 0.024414GiB exact-P sidecar explicitly"
+  },
+  "recipe_sha256": "15e1549e999bd69eda6042a42428cc0e5322a358984fac77f916bb9da3939a3c",
+  "asset_requires": [
+    "d4_model_binding",
+    "d4_frozen_cal",
+    "adapter:d4_codec",
+    "acceptance:d4_codec",
+    "d4_c64_basis"
+  ],
+  "archive_reuse": false,
+  "reference_family": "d4_frozen_reference",
+  "required_families": [],
+  "runtime_status": "IMPLEMENTATION_OR_EXECUTION_BINDING_REQUIRED",
+  "runner_contract": "D4_C_ONLY_CODEC_FAMILY_V1",
+  "prefix_fork_eligible": true,
+  "diagnostic_kind": "same frozen current-input P64+H448 windows; codec/observation contrasts before and after actual block tail",
+  "diagnostic_requires": [
+    "capture:d4_dev_panels",
+    "adapter:d4_codec",
+    "d4_c64_basis"
+  ]
+}

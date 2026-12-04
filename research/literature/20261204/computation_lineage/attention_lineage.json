@@ -1,0 +1,3276 @@
+{
+  "schema": "ffnds.attention.mechanism-lineage.v1",
+  "created": "2026-12-04",
+  "source_commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+  "coverage": {
+    "focal_papers": 25,
+    "supporting_partial_papers": 2,
+    "internal_project_maps": 1,
+    "performed_new_benchmarks": false
+  },
+  "evidence_policy": [
+    "论文事实来自既有锁版本原文审计；本次推导另有status，不伪称作者结论。",
+    "paper_explicit_component/extension/backend/comparison分别记录；mechanism_analogy不是历史优先权关系。",
+    "所有加速及质量仍连接原结果账本、原配置与paper version；本文件不重排论文排行榜。",
+    "Token2Tile复用字段未充分证实；明确保留NR。"
+  ],
+  "axis_conventions": {
+    "b": "batch/video",
+    "s": "denoising step，与frame不同",
+    "ell": "transformer layer",
+    "h": "attention head",
+    "i,j": "query/key时空token，可分解为frame与二维patch",
+    "a": "head value channel",
+    "c": "model residual channel",
+    "O": "Wo之前head output",
+    "Z": "本文件通常softmax分母；J11原文Z为选区输出，见局部定义"
+  },
+  "graph_anchors": [
+    {
+      "id": "attn.input",
+      "meaning": "当前块输入经norm1与时间调制",
+      "tensor_or_index": "B,N,D"
+    },
+    {
+      "id": "attn.qkv",
+      "meaning": "Q/K/V线性投影",
+      "tensor_or_index": "B,H,N,d"
+    },
+    {
+      "id": "attn.qk_norm_rope",
+      "meaning": "Q/K归一化后RoPE",
+      "tensor_or_index": "B,H,N,d"
+    },
+    {
+      "id": "attn.logits",
+      "meaning": "scaled QK^T及允许的logit变换",
+      "tensor_or_index": "B,H,Nq,Nk；可分tile形成"
+    },
+    {
+      "id": "attn.support",
+      "meaning": "决定query-key对的exact支持与近似支持",
+      "tensor_or_index": "索引/掩码/预算；不是天然独立于补偿"
+    },
+    {
+      "id": "attn.softmax_mass",
+      "meaning": "指数权重与softmax分母Z",
+      "tensor_or_index": "B,H,Nq"
+    },
+    {
+      "id": "attn.value_sum",
+      "meaning": "加权value分子N",
+      "tensor_or_index": "B,H,Nq,dv"
+    },
+    {
+      "id": "attn.head_output",
+      "meaning": "归一化/补偿后的逐头响应O",
+      "tensor_or_index": "B,H,Nq,dv"
+    },
+    {
+      "id": "attn.output_projection",
+      "meaning": "拼头与Wo投影",
+      "tensor_or_index": "B,N,D"
+    },
+    {
+      "id": "block.gate_residual",
+      "meaning": "gate_msa与第一残差相加",
+      "tensor_or_index": "B,N,D"
+    },
+    {
+      "id": "block.cross_attention",
+      "meaning": "norm3与交叉注意力及其残差",
+      "tensor_or_index": "B,N,D"
+    },
+    {
+      "id": "ffn.input",
+      "meaning": "norm2与FFN时间调制后的真实U",
+      "tensor_or_index": "B,N,D"
+    },
+    {
+      "id": "schedule.step",
+      "meaning": "去噪步/专家/采样轨迹",
+      "tensor_or_index": "timestep/expert index"
+    },
+    {
+      "id": "runtime.layout",
+      "meaning": "排列、tile与内存数据流",
+      "tensor_or_index": "index layout/strides"
+    },
+    {
+      "id": "runtime.rank_schedule",
+      "meaning": "SP通信、head迁移与关键路径",
+      "tensor_or_index": "rank/head/task"
+    },
+    {
+      "id": "training.objective",
+      "meaning": "离线适配/蒸馏/校准目标",
+      "tensor_or_index": "parameters / datasets / losses"
+    },
+    {
+      "id": "attn.weight_operator",
+      "meaning": "归一化attention权重矩阵或其不物化的结构表示",
+      "tensor_or_index": "A=softmax(logits) 或结构因子"
+    },
+    {
+      "id": "module.frame_selection",
+      "meaning": "模块调用边界选择anchor frames；不能自动等同key support",
+      "tensor_or_index": "frame index set"
+    },
+    {
+      "id": "module.frame_output_interpolation",
+      "meaning": "在所替换模块的输出边界做跨帧latent-feature插值；具体边界随包装模块而定",
+      "tensor_or_index": "frame×spatial×feature"
+    }
+  ],
+  "legacy_graph_crosswalk": [
+    {
+      "old": "T10/G17",
+      "new": "block.cross_attention",
+      "relation": "neighbor_interface_not_equivalence",
+      "warning": "旧G17为cross-attn residual update，不作为self-attn算子锚点。"
+    },
+    {
+      "old": "T08/F12",
+      "new": "block.gate_residual",
+      "relation": "coarse_boundary"
+    },
+    {
+      "old": "T09/F13",
+      "new": "ffn.input",
+      "relation": "downstream_flow"
+    },
+    {
+      "old": "T02/G02",
+      "new": "schedule.step",
+      "relation": "expert_step_schedule"
+    },
+    {
+      "old": "T13/P12",
+      "new": "runtime.layout",
+      "relation": "kernel_cost_overlay"
+    },
+    {
+      "old": "T14/G21",
+      "new": "training.objective",
+      "relation": "architecture_training_overlay"
+    },
+    {
+      "old": "T16/P20",
+      "new": "training.objective",
+      "relation": "calibration_overlay"
+    }
+  ],
+  "properties": [
+    {
+      "id": "P_mass",
+      "definition": "注意力概率质量集中于少量键/块"
+    },
+    {
+      "id": "P_spatial",
+      "definition": "视频时空邻域或轴向关系可压缩"
+    },
+    {
+      "id": "P_semantic",
+      "definition": "Q/K语义簇具有可用于路由/矩估计的同质性"
+    },
+    {
+      "id": "P_logit_rank",
+      "definition": "QK双线性logit可在低维空间近似"
+    },
+    {
+      "id": "P_tail_moment",
+      "definition": "尾部指数权重及value作用可由低阶统计近似"
+    },
+    {
+      "id": "P_residual",
+      "definition": "稀疏输出的当前残差可从有限观测推广"
+    },
+    {
+      "id": "P_temporal",
+      "definition": "相邻去噪步的支持/结构/作用具有不同程度稳定性"
+    },
+    {
+      "id": "P_heterogeneity",
+      "definition": "头、层、时间段的敏感度和工作量异质"
+    },
+    {
+      "id": "P_precision",
+      "definition": "运算对可控量化误差具有经验容忍性"
+    },
+    {
+      "id": "P_factor",
+      "definition": "稠密注意力矩阵可用结构因子表达"
+    },
+    {
+      "id": "P_hardware",
+      "definition": "规则tile、片上复用、rank均衡决定可兑现速度"
+    },
+    {
+      "id": "P_trajectory",
+      "definition": "单步误差与终端任务损失之间存在传播增益及耦合"
+    },
+    {
+      "id": "P_adaptation",
+      "definition": "权重适配能补偿替换算子的系统偏差"
+    },
+    {
+      "id": "P_frame_continuity",
+      "definition": "相邻视频frame的模块输出具有可用于插值的连续性；不是去噪step缓存稳定性"
+    }
+  ],
+  "observable_features": [
+    {
+      "id": "F_mean_qk",
+      "definition": "分块/立方体的Q/K均值"
+    },
+    {
+      "id": "F_tripool",
+      "definition": "Avg/Max/Min拼接及可学习投影"
+    },
+    {
+      "id": "F_cluster",
+      "definition": "当前Q/K簇中心、归属及簇大小"
+    },
+    {
+      "id": "F_logit_projection",
+      "definition": "当前Q/K上拟合的低秩双线性logit特征"
+    },
+    {
+      "id": "F_value_stats",
+      "definition": "当前value均值、和、尺度及簇计数"
+    },
+    {
+      "id": "F_covariance",
+      "definition": "块内或全局一阶/协方差统计"
+    },
+    {
+      "id": "F_probe",
+      "definition": "当前少量query的全键dense输出"
+    },
+    {
+      "id": "F_qk_drift",
+      "definition": "当前与最近刷新锚点的池化Q/K漂移"
+    },
+    {
+      "id": "F_historical_tail",
+      "definition": "历史遗漏质量、标准化尾部与设计矩阵"
+    },
+    {
+      "id": "F_velocity_error",
+      "definition": "单次网络输出velocity的误差或频谱误差"
+    },
+    {
+      "id": "F_terminal_error",
+      "definition": "终端latent或解码pixel的干预误差"
+    },
+    {
+      "id": "F_workload",
+      "definition": "物化mask的每头工作量与rank关键路径"
+    },
+    {
+      "id": "F_latency",
+      "definition": "设备、长度和算子配置绑定的实测延迟表"
+    },
+    {
+      "id": "F_scale",
+      "definition": "量化scale、amax与分组/缩放状态"
+    },
+    {
+      "id": "F_position",
+      "definition": "三维位置、旋转位置编码及空间布局"
+    },
+    {
+      "id": "F_dense_teacher",
+      "definition": "训练期dense attention或dense velocity教师"
+    },
+    {
+      "id": "F_noise",
+      "definition": "采样噪声时刻与区段边界"
+    }
+  ],
+  "methods": [
+    {
+      "id": "L27",
+      "name": "SLA",
+      "arxiv_id": "2509.24006",
+      "source_version": "2509.24006v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_tail_moment",
+        "P_adaptation",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_mean_qk",
+        "F_dense_teacher"
+      ],
+      "decision_time": "每次attention路由；离线/训练期拟合替换权重",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "均值池化块打分；重要块稀疏softmax，边缘块线性支路，极小块跳过"
+        },
+        {
+          "node": "attn.head_output",
+          "operation": "稀疏与线性输出融合"
+        },
+        {
+          "node": "training.objective",
+          "operation": "输出投影训练及模型稀疏适配"
+        }
+      ],
+      "compensation": "学习的线性attention支路；不预设等于真实遗漏概率质量或严格的N/Z尾项",
+      "training": "训练输出投影并微调模型",
+      "additional_state": "池化Q/K、路由、线性支路统计及训练参数",
+      "additional_cost": "路由、线性支路、额外融合；速度必须包括这些成本",
+      "error_target_and_downstream_interface": "训练对替换输出及整网质量适配；返回Wo之前的head输出",
+      "scope_cautions": "固定权重截断误差恒等式不能直接解释训练后与原模型的全部差异。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2509.24006v2",
+        "canonical_version_url": "https://arxiv.org/abs/2509.24006v2",
+        "source_locators": [
+          "§4–6",
+          "§6"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2509.24006",
+        "mechanism_field": "均值池化分块路由；关键块稀疏softmax，边缘块线性注意力，极小块跳过；训练输出投影并微调整体模型。",
+        "source_sha256": "4f8a8171ddd8c6c0477365a495dbac197442afaf73968425d2ee40b46fed1952"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L27"
+        },
+        "result_ids": [
+          "train_2509.24006_01_baseline",
+          "train_2509.24006_01_method"
+        ],
+        "config_ids": [
+          "train_2509.24006_01"
+        ],
+        "source_tables": [
+          "Table1; §6.3 Fig6"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L111",
+      "name": "SLA2",
+      "arxiv_id": "2602.12675",
+      "source_version": "2602.12675v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_tail_moment",
+        "P_adaptation",
+        "P_precision"
+      ],
+      "observable_features": [
+        "F_mean_qk",
+        "F_dense_teacher",
+        "F_scale"
+      ],
+      "decision_time": "训练初始化SoftTop-k；推理hard Top-k与逐query混合",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "学习块路由"
+        },
+        {
+          "node": "attn.softmax_mass",
+          "operation": "稀疏支路归一化及QAT数值路径"
+        },
+        {
+          "node": "attn.head_output",
+          "operation": "逐query alpha混合稀疏/线性支路"
+        },
+        {
+          "node": "training.objective",
+          "operation": "路由学习与量化感知适配"
+        }
+      ],
+      "compensation": "学习的线性支路与alpha；alpha不自动具有遗漏mass解释",
+      "training": "可学习路由、混合和QAT；需训练",
+      "additional_state": "路由器参数、alpha、量化scale",
+      "additional_cost": "投影路由、双支路、低比特转换",
+      "error_target_and_downstream_interface": "学习目标修复整体替换；输出误差经Wo/gate传播",
+      "scope_cautions": "部署不是SoftTop-k；kernel加速与端到端不同。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2602.12675v2",
+        "canonical_version_url": "https://arxiv.org/abs/2602.12675v2",
+        "source_locators": [
+          "摘要/§9.3",
+          "§4/6"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2602.12675",
+        "mechanism_field": "可学习块路由：训练初始化用SoftTop-k，部署hard Top-k；逐query混合系数alpha校正稀疏归一化；稀疏支路QAT低比特。",
+        "source_sha256": "5da6f0a5c272c657208f0a5000ba9f4bb5b7c2244625adfe1204d261636b76f9"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L111"
+        },
+        "result_ids": [
+          "train_2602.12675_01_baseline",
+          "train_2602.12675_01_method",
+          "train_2602.12675_02_baseline",
+          "train_2602.12675_02_method"
+        ],
+        "config_ids": [
+          "train_2602.12675_01",
+          "train_2602.12675_02"
+        ],
+        "source_tables": [
+          "Table1; Fig5; §9.3"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L112",
+      "name": "TurboDiffusion",
+      "arxiv_id": "2512.16093",
+      "source_version": "2512.16093v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_adaptation",
+        "P_precision",
+        "P_hardware",
+        "P_trajectory"
+      ],
+      "observable_features": [
+        "F_scale",
+        "F_noise",
+        "F_dense_teacher"
+      ],
+      "decision_time": "离线SLA适配与rCM蒸馏；运行时低比特与少步",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "SLA稀疏支持"
+        },
+        {
+          "node": "attn.head_output",
+          "operation": "SageAttention2++与SLA组成SageSLA"
+        },
+        {
+          "node": "attn.qkv",
+          "operation": "INT8线性层影响投影"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "rCM减少调用次数"
+        },
+        {
+          "node": "runtime.layout",
+          "operation": "融合与W8A8块线性层"
+        }
+      ],
+      "compensation": "继承SLA支路；另有轨迹权重蒸馏，不能拆成纯attention近似",
+      "training": "SLA训练、rCM步数蒸馏与量化组合",
+      "additional_state": "低比特权重/scale、蒸馏权重",
+      "additional_cost": "适配/蒸馏离线成本；推理转换融合、模型调度",
+      "error_target_and_downstream_interface": "多处干预最终去噪输出；注意力速度不能独立归因整段总加速",
+      "scope_cautions": "原文用SLA和SageAttention2++，不替换成SLA2/SageAttention3；主性能3步。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2512.16093v1",
+        "canonical_version_url": "https://arxiv.org/abs/2512.16093v1",
+        "source_locators": [
+          "§1.1–2.2",
+          "§1.1"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2512.16093",
+        "mechanism_field": "SageAttention2++叠加SLA得到SageSLA；rCM蒸馏权重增量合并；INT8 W8A8 128×128块线性层量化及系统优化。",
+        "source_sha256": "82d61194088bc4dc2ea99d0cfec4cef8315891d5512ebfbebf0362e4a072dd3d"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L112"
+        },
+        "result_ids": [
+          "train_2512.16093_01_baseline",
+          "train_2512.16093_01_method",
+          "train_2512.16093_02_baseline",
+          "train_2512.16093_02_method"
+        ],
+        "config_ids": [
+          "train_2512.16093_01",
+          "train_2512.16093_02"
+        ],
+        "source_tables": [
+          "Fig1; §2.1–2.2",
+          "Fig2"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L113",
+      "name": "SpargeAttention2",
+      "arxiv_id": "2602.13515",
+      "source_version": "2602.13515v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_adaptation",
+        "P_heterogeneity"
+      ],
+      "observable_features": [
+        "F_mean_qk",
+        "F_dense_teacher"
+      ],
+      "decision_time": "当前输入混合Top-k/Top-p；离线velocity蒸馏",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "Top-k下限与Top-p质量覆盖联合"
+        },
+        {
+          "node": "training.objective",
+          "operation": "dense teacher同噪声velocity对齐"
+        }
+      ],
+      "compensation": "主要通过训练补偿稀疏误差；未据审计添加独立尾部估计器",
+      "training": "需稀疏注意力训练；velocity蒸馏不等于少步蒸馏",
+      "additional_state": "块mask、训练权重",
+      "additional_cost": "选择与稀疏核；微调成本另计",
+      "error_target_and_downstream_interface": "单次整网velocity监督，非终端latent或逐片运动方向保证",
+      "scope_cautions": "velocity distillation不意味着减少采样步数。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2602.13515v2",
+        "canonical_version_url": "https://arxiv.org/abs/2602.13515v2",
+        "source_locators": [
+          "§4",
+          "§5"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2602.13515",
+        "mechanism_field": "Top-k保底与Top-p覆盖联合掩码；可训练稀疏算子；以dense teacher速度场作蒸馏目标。",
+        "source_sha256": "c6ae7cf105a4e8ca4f4e6cbb65db66aa9ec8132d1884e6b482840ad75022960c"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L113"
+        },
+        "result_ids": [
+          "train_2602.13515_01_baseline",
+          "train_2602.13515_01_method",
+          "train_2602.13515_02_baseline",
+          "train_2602.13515_02_method"
+        ],
+        "config_ids": [
+          "train_2602.13515_01",
+          "train_2602.13515_02"
+        ],
+        "source_tables": [
+          "Table4/5"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L114",
+      "name": "SageAttention3",
+      "arxiv_id": "2505.11594",
+      "source_version": "2505.11594v3",
+      "scope_role": "focal",
+      "properties": [
+        "P_precision",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_scale"
+      ],
+      "decision_time": "每次kernel的microscaling和P缩放",
+      "interventions": [
+        {
+          "node": "attn.logits",
+          "operation": "FP4 QK计算"
+        },
+        {
+          "node": "attn.weight_operator",
+          "operation": "P两级缩放的数值路径；不据此声称单独控制全行概率质量"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "低比特PV计算"
+        },
+        {
+          "node": "runtime.layout",
+          "operation": "tensorcore友好的microblock执行"
+        }
+      ],
+      "compensation": "通过缩放/数值设计抑制量化误差；保留dense支持",
+      "training": "FP4推理免训练；SageBwd训练研究另列",
+      "additional_state": "scale及microblock数值状态",
+      "additional_cost": "量化、反量化、scale reduction；低比特tensorcore",
+      "error_target_and_downstream_interface": "同输入dense attention数值误差与模型质量；无硬删key支持",
+      "scope_cautions": "免训练FP4推理与SageBwd训练探索分开；不同GPU/PV精度不可并组。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2505.11594v3",
+        "canonical_version_url": "https://arxiv.org/abs/2505.11594v3",
+        "source_locators": [
+          "会议记录",
+          "§3/4"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2505.11594",
+        "mechanism_field": "推理采用FP4 microscaling及P的两级缩放；另一部分SageBwd探索INT8前后向训练。推理FP4本身为即插即用低比特稠密注意力。",
+        "source_sha256": "96e74ee46829100afead8fe0e31465b368eed0059cc081f211076070c3603ad6"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L114"
+        },
+        "result_ids": [
+          "train_2505.11594_01_baseline",
+          "train_2505.11594_01_method",
+          "train_2505.11594_02_baseline",
+          "train_2505.11594_02_method"
+        ],
+        "config_ids": [
+          "train_2505.11594_01",
+          "train_2505.11594_02"
+        ],
+        "source_tables": [
+          "Table2 and Table4; evaluator definitions AppendixA.3"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L115",
+      "name": "VSA",
+      "arxiv_id": "2505.13389",
+      "source_version": "2505.13389v5",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_spatial",
+        "P_tail_moment",
+        "P_adaptation",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_mean_qk",
+        "F_position",
+        "F_dense_teacher"
+      ],
+      "decision_time": "当前cube粗attention路由；训练稀疏适配",
+      "interventions": [
+        {
+          "node": "runtime.layout",
+          "operation": "视频三维cube划分"
+        },
+        {
+          "node": "attn.support",
+          "operation": "粗attention选择细粒度块"
+        },
+        {
+          "node": "attn.head_output",
+          "operation": "粗支路输出门控融合细支路"
+        },
+        {
+          "node": "training.objective",
+          "operation": "普通适配或v5 Sparse-Distill"
+        }
+      ],
+      "compensation": "粗attention不只是selector，也是输出补偿支路",
+      "training": "微调；v5另含Sparse-Distill",
+      "additional_state": "cube pooling、coarse output、gate参数",
+      "additional_cost": "粗/细双阶段、门控；训练另计",
+      "error_target_and_downstream_interface": "共同适配后的head输出；细mask召回不能概括全部输出作用",
+      "scope_cautions": "v5含DMD2学生的Sparse-Distill，不与普通多步VSA表混配。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2505.13389v5",
+        "canonical_version_url": "https://arxiv.org/abs/2505.13389v5",
+        "source_locators": [
+          "§2/3.3",
+          "版本历史"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2505.13389",
+        "mechanism_field": "3D cube粗粒度注意力选块+细粒度块稀疏；粗分支输出通过门控参与最终输出。v5补Sparse-Distill，将VSA放入DMD2学生。",
+        "source_sha256": "4c91902f04fa9327125b607ad9cc2d0c6b023b1f55f60e6dbfa595a5221337c9"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L115"
+        },
+        "result_ids": [
+          "train_2505.13389_01_baseline",
+          "train_2505.13389_01_method",
+          "train_2505.13389_02_baseline",
+          "train_2505.13389_02_method",
+          "train_2505.13389_03_baseline",
+          "train_2505.13389_03_method",
+          "train_2505.13389_04_baseline",
+          "train_2505.13389_04_method",
+          "train_2505.13389_05_baseline",
+          "train_2505.13389_05_method"
+        ],
+        "config_ids": [
+          "train_2505.13389_01",
+          "train_2505.13389_02",
+          "train_2505.13389_03",
+          "train_2505.13389_04",
+          "train_2505.13389_05"
+        ],
+        "source_tables": [
+          "v5 Fig3(a); §3.3",
+          "摘要; §3.3/Fig3(b)",
+          "§3.3/C.6",
+          "Fig3(b) bottom; C.6",
+          "Fig3(b) top"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L116",
+      "name": "SparkDiffusion",
+      "arxiv_id": "2609.23153",
+      "source_version": "2609.23153v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_tail_moment",
+        "P_adaptation",
+        "P_precision",
+        "P_trajectory"
+      ],
+      "observable_features": [
+        "F_noise",
+        "F_dense_teacher",
+        "F_scale",
+        "F_position"
+      ],
+      "decision_time": "短稀疏预热后按噪声区段蒸馏；运行期FP8融合",
+      "interventions": [
+        {
+          "node": "attn.head_output",
+          "operation": "RoLA补偿稀疏attention"
+        },
+        {
+          "node": "training.objective",
+          "operation": "CrossDistill PCM/DMD分区"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "部署少步轨迹"
+        },
+        {
+          "node": "attn.qkv",
+          "operation": "FP8线性层"
+        },
+        {
+          "node": "runtime.layout",
+          "operation": "融合kernel"
+        }
+      ],
+      "compensation": "RoLA线性支路与轨迹训练同时作用",
+      "training": "稀疏训练、CrossDistill少步蒸馏与FP8组合",
+      "additional_state": "RoLA统计、低比特scale、蒸馏权重",
+      "additional_cost": "支路/量化/融合运行成本与离线训练",
+      "error_target_and_downstream_interface": "论文观察step-local目标与终端漂移可能分离；完整框架质量需配同一checkpoint",
+      "scope_cautions": "整体极值由调用次数、稀疏、低比特共同贡献。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2609.23153v2",
+        "canonical_version_url": "https://arxiv.org/abs/2609.23153v2",
+        "source_locators": [
+          "Table2; §1 footnote1; §5.1",
+          "§3",
+          "官方README"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2609.23153",
+        "mechanism_field": "RoLA补偿稀疏短预热、按噪声轴划分PCM/DMD的CrossDistill、FP8 W8A8和融合核。",
+        "source_sha256": "2b62575255ff1ad40d6f9bbcf5cef72a648291cf38d59a399f9f8c17d51f54ff"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L116"
+        },
+        "result_ids": [
+          "train_2609.23153_01_baseline",
+          "train_2609.23153_01_method",
+          "train_2609.23153_02_baseline",
+          "train_2609.23153_02_method",
+          "train_2609.23153_03_baseline",
+          "train_2609.23153_03_method",
+          "train_2609.23153_04_baseline",
+          "train_2609.23153_04_method",
+          "train_2609.23153_05_baseline",
+          "train_2609.23153_05_method"
+        ],
+        "config_ids": [
+          "train_2609.23153_01",
+          "train_2609.23153_02",
+          "train_2609.23153_03",
+          "train_2609.23153_04",
+          "train_2609.23153_05"
+        ],
+        "source_tables": [
+          "Table2"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L117",
+      "name": "RoLA",
+      "arxiv_id": "2609.06712",
+      "source_version": "2609.06712v3",
+      "scope_role": "focal",
+      "properties": [
+        "P_logit_rank",
+        "P_tail_moment",
+        "P_adaptation",
+        "P_spatial"
+      ],
+      "observable_features": [
+        "F_position",
+        "F_value_stats",
+        "F_dense_teacher"
+      ],
+      "decision_time": "每次attention构造低秩特征；离线适配",
+      "interventions": [
+        {
+          "node": "attn.qk_norm_rope",
+          "operation": "新线性支路先非线性特征再截断RoPE"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "跨query复用全局K_phi^T V摘要"
+        },
+        {
+          "node": "attn.head_output",
+          "operation": "RMSNorm和门控融合稀疏支路"
+        }
+      ],
+      "compensation": "带旋转位置的学习低秩线性attention；不是概率mass形式的严格尾积分",
+      "training": "可学习低秩补偿与稀疏训练",
+      "additional_state": "当前调用的全局K_phi^T V；特征投影/gate参数",
+      "additional_cost": "低秩映射、摘要、全query读出、归一化",
+      "error_target_and_downstream_interface": "输出补偿经模型适配有效；特征RoPE顺序影响表达能力",
+      "scope_cautions": "全局摘要共享于同一次调用，不等于跨去噪步缓存；非线性与RoPE通常不交换。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2609.06712v3",
+        "canonical_version_url": "https://arxiv.org/abs/2609.06712v3",
+        "source_locators": [
+          "§4",
+          "Table8"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2609.06712",
+        "mechanism_field": "先非线性低秩映射，再在低秩特征外施加截断预训练RoPE；可复用全局K^TV摘要，RMSNorm和门控融合稀疏支路。",
+        "source_sha256": "1d6c00c4220e3889926a4d00744b77ea01577c3aeadb5035ad314070696e9ba0"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L117"
+        },
+        "result_ids": [
+          "train_2609.06712_01_baseline",
+          "train_2609.06712_01_method",
+          "train_2609.06712_02_baseline",
+          "train_2609.06712_02_method",
+          "train_2609.06712_03_baseline",
+          "train_2609.06712_03_method"
+        ],
+        "config_ids": [
+          "train_2609.06712_01",
+          "train_2609.06712_02",
+          "train_2609.06712_03"
+        ],
+        "source_tables": [
+          "Table4/7"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L118",
+      "name": "CrossDistill",
+      "arxiv_id": "2609.14725",
+      "source_version": "2609.14725v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_trajectory",
+        "P_adaptation"
+      ],
+      "observable_features": [
+        "F_noise",
+        "F_dense_teacher"
+      ],
+      "decision_time": "离线按noise区段与crosspoint组织训练",
+      "interventions": [
+        {
+          "node": "training.objective",
+          "operation": "高噪PCM轨迹保持与低噪DMD分布匹配耦合"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "规定少步轨迹"
+        }
+      ],
+      "compensation": "训练目标及采样轨迹层的修正；不直接选择attention支持",
+      "training": "PCM与DMD结合的少步蒸馏",
+      "additional_state": "学生/教师参数与训练状态",
+      "additional_cost": "训练资源、推理NFE；独立论文wall-clock主表NR",
+      "error_target_and_downstream_interface": "轨迹保持、分布质量和多样性；不能退化成某层L2指标",
+      "scope_cautions": "在注意力谱系中是外层适配节点，不是注意力内部尾部算法。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2609.14725v2",
+        "canonical_version_url": "https://arxiv.org/abs/2609.14725v2",
+        "source_locators": [
+          "§3.1"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2609.14725",
+        "mechanism_field": "高噪段轨迹保持PCM，低噪段分布匹配DMD；在crosspoint耦合，而非简单全时间混合两种loss。",
+        "source_sha256": "d707bd9c654bff226aec59cf623a7bc668831e9283f0d1d2e13497d6f725760a"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L118"
+        },
+        "result_ids": [
+          "train_2609.14725_01_baseline",
+          "train_2609.14725_01_method",
+          "train_2609.14725_02_baseline",
+          "train_2609.14725_02_method"
+        ],
+        "config_ids": [
+          "train_2609.14725_01",
+          "train_2609.14725_02"
+        ],
+        "source_tables": [
+          "Table1"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L119",
+      "name": "JetDiffusion",
+      "arxiv_id": "2611.33268",
+      "source_version": "2611.33268v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_spatial",
+        "P_mass",
+        "P_precision",
+        "P_adaptation",
+        "P_trajectory"
+      ],
+      "observable_features": [
+        "F_mean_qk",
+        "F_position",
+        "F_scale",
+        "F_dense_teacher",
+        "F_noise"
+      ],
+      "decision_time": "分阶段训练；每次cube选块与NVFP4核；3步部署",
+      "interventions": [
+        {
+          "node": "runtime.layout",
+          "operation": "VSA式cube结构与NVFP4 tile"
+        },
+        {
+          "node": "attn.support",
+          "operation": "cube选择稀疏支持"
+        },
+        {
+          "node": "attn.logits",
+          "operation": "NVFP4 QK数值路径"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "设备绑定的PV精度"
+        },
+        {
+          "node": "training.objective",
+          "operation": "重建、ODE初始化/正则、DMD"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "少步调用"
+        }
+      ],
+      "compensation": "训练适配联合低比特稀疏误差；不得凭VSA式selector推定完整继承VSA粗输出分支",
+      "training": "重建预热、ODE初始化、DMD及NVFP4训练/量化组合",
+      "additional_state": "NVFP4状态、路由、蒸馏权重",
+      "additional_cost": "selector、稀疏低比特核、线性层、解码器成本",
+      "error_target_and_downstream_interface": "整套部署质量依赖采样步数与解码器匹配；不可用最快变体配另一表质量",
+      "scope_cautions": "VSA式是已核机制描述；更强的历史继承需逐段原文。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2611.33268v1",
+        "canonical_version_url": "https://arxiv.org/abs/2611.33268v1",
+        "source_locators": [
+          "摘要/Table8/A.13",
+          "Table2/7/A.10"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2611.33268",
+        "mechanism_field": "VSA式cube选择+NVFP4 sparse attention；重建预热、ODE初始化并加重建正则、DMD；NVFP4线性层与3步采样。",
+        "source_sha256": "abb8b551ba810c8b2a2d9c6319c77ffb2a84a3baa459839996868a1376c37125"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L119"
+        },
+        "result_ids": [
+          "train_2611.33268_01_baseline",
+          "train_2611.33268_01_method",
+          "train_2611.33268_02_baseline",
+          "train_2611.33268_02_method",
+          "train_2611.33268_03_baseline",
+          "train_2611.33268_03_method"
+        ],
+        "config_ids": [
+          "train_2611.33268_01",
+          "train_2611.33268_02",
+          "train_2611.33268_03"
+        ],
+        "source_tables": [
+          "AppendixA.15 Table22/23",
+          "Table1; Table20"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L120",
+      "name": "MonarchRT",
+      "arxiv_id": "2602.12271",
+      "source_version": "2602.12271v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_factor",
+        "P_spatial",
+        "P_hardware",
+        "P_adaptation"
+      ],
+      "observable_features": [
+        "F_position",
+        "F_dense_teacher"
+      ],
+      "decision_time": "每次attention结构迭代拟合；可选离线微调降迭代数",
+      "interventions": [
+        {
+          "node": "attn.weight_operator",
+          "operation": "对A=softmax(QKᵀ)作3D轴对齐的Monarch结构表示；按熵变分目标交替更新L/R，不物化dense A"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "通过结构因子而非完整矩阵应用attention"
+        },
+        {
+          "node": "runtime.layout",
+          "operation": "tiled细化"
+        },
+        {
+          "node": "training.objective",
+          "operation": "可选微调使一次迭代可用"
+        }
+      ],
+      "compensation": "结构化矩阵近似覆盖dense作用，不是被丢块尾部补偿",
+      "training": "同时报告免训练迭代拟合和微调版本；两者指标分开",
+      "additional_state": "结构因子、中间张量、迭代状态",
+      "additional_cost": "拟合迭代与因子乘法；训练free和finetuned分别计",
+      "error_target_and_downstream_interface": "有效attention作用近似；完整矩阵可稠密",
+      "scope_cautions": "有效因子稀疏率不是QK支持置零率；不统一称低秩SVD。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2602.12271v1",
+        "canonical_version_url": "https://arxiv.org/abs/2602.12271v1",
+        "source_locators": [
+          "§5.1–5.2",
+          "§4; author project note",
+          "Table3/4",
+          "本次补核§2.1/2.2：A=softmax(QKᵀ)为被近似对象；§8 Algorithm1/2：L/R交替更新；Figure9"
+        ],
+        "audit_path": "research/literature/20261204/trainable_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2602.12271",
+        "mechanism_field": "按3D轴对齐的Monarch因子分解，tiled细化；既有免训练迭代拟合，也有训练后1次迭代。完整attention可保持稠密。",
+        "source_sha256": "2509ac75e0e2ce538e7751f7e73f90286bfc8625c45b19e898b286d8f022fb1b",
+        "fresh_primary_check": {
+          "url": "https://arxiv.org/html/2602.12271v1",
+          "read_scope": "attention被近似对象及因子算法；未重复实验审计"
+        }
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L120"
+        },
+        "result_ids": [
+          "train_2602.12271_01_baseline",
+          "train_2602.12271_01_method",
+          "train_2602.12271_02_baseline",
+          "train_2602.12271_02_method",
+          "train_2602.12271_03_baseline",
+          "train_2602.12271_03_method"
+        ],
+        "config_ids": [
+          "train_2602.12271_01",
+          "train_2602.12271_02",
+          "train_2602.12271_03"
+        ],
+        "source_tables": [
+          "Table1/8; author project",
+          "Table2/7",
+          "Table4"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L121",
+      "name": "FVAttn",
+      "arxiv_id": "2607.16190",
+      "source_version": "2607.16190v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_spatial",
+        "P_heterogeneity",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_mean_qk",
+        "F_position",
+        "F_workload"
+      ],
+      "decision_time": "先当前mask，再统计rank/head工作量，再迁移/填空闲",
+      "interventions": [
+        {
+          "node": "runtime.layout",
+          "operation": "Hilbert前端"
+        },
+        {
+          "node": "attn.support",
+          "operation": "Top-p+Top-k下限；SASA扩充块"
+        },
+        {
+          "node": "runtime.rank_schedule",
+          "operation": "RLB按头P2P迁移及异步重叠"
+        }
+      ],
+      "compensation": "SASA以额外exact块降低误差；RLB/Overlap主要改变执行",
+      "training": "免训练；基于现成4步LightX2V LoRA模型",
+      "additional_state": "mask、负载表、迁移任务",
+      "additional_cost": "SP通信、调度和迁移；关键路径而非平均FLOPs",
+      "error_target_and_downstream_interface": "SASA改变数学支持；其余系统阶段需分开归因",
+      "scope_cautions": "现成4步LightX2V适配权重背景；paper本身免训练。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2607.16190v1",
+        "canonical_version_url": "https://arxiv.org/abs/2607.16190v1",
+        "source_locators": [
+          "§4.1, Table1, Table4",
+          "§3.2–3.4",
+          "§4.1"
+        ],
+        "audit_path": "research/literature/20261204/systems_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2607.16190",
+        "mechanism_field": "Top-p+Top-k下限、Hilbert分块前端；当前mask物化后统计每头工作量，RLB按头P2P迁移修复多卡关键路径；SASA把非关键rank空闲时间转为补充块；异步重叠调度/迁移。",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L121"
+        },
+        "result_ids": [
+          "systems_2607.16190_Table1_I2V_001",
+          "systems_2607.16190_Table1_I2V_002",
+          "systems_2607.16190_Table1_I2V_003",
+          "systems_2607.16190_Table1_I2V_004",
+          "systems_2607.16190_Table1_I2V_005",
+          "systems_2607.16190_Table1_I2V_006",
+          "systems_2607.16190_Table1_I2V_007",
+          "systems_2607.16190_Table1_I2V_008",
+          "systems_2607.16190_Table1_I2V_009",
+          "systems_2607.16190_Table1_T2V_001",
+          "systems_2607.16190_Table1_T2V_002",
+          "systems_2607.16190_Table1_T2V_003",
+          "systems_2607.16190_Table1_T2V_004",
+          "systems_2607.16190_Table1_T2V_005",
+          "systems_2607.16190_Table2_Animate_001",
+          "systems_2607.16190_Table2_Animate_002",
+          "systems_2607.16190_Table2_Animate_003",
+          "systems_2607.16190_Table2_Animate_004",
+          "systems_2607.16190_Table2_Animate_005",
+          "systems_2607.16190_Table2_Animate_006",
+          "systems_2607.16190_Table2_Animate_007",
+          "systems_2607.16190_Table2_Animate_008",
+          "systems_2607.16190_Table2_Animate_009",
+          "systems_2607.16190_Table4_runtime_001",
+          "systems_2607.16190_Table4_runtime_002",
+          "systems_2607.16190_Table4_runtime_003",
+          "systems_2607.16190_Table4_runtime_004",
+          "systems_2607.16190_Table4_runtime_005",
+          "systems_2607.16190_Table4_runtime_006",
+          "systems_2607.16190_Table5_overheads_001",
+          "systems_2607.16190_Table5_overheads_002",
+          "systems_2607.16190_Table5_overheads_003",
+          "systems_2607.16190_Table5_overheads_004",
+          "systems_2607.16190_Table5_overheads_005",
+          "systems_2607.16190_Table5_overheads_006",
+          "systems_2607.16190_Table5_overheads_007"
+        ],
+        "config_ids": [
+          "systems_2607.16190_Table1_I2V",
+          "systems_2607.16190_Table1_T2V",
+          "systems_2607.16190_Table2_Animate",
+          "systems_2607.16190_Table4_runtime",
+          "systems_2607.16190_Table5_overheads"
+        ],
+        "source_tables": [
+          "Table1-I2V",
+          "Table1-T2V",
+          "Table2-Animate",
+          "Table4-runtime",
+          "Table5-overheads"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L26",
+      "name": "DFSAttn",
+      "arxiv_id": "2605.23445",
+      "source_version": "2605.23445v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_spatial",
+        "P_mass",
+        "P_temporal",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_mean_qk",
+        "F_position",
+        "F_noise"
+      ],
+      "decision_time": "当前层分层路由；按步预算和刷新间隔复用mask",
+      "interventions": [
+        {
+          "node": "runtime.layout",
+          "operation": "3D Hilbert一致重排"
+        },
+        {
+          "node": "attn.support",
+          "operation": "block128/subblock16层次打分与mask复用"
+        },
+        {
+          "node": "attn.qk_norm_rope",
+          "operation": "集成Sparse-VideoGen快速QK-Norm/RoPE核"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "预算递减与dense保护"
+        }
+      ],
+      "compensation": "无独立尾部输出补偿；在保留支持内计算",
+      "training": "免训练",
+      "additional_state": "缓存mask与重排索引",
+      "additional_cost": "pooling、subblock筛选、重排/逆排及刷新",
+      "error_target_and_downstream_interface": "当前QKV上的支持截断误差；历史mask额外产生陈旧支持偏差",
+      "scope_cautions": "4步附录明确禁用mask复用，不套用主多步缓存间隔。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2605.23445v1",
+        "canonical_version_url": "https://arxiv.org/abs/2605.23445v1",
+        "source_locators": [
+          "AppendixC.2 Table6",
+          "AppendixC.2",
+          "§5",
+          "Table2/Table6"
+        ],
+        "audit_path": "research/literature/20261204/systems_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2605.23445",
+        "mechanism_field": "全局3D Hilbert token重排；block128与subblock16分层打分；mask缓存与随步递减的保留预算；cross-attention保持dense。",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L26"
+        },
+        "result_ids": [
+          "systems_2605.23445_Table6_4step_001",
+          "systems_2605.23445_Table6_4step_002",
+          "systems_2605.23445_Table2_main_001",
+          "systems_2605.23445_Table2_main_002",
+          "systems_2605.23445_Table2_main_003",
+          "systems_2605.23445_Table2_main_004",
+          "systems_2605.23445_Table2_main_005",
+          "systems_2605.23445_Table2_main_006",
+          "systems_2605.23445_Table2_main_007",
+          "systems_2605.23445_Table2_main_008",
+          "systems_2605.23445_Table2_main_009",
+          "systems_2605.23445_Table2_main_010",
+          "systems_2605.23445_Table5_A100_scalability_001",
+          "systems_2605.23445_Table5_A100_scalability_002",
+          "systems_2605.23445_Table5_A100_scalability_003",
+          "systems_2605.23445_Table5_A100_scalability_004"
+        ],
+        "config_ids": [
+          "systems_2605.23445_Table2_main",
+          "systems_2605.23445_Table5_A100_scalability",
+          "systems_2605.23445_Table6_4step"
+        ],
+        "source_tables": [
+          "Table6-4step",
+          "Table2-main",
+          "Table5-A100-scalability"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L122",
+      "name": "HEART",
+      "arxiv_id": "2605.14513",
+      "source_version": "2605.14513v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_temporal",
+        "P_heterogeneity",
+        "P_trajectory"
+      ],
+      "observable_features": [
+        "F_qk_drift",
+        "F_velocity_error",
+        "F_noise"
+      ],
+      "decision_time": "离线单头扰动校准预算；运行期每头漂移触发刷新",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "TMR控制旧mask刷新；EBC分配Top-p阈值"
+        },
+        {
+          "node": "training.objective",
+          "operation": "频率加权3D-FFT velocity误差校准与ILP"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "分时间区间预算"
+        }
+      ],
+      "compensation": "改变支持预算/时效；不新增尾部value估计器",
+      "training": "免训练，离线校准+在线每头刷新",
+      "additional_state": "最近刷新池化Q/K、旧mask、静态预算",
+      "additional_cost": "漂移统计、触发路由、离线干预探针/ILP",
+      "error_target_and_downstream_interface": "单次DiT velocity频谱误差，不是runtime速度或终端latent",
+      "scope_cautions": "可基于XAttention/SVG2；head-wise目标不能独立保证运动方向。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2605.14513v2",
+        "canonical_version_url": "https://arxiv.org/abs/2605.14513v2",
+        "source_locators": [
+          "§4.3 Eq7",
+          "§4.2/§8.2"
+        ],
+        "audit_path": "research/literature/20261204/systems_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2605.14513",
+        "mechanism_field": "TMR使用mean-pooled Q/K相对最近刷新锚点的L1漂移控制每头mask复用；EBC用单头干预测得的频率加权denoising-velocity误差，离线ILP分配Top-p阈值。",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L122"
+        },
+        "result_ids": [
+          "systems_2605.14513_Table2_main_001",
+          "systems_2605.14513_Table2_main_002",
+          "systems_2605.14513_Table2_main_003",
+          "systems_2605.14513_Table2_main_004",
+          "systems_2605.14513_Table2_main_005",
+          "systems_2605.14513_Table2_main_006",
+          "systems_2605.14513_Table2_main_007",
+          "systems_2605.14513_Table2_main_008",
+          "systems_2605.14513_Table2_main_009",
+          "systems_2605.14513_Table2_main_010",
+          "systems_2605.14513_Table2_main_011",
+          "systems_2605.14513_Table2_main_012",
+          "systems_2605.14513_Table2_main_013",
+          "systems_2605.14513_Table2_main_014",
+          "systems_2605.14513_Table2_main_015",
+          "systems_2605.14513_Table2_main_016",
+          "systems_2605.14513_Table2_main_017",
+          "systems_2605.14513_Table2_main_018",
+          "systems_2605.14513_Table2_main_019",
+          "systems_2605.14513_Table2_main_020",
+          "systems_2605.14513_Table4_objective_001",
+          "systems_2605.14513_Table4_objective_002"
+        ],
+        "config_ids": [
+          "systems_2605.14513_Table2_main",
+          "systems_2605.14513_Table4_objective"
+        ],
+        "source_tables": [
+          "Table2-main",
+          "Table4-objective"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L42",
+      "name": "Veda",
+      "arxiv_id": "2605.30325",
+      "source_version": "2605.30325v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_spatial",
+        "P_heterogeneity",
+        "P_adaptation",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_tripool",
+        "F_position",
+        "F_dense_teacher"
+      ],
+      "decision_time": "离线每头tiling搜索；训练projector/backbone；运行期Top-k",
+      "interventions": [
+        {
+          "node": "runtime.layout",
+          "operation": "层/头绑定的3D tiling"
+        },
+        {
+          "node": "attn.support",
+          "operation": "TripPool→learned MLP→tile分数→Top-k"
+        },
+        {
+          "node": "training.objective",
+          "operation": "dense tile max教师的row-wise KL与稀疏微调"
+        }
+      ],
+      "compensation": "训练增强路由及backbone适配；不是免训练统计量相加",
+      "training": "需要训练。Stage1冻结backbone训练projector1000步；Stage2解冻所有参数做稀疏微调。不是免训练。",
+      "additional_state": "learned projector与tiling映射",
+      "additional_cost": "三统计量、投影、Top-k、重排；训练与校准另计",
+      "error_target_and_downstream_interface": "tile recall/attention-output误差与完整模型质量是不同层次",
+      "scope_cautions": "Avg/Max/Min为拼接；整体召回提升不能全部归因TripPool单组件。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2605.30325v1",
+        "canonical_version_url": "https://arxiv.org/abs/2605.30325v1",
+        "source_locators": [
+          "§4.1 Eq7, §5 implementation",
+          "Figure5; Table2",
+          "Eq5–6",
+          "Table1, Figure7",
+          "§5.1"
+        ],
+        "audit_path": "research/literature/20261204/systems_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2605.30325",
+        "mechanism_field": "TripPool(Avg⊕Max⊕Min)→每头可学习MLP projector→tile scores；teacher为dense attention tile最大值；row-wise KL蒸馏，top-k执行。每层每头3D tiling离线最小化attention-output误差。",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L42"
+        },
+        "result_ids": [
+          "systems_2605.30325_Figure5_001",
+          "systems_2605.30325_Figure5_002",
+          "systems_2605.30325_Table2_estimator_001",
+          "systems_2605.30325_Table2_estimator_002",
+          "systems_2605.30325_Table2_estimator_003",
+          "systems_2605.30325_Table1_quality_001",
+          "systems_2605.30325_Table1_quality_002",
+          "systems_2605.30325_Table1_quality_003",
+          "systems_2605.30325_Table1_quality_004",
+          "systems_2605.30325_Table1_quality_005",
+          "systems_2605.30325_Table1_quality_006",
+          "systems_2605.30325_Table1_quality_007",
+          "systems_2605.30325_Table1_quality_008",
+          "systems_2605.30325_Table1_quality_009",
+          "systems_2605.30325_Table1_quality_010",
+          "systems_2605.30325_Section5_2_per_layer_001",
+          "systems_2605.30325_Section5_2_per_layer_002",
+          "systems_2605.30325_Section5_2_per_layer_003",
+          "systems_2605.30325_Section5_2_per_layer_004",
+          "systems_2605.30325_Figure1_E2E_Waver12B720p241f_001",
+          "systems_2605.30325_Figure1_E2E_Waver12B720p241f_002"
+        ],
+        "config_ids": [
+          "systems_2605.30325_Figure1_E2E_Waver12B720p241f",
+          "systems_2605.30325_Figure5",
+          "systems_2605.30325_Section5_2_per_layer",
+          "systems_2605.30325_Table1_quality",
+          "systems_2605.30325_Table2_estimator"
+        ],
+        "source_tables": [
+          "Figure5",
+          "Table2-estimator",
+          "Table1-quality",
+          "Section5.2-per-layer",
+          "Figure1-E2E-Waver12B720p241f"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L35",
+      "name": "FIS-DiT",
+      "arxiv_id": "2605.11869",
+      "source_version": "2605.11869v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_spatial",
+        "P_frame_continuity",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_position",
+        "F_noise"
+      ],
+      "decision_time": "每个稀疏block选择交错anchor帧并轮换；末步保护",
+      "interventions": [
+        {
+          "node": "module.frame_selection",
+          "operation": "每个稀疏模块只执行交错anchor帧"
+        },
+        {
+          "node": "module.frame_output_interpolation",
+          "operation": "未计算帧在模块latent-feature输出插值；不能未读具体包装即固定成Wo前head输出"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "保护最后去噪步与敏感头尾block"
+        }
+      ],
+      "compensation": "跨frame的特征插值；干预对象可扩展到FFN模块，不是key尾部",
+      "training": "免训练；一次独立校准，非每prompt调参",
+      "additional_state": "frame选择/插值计划",
+      "additional_cost": "插值与anchor计算；省掉的可能包括多个模块",
+      "error_target_and_downstream_interface": "帧latent特征误差向后传；须界定插值具体模块边界",
+      "scope_cautions": "视频frame轴不等于denoising step轴；原算法不是固定全FFN的attention-only。；该记录使用generic模块边界，未把插值节点误定为self-attn_o之前。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2605.11869v2",
+        "canonical_version_url": "https://arxiv.org/abs/2605.11869v2",
+        "source_locators": [
+          "v2 Table1(a)/Table4",
+          "v1 §4.1; v2 Table1/5",
+          "v2 Tables1–3; §3.2; AppendixC",
+          "v2 Table5/AppendixA.2"
+        ],
+        "audit_path": "research/literature/20261204/systems_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2605.11869",
+        "mechanism_field": "层内只执行交错anchor帧；未算帧在latent features上做线性插值；每n个稀疏block覆盖所有内部帧；保护敏感头尾block和最后去噪步。operator-agnostic模块包括attention/FFN语境，不是固定原生FFN的attention-only方案。",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L35"
+        },
+        "result_ids": [
+          "systems_2605.11869_v2_Table1_Wan720p_001",
+          "systems_2605.11869_v2_Table1_Wan720p_002",
+          "systems_2605.11869_v2_Table1_Wan720p_003",
+          "systems_2605.11869_v2_Table1_Wan720p_004",
+          "systems_2605.11869_v2_Table1_Wan720p_005",
+          "systems_2605.11869_v2_Table1_Wan720p_006",
+          "systems_2605.11869_v2_Table1_Wan720p_007",
+          "systems_2605.11869_v2_Table1_Wan720p_008",
+          "systems_2605.11869_v2_Table1_Wan720p_009",
+          "systems_2605.11869_v2_Table1_Wan720p_010",
+          "systems_2605.11869_v2_Table1_Wan480p_001",
+          "systems_2605.11869_v2_Table1_Wan480p_002",
+          "systems_2605.11869_v2_Table1_Wan480p_003",
+          "systems_2605.11869_v2_Table1_Wan480p_004",
+          "systems_2605.11869_v2_Table1_Wan480p_005",
+          "systems_2605.11869_v2_Table1_Wan480p_006",
+          "systems_2605.11869_v2_Table1_Wan480p_007",
+          "systems_2605.11869_v2_Table1_Wan480p_008",
+          "systems_2605.11869_v2_Table1_Wan480p_009",
+          "systems_2605.11869_v2_Table1_Wan480p_010",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_001",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_002",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_003",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_004",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_005",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_006",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_007",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_008",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_009",
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps_010",
+          "systems_2605.11869_v2_Table2_interleaving_001",
+          "systems_2605.11869_v2_Table2_interleaving_002",
+          "systems_2605.11869_v2_Table2_interleaving_003",
+          "systems_2605.11869_v2_Table2_interleaving_004",
+          "systems_2605.11869_v2_Table2_interleaving_005",
+          "systems_2605.11869_v2_Table2_interleaving_006",
+          "systems_2605.11869_v2_Table2_interleaving_007",
+          "systems_2605.11869_v2_Table3_risk_001",
+          "systems_2605.11869_v2_Table3_risk_002",
+          "systems_2605.11869_v2_Table3_risk_003",
+          "systems_2605.11869_v2_Table3_risk_004",
+          "systems_2605.11869_v2_Table3_risk_005",
+          "systems_2605.11869_v2_Table6_depth_001",
+          "systems_2605.11869_v2_Table6_depth_002",
+          "systems_2605.11869_v2_Table6_depth_003",
+          "systems_2605.11869_v2_Table6_depth_004"
+        ],
+        "config_ids": [
+          "systems_2605.11869_v2_Table1_Hunyuan480p8steps",
+          "systems_2605.11869_v2_Table1_Wan480p",
+          "systems_2605.11869_v2_Table1_Wan720p",
+          "systems_2605.11869_v2_Table2_interleaving",
+          "systems_2605.11869_v2_Table3_risk",
+          "systems_2605.11869_v2_Table6_depth"
+        ],
+        "source_tables": [
+          "v2-Table1-Wan720p",
+          "v2-Table1-Wan480p",
+          "v2-Table1-Hunyuan480p8steps",
+          "v2-Table2-interleaving",
+          "v2-Table3-risk",
+          "v2-Table6-depth"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L123",
+      "name": "ALLOT",
+      "arxiv_id": "2610.29441",
+      "source_version": "2610.29441v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_heterogeneity",
+        "P_trajectory",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_velocity_error",
+        "F_terminal_error",
+        "F_latency",
+        "F_noise"
+      ],
+      "decision_time": "离线cell/window干预建误差/延迟表，求预算；在线部署cutoff",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "把已有selector的接口改为分层分步density预算"
+        },
+        {
+          "node": "training.objective",
+          "operation": "局部velocity误差×终端pixel校准gain"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "按层/时间预算"
+        }
+      ],
+      "compensation": "继承底层pipeline补偿；ALLOT本身是预算层",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "静态预算和calibration/cost表",
+      "additional_cost": "离线生成与求解；在线沿底层ranker/kernel",
+      "error_target_and_downstream_interface": "可分终端pixel代理；依赖一阶叠加和cross-moments近似",
+      "scope_cautions": "保留ranking/kernel不等于保留原Top-p的每头/每输入自适应。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2610.29441v1",
+        "canonical_version_url": "https://arxiv.org/abs/2610.29441v1",
+        "source_locators": [
+          "Sec4–5; Tables1–4; AppendicesA,E–K"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2610.29441",
+        "mechanism_field": "局部velocity MSE经最终pixel MSE校准的可分代理；min_{b_ls} Σ_ls w(s)e_hat_l(t_s,b_ls), s.t. Σ_ls r(b_ls)≤C; w(s)=M_pixel(window)/Σwindow e_hat",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L123"
+        },
+        "result_ids": [
+          "comp_0248",
+          "comp_0249",
+          "comp_0250",
+          "comp_0251",
+          "comp_0252",
+          "comp_0253",
+          "comp_0254",
+          "comp_0255",
+          "comp_0256",
+          "comp_0257",
+          "comp_0258",
+          "comp_0259",
+          "comp_0260",
+          "comp_0261",
+          "comp_0262",
+          "comp_0263",
+          "comp_0264",
+          "comp_0265",
+          "comp_0266",
+          "comp_0267",
+          "comp_0268",
+          "comp_0269",
+          "comp_0270",
+          "comp_0271",
+          "comp_0272",
+          "comp_0273",
+          "comp_0274",
+          "comp_0275",
+          "comp_0276",
+          "comp_0277",
+          "comp_0278",
+          "comp_0345",
+          "comp_0346",
+          "comp_0347",
+          "comp_0348",
+          "comp_0349",
+          "comp_0350"
+        ],
+        "config_ids": [
+          "allot_Radial_hy_720",
+          "allot_Radial_wan13_720",
+          "allot_Radial_wan14_720",
+          "allot_SVG2_wan13_720",
+          "allot_SVOO_hy_720",
+          "allot_SVOO_wan13_720",
+          "allot_SVOO_wan14_720",
+          "allot_SVOO_wan22_720",
+          "allot_Sparge_wan13_480",
+          "allot_topk_wan13_33",
+          "allot_topk_wan14_81",
+          "allot_topk_wan22_33",
+          "allot_xattn_wan13_480_81"
+        ],
+        "source_tables": [
+          "1",
+          "2",
+          "3"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L124",
+      "name": "DecoupAttn",
+      "arxiv_id": "2611.05917",
+      "source_version": "2611.05917v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_tail_moment",
+        "P_semantic",
+        "P_heterogeneity",
+        "P_trajectory",
+        "P_temporal"
+      ],
+      "observable_features": [
+        "F_cluster",
+        "F_value_stats",
+        "F_terminal_error",
+        "F_latency"
+      ],
+      "decision_time": "离线fixed位置块与预算；当前K重分配到缓存centroid并更新KV统计",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "固定位置exact blocks，语义补偿与支持解耦"
+        },
+        {
+          "node": "attn.softmax_mass",
+          "operation": "all-key centroid近似加exact correction"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "相同支持下centroid value近似加exact correction"
+        },
+        {
+          "node": "attn.output_projection",
+          "operation": "局部误差在Wo后评估"
+        },
+        {
+          "node": "schedule.step",
+          "operation": "终端latent敏感度加权预算"
+        }
+      ],
+      "compensation": "all-key廉价基底与selected块exact-minus-base校正；remaining近似不是直接删尾",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "centroid结构、当前assignments/current KV统计、静态exact plan",
+      "additional_cost": "reassignment/统计、compensation、exact块；离线校准另计",
+      "error_target_and_downstream_interface": "Wo局部误差×终端latent敏感度的可分代理",
+      "scope_cautions": "reassign cache不是历史output冻结；残差块抵消理论不推出跨step误差无偏。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+        "canonical_version_url": "https://arxiv.org/abs/2611.05917v1",
+        "source_locators": [
+          "Secs4–5; Tables1–2,4–5,7,27–35; code"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2611.05917",
+        "mechanism_field": "ε是local Wo projectederror；J是finallatent sensitivity；min_options Σ_u J_u w_u ε_u(option), s.t. Σ_u w_u density_u≤budget; J_group∝(final_latent_MSE_sparse−floor)/Σgroup wε",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L124"
+        },
+        "result_ids": [
+          "comp_0001",
+          "comp_0002",
+          "comp_0003",
+          "comp_0004",
+          "comp_0005",
+          "comp_0006",
+          "comp_0007",
+          "comp_0008",
+          "comp_0009",
+          "comp_0010",
+          "comp_0011",
+          "comp_0012",
+          "comp_0013",
+          "comp_0014",
+          "comp_0015",
+          "comp_0016",
+          "comp_0017",
+          "comp_0018",
+          "comp_0019",
+          "comp_0020",
+          "comp_0021",
+          "comp_0022",
+          "comp_0023",
+          "comp_0024",
+          "comp_0025",
+          "comp_0026",
+          "comp_0027",
+          "comp_0028",
+          "comp_0029",
+          "comp_0030",
+          "comp_0031",
+          "comp_0032",
+          "comp_0033",
+          "comp_0034",
+          "comp_0035",
+          "comp_0036",
+          "comp_0037",
+          "comp_0038",
+          "comp_0039",
+          "comp_0040",
+          "comp_0041",
+          "comp_0042",
+          "comp_0043",
+          "comp_0044",
+          "comp_0045",
+          "comp_0046",
+          "comp_0047",
+          "comp_0048",
+          "comp_0049",
+          "comp_0050",
+          "comp_0051",
+          "comp_0052",
+          "comp_0053",
+          "comp_0054",
+          "comp_0055",
+          "comp_0056",
+          "comp_0057",
+          "comp_0058",
+          "comp_0059",
+          "comp_0060",
+          "comp_0061",
+          "comp_0062",
+          "comp_0063",
+          "comp_0064",
+          "comp_0065",
+          "comp_0066",
+          "comp_0067",
+          "comp_0068",
+          "comp_0069",
+          "comp_0070",
+          "comp_0071",
+          "comp_0072",
+          "comp_0073",
+          "comp_0074",
+          "comp_0075",
+          "comp_0076",
+          "comp_0077",
+          "comp_0078",
+          "comp_0079",
+          "comp_0080",
+          "comp_0081",
+          "comp_0082",
+          "comp_0083",
+          "comp_0084",
+          "comp_0085",
+          "comp_0086",
+          "comp_0087",
+          "comp_0088",
+          "comp_0089",
+          "comp_0090",
+          "comp_0091",
+          "comp_0092",
+          "comp_0093",
+          "comp_0094",
+          "comp_0095",
+          "comp_0096",
+          "comp_0097",
+          "comp_0098",
+          "comp_0099",
+          "comp_0100",
+          "comp_0101",
+          "comp_0102",
+          "comp_0103",
+          "comp_0104",
+          "comp_0105",
+          "comp_0106",
+          "comp_0107",
+          "comp_0108",
+          "comp_0109",
+          "comp_0110",
+          "comp_0111",
+          "comp_0112",
+          "comp_0113",
+          "comp_0114",
+          "comp_0115",
+          "comp_0116",
+          "comp_0117",
+          "comp_0118",
+          "comp_0119",
+          "comp_0120",
+          "comp_0121",
+          "comp_0122",
+          "comp_0123",
+          "comp_0124",
+          "comp_0125",
+          "comp_0126",
+          "comp_0127",
+          "comp_0128",
+          "comp_0129"
+        ],
+        "config_ids": [
+          "decoup_alaya",
+          "decoup_cp1",
+          "decoup_cp25",
+          "decoup_dr",
+          "decoup_hy",
+          "decoup_nano",
+          "decoup_t25",
+          "decoup_unirelight",
+          "decoup_wan21",
+          "decoup_wan22"
+        ],
+        "source_tables": [
+          "1+7",
+          "27",
+          "28",
+          "35",
+          "30"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L125",
+      "name": "InstaGen",
+      "arxiv_id": "2611.08610",
+      "source_version": "2611.08610v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_semantic",
+        "P_tail_moment",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_cluster",
+        "F_value_stats"
+      ],
+      "decision_time": "当前heavy-key选区与共享proposal，尾部PPSWOR采样",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "exact heavy keys+随机tail样本"
+        },
+        {
+          "node": "attn.softmax_mass",
+          "operation": "逆inclusion概率的HT分母估计"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "同样本HT加权value分子估计"
+        },
+        {
+          "node": "runtime.layout",
+          "operation": "query组共享采样降低执行不规则性"
+        }
+      ],
+      "compensation": "用实际尾部keys/values采样代替仅centroid输出；可继续使用centroid proposal",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "共享样本、inclusion概率、proposal",
+      "additional_cost": "随机采样、概率权重、抽样块gather与计算",
+      "error_target_and_downstream_interface": "分子/分母分别无偏，不推出比值无偏或终端motion无偏",
+      "scope_cautions": "组共享会关联不同query的抽样误差；这是机制推论，不是本文性能结论。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.cnoctave.top/pdf/2611.08610",
+        "canonical_version_url": "https://arxiv.org/abs/2611.08610v1",
+        "source_locators": [
+          "Secs3–5; Table1; Figures4,6"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2611.08610",
+        "mechanism_field": "HT sums分别无偏；group-shared PPSWOR实现；Nhat=N_exact+Σsample exp(logit_j)v_j/π_j; Dhat=D_exact+Σsample exp(logit_j)/π_j; Ohat=Nhat/Dhat",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L125"
+        },
+        "result_ids": [
+          "comp_0130",
+          "comp_0131",
+          "comp_0132",
+          "comp_0133",
+          "comp_0134",
+          "comp_0135",
+          "comp_0136",
+          "comp_0137",
+          "comp_0138",
+          "comp_0139",
+          "comp_0140",
+          "comp_0141",
+          "comp_0142",
+          "comp_0143",
+          "comp_0144",
+          "comp_0145",
+          "comp_0146",
+          "comp_0147",
+          "comp_0148",
+          "comp_0149",
+          "comp_0150",
+          "comp_0151",
+          "comp_0152",
+          "comp_0153",
+          "comp_0341",
+          "comp_0342",
+          "comp_0343",
+          "comp_0344"
+        ],
+        "config_ids": [
+          "insta_wan13",
+          "insta_wan14",
+          "insta_wan14_561"
+        ],
+        "source_tables": [
+          "1",
+          "Figure6b",
+          "Sec5 matched-density comparison"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L126",
+      "name": "Token2Tile",
+      "arxiv_id": "2611.17930",
+      "source_version": "2611.17930v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_logit_rank",
+        "P_semantic",
+        "P_tail_moment",
+        "P_hardware",
+        "P_temporal"
+      ],
+      "observable_features": [
+        "F_logit_projection",
+        "F_cluster",
+        "F_value_stats"
+      ],
+      "decision_time": "当前Q/K在线低秩拟合与per-query选key；union聚tile；周期复用",
+      "interventions": [
+        {
+          "node": "attn.logits",
+          "operation": "在线双线性投影保持QK logits"
+        },
+        {
+          "node": "attn.support",
+          "operation": "逐query选择，再query-cluster union"
+        },
+        {
+          "node": "attn.softmax_mass",
+          "operation": "逐query centroid logits×cluster count"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "相同逐query logits×cluster V sums"
+        },
+        {
+          "node": "runtime.layout",
+          "operation": "union形成可执行tiles"
+        }
+      ],
+      "compensation": "每query centroid残差并入同一N/Z；不是去质心",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "投影/聚类/union状态；默认R4复用的逐项对象在现有审计中未充分登记",
+      "additional_cost": "在线fit、cluster、union与残差；执行密度可高于nominal perquery budget",
+      "error_target_and_downstream_interface": "logit保真→支持/补偿近似→head输出，不能称直接output-L2最优",
+      "scope_cautions": "R4与8步R1分开；未知缓存字段标NR，不能猜成历史output。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.cnoctave.top/pdf/2611.17930#page=2",
+        "canonical_version_url": "https://arxiv.org/abs/2611.17930v1",
+        "source_locators": [
+          "Secs3–4; Tables1–3,A1,A4–A6; AppendixB"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2611.17930",
+        "mechanism_field": "保logit在线低秩空间+per-query centroid residual+clusteruniontile；min_{Pq,Pk} ||QKᵀ−QPqPkᵀKᵀ||F²/N²; Ohat=(Σexactexp(l)v+Σtailclusterexp(g)s_c)/(Σexactexp(l)+Σtailclusterexp(g)n_c)",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L126"
+        },
+        "result_ids": [
+          "comp_0154",
+          "comp_0155",
+          "comp_0156",
+          "comp_0157",
+          "comp_0158",
+          "comp_0159",
+          "comp_0160",
+          "comp_0161",
+          "comp_0162",
+          "comp_0163",
+          "comp_0164",
+          "comp_0165",
+          "comp_0166",
+          "comp_0167",
+          "comp_0168",
+          "comp_0169",
+          "comp_0170",
+          "comp_0171",
+          "comp_0172",
+          "comp_0173",
+          "comp_0174",
+          "comp_0175",
+          "comp_0176",
+          "comp_0177",
+          "comp_0178",
+          "comp_0179",
+          "comp_0180",
+          "comp_0181",
+          "comp_0182",
+          "comp_0183",
+          "comp_0184",
+          "comp_0185",
+          "comp_0186",
+          "comp_0187",
+          "comp_0188",
+          "comp_0189",
+          "comp_0190",
+          "comp_0321",
+          "comp_0322",
+          "comp_0323",
+          "comp_0324",
+          "comp_0325",
+          "comp_0326",
+          "comp_0327",
+          "comp_0328",
+          "comp_0329",
+          "comp_0330",
+          "comp_0331",
+          "comp_0332",
+          "comp_0333",
+          "comp_0334",
+          "comp_0335",
+          "comp_0336",
+          "comp_0337",
+          "comp_0338",
+          "comp_0339",
+          "comp_0340"
+        ],
+        "config_ids": [
+          "token_h3_i2v",
+          "token_h3_t2v",
+          "token_human_study",
+          "token_hyperflow_i2v",
+          "token_hyperflow_t2v",
+          "token_kernel_h3",
+          "token_kernel_hy",
+          "token_kernel_ltx",
+          "token_kernel_wan",
+          "token_lightx2v_i2v",
+          "token_lightx2v_t2v",
+          "token_wan_i2v",
+          "token_wan_t2v"
+        ],
+        "source_tables": [
+          "1",
+          "2",
+          "A1",
+          "A4",
+          "A5"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L127",
+      "name": "SparsePR",
+      "arxiv_id": "2608.18484",
+      "source_version": "2608.18484v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_residual",
+        "P_semantic",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_probe",
+        "F_cluster",
+        "F_value_stats"
+      ],
+      "decision_time": "每次当前attention取64个全键query；当前残差拟合并读出",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "Q/K聚类特征及路由；V进入routing分数而非聚类"
+        },
+        {
+          "node": "attn.head_output",
+          "operation": "weighted affine ridge修复当前稀疏输出；probe行覆写dense"
+        }
+      ],
+      "compensation": "当前probe监督的输出层残差回归；默认d×d B，无独立SVD/输出截断",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "当前probe residual、特征、ridge系数",
+      "additional_cost": "64×全keys probe、特征、求解与全场读出",
+      "error_target_and_downstream_interface": "直接固定输入head-output残差；有限probe推广需要验证",
+      "scope_cautions": "自然落在probe残差span不等于显式低秩截断；probe开销计入executed density。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2608.18484v2",
+        "canonical_version_url": "https://arxiv.org/abs/2608.18484v2",
+        "source_locators": [
+          "Sec4–5; Tables1–4; AppendicesA–D"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2608.18484",
+        "mechanism_field": "当前attentioncall M64probe，weightedaffineridge;默认无输出截断；Bλ=argmin ||W^(1/2)(Rbar_P−Xbar_P B)||F²+λ||B||F²; O_i=Osp_i+μ_R+xbar_iBλ; exactprobes use dense",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L127"
+        },
+        "result_ids": [
+          "comp_0279",
+          "comp_0280",
+          "comp_0281",
+          "comp_0282",
+          "comp_0283",
+          "comp_0284",
+          "comp_0285",
+          "comp_0286",
+          "comp_0287",
+          "comp_0288",
+          "comp_0289",
+          "comp_0290",
+          "comp_0291",
+          "comp_0292",
+          "comp_0293",
+          "comp_0294",
+          "comp_0295",
+          "comp_0296",
+          "comp_0297",
+          "comp_0298",
+          "comp_0299",
+          "comp_0300",
+          "comp_0301",
+          "comp_0302",
+          "comp_0303",
+          "comp_0304",
+          "comp_0305",
+          "comp_0306",
+          "comp_0307",
+          "comp_0308",
+          "comp_0309",
+          "comp_0310",
+          "comp_0311",
+          "comp_0312",
+          "comp_0313",
+          "comp_0314",
+          "comp_0315",
+          "comp_0316",
+          "comp_0317",
+          "comp_0318",
+          "comp_0319",
+          "comp_0320"
+        ],
+        "config_ids": [
+          "spr_cp25",
+          "spr_hy",
+          "spr_nano",
+          "spr_wan22"
+        ],
+        "source_tables": [
+          "1",
+          "2"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L128",
+      "name": "SVG2",
+      "arxiv_id": "2505.18875",
+      "source_version": "2505.18875v4",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_semantic",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_cluster"
+      ],
+      "decision_time": "当前Q/K独立聚类；centroid Top-p选区并排列",
+      "interventions": [
+        {
+          "node": "runtime.layout",
+          "operation": "Q/K语义排列与variable-block实现"
+        },
+        {
+          "node": "attn.support",
+          "operation": "centroid Top-p retained-mass路由"
+        },
+        {
+          "node": "attn.head_output",
+          "operation": "选区内exact softmax输出"
+        }
+      ],
+      "compensation": "无discarded-tail补偿；Q/K cluster只是选择/打包中间表示",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "centroids、assignments、inverse permutations",
+      "additional_cost": "Kmeans、路由与不等长块执行",
+      "error_target_and_downstream_interface": "retained mass代理与head输出误差不同；尾部value方向仍决定误差",
+      "scope_cautions": "重新排列本身不改变dense算子；近似来自有限支持/代理。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2505.18875v4",
+        "canonical_version_url": "https://arxiv.org/abs/2505.18875v4",
+        "source_locators": [
+          "Sec5; Table1; AppendicesB–E"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2505.18875",
+        "mechanism_field": "semanticpermutation improvesroutability; no discarded-tailcompensation；k-meansQ/K separately→centroid top-p retainedmass→variable-block exact attention",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L128"
+        },
+        "result_ids": [
+          "comp_0191",
+          "comp_0192",
+          "comp_0193",
+          "comp_0194",
+          "comp_0195",
+          "comp_0196",
+          "comp_0197",
+          "comp_0198",
+          "comp_0199",
+          "comp_0200",
+          "comp_0201",
+          "comp_0202",
+          "comp_0203",
+          "comp_0204",
+          "comp_0205",
+          "comp_0206",
+          "comp_0207"
+        ],
+        "config_ids": [
+          "svg2_hy",
+          "svg2_wan_i2v",
+          "svg2_wan_t2v"
+        ],
+        "source_tables": [
+          "1"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L129",
+      "name": "SVG-EAR",
+      "arxiv_id": "2603.08982",
+      "source_version": "2603.08982v2",
+      "scope_role": "focal",
+      "properties": [
+        "P_tail_moment",
+        "P_semantic",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_cluster",
+        "F_value_stats"
+      ],
+      "decision_time": "当前簇块近似误差打分与exact支持选择",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "将normalized attention-map误差放松为exp-logit块误差/成本"
+        },
+        {
+          "node": "attn.softmax_mass",
+          "operation": "centroid tail进入共同归一化"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "centroid K/V尾部补偿"
+        }
+      ],
+      "compensation": "参数free centroid补偿；路由选择的是近似残差收益而非只选质量",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "簇统计、proxy error、mask",
+      "additional_cost": "统计、误差路由与补偿",
+      "error_target_and_downstream_interface": "normalizer稳定假设下的attention-map代理；不等于Wo后或终端最优",
+      "scope_cautions": "SVG-EAR与PISA是不同论文，不能把arXiv号/一阶Taylor机制混写。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2603.08982v2",
+        "canonical_version_url": "https://arxiv.org/abs/2603.08982v2",
+        "source_locators": [
+          "Secs4–5; Table1; AppendixD"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2603.08982",
+        "mechanism_field": "erroraware proxy, valuecompensation parameterfree；relax normalizedattentionmap MSE to blockwise squaredexp-logit approximationerror; select error/cost blocks; compensate remainingwithkey/valuecentroids in same softmax",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L129"
+        },
+        "result_ids": [
+          "comp_0208",
+          "comp_0209",
+          "comp_0210",
+          "comp_0211",
+          "comp_0212",
+          "comp_0213",
+          "comp_0214",
+          "comp_0215",
+          "comp_0216",
+          "comp_0217",
+          "comp_0218",
+          "comp_0219",
+          "comp_0220",
+          "comp_0221",
+          "comp_0222",
+          "comp_0223",
+          "comp_0224"
+        ],
+        "config_ids": [
+          "ear_hy",
+          "ear_wan_i2v",
+          "ear_wan_t2v"
+        ],
+        "source_tables": [
+          "1"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L130",
+      "name": "PISA",
+      "arxiv_id": "2602.01077",
+      "source_version": "2602.01077v5",
+      "scope_role": "focal",
+      "properties": [
+        "P_tail_moment",
+        "P_semantic",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_covariance",
+        "F_value_stats"
+      ],
+      "decision_time": "当前块级展开/协方差评分；选部分块exact",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "covariance-aware selector"
+        },
+        {
+          "node": "attn.softmax_mass",
+          "operation": "tail的分块Taylor归一化近似"
+        },
+        {
+          "node": "attn.value_sum",
+          "operation": "block零阶+global一阶尾部统计"
+        }
+      ],
+      "compensation": "分块零阶与全局一阶近似覆盖被近似块；不是hard drop",
+      "training": "免训练；校准/在线拟合和探针成本按配置单列",
+      "additional_state": "块均值/协方差及全局一阶统计",
+      "additional_cost": "展开统计、selector、exact块与近似读出",
+      "error_target_and_downstream_interface": "依赖块内logit偏差与global-covariance替代误差",
+      "scope_cautions": "稀疏率是近似块占比，不等于置零率。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2602.01077v5",
+        "canonical_version_url": "https://arxiv.org/abs/2602.01077v5",
+        "source_locators": [
+          "Secs3–4; Tables1–2; AppendicesC–E"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2602.01077",
+        "mechanism_field": "piecewiseTaylor approximation, notharddrop；exact selectedblocks + blockzeroth-order tail + globalfirst-orderstatistic; covariance-aware selector",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L130"
+        },
+        "result_ids": [
+          "comp_0225",
+          "comp_0226",
+          "comp_0227",
+          "comp_0228",
+          "comp_0229",
+          "comp_0230",
+          "comp_0231",
+          "comp_0232",
+          "comp_0233",
+          "comp_0234",
+          "comp_0235",
+          "comp_0236",
+          "comp_0237",
+          "comp_0238",
+          "comp_0239",
+          "comp_0240",
+          "comp_0241",
+          "comp_0242",
+          "comp_0243",
+          "comp_0244",
+          "comp_0245",
+          "comp_0246",
+          "comp_0247",
+          "comp_0351"
+        ],
+        "config_ids": [
+          "pisa_flux",
+          "pisa_hy",
+          "pisa_kernel_32k",
+          "pisa_sd35",
+          "pisa_wan13",
+          "pisa_wan14"
+        ],
+        "source_tables": [
+          "1",
+          "2",
+          "Figure4b"
+        ],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L131",
+      "name": "Sparse Attention Survey",
+      "arxiv_id": "2611.21029",
+      "source_version": "2611.21029v1",
+      "scope_role": "focal",
+      "properties": [
+        "P_mass",
+        "P_spatial",
+        "P_semantic",
+        "P_temporal",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_position"
+      ],
+      "decision_time": "综述组织与评估分类；无运行期算子",
+      "interventions": [
+        {
+          "node": "attn.support",
+          "operation": "四个support construction维度"
+        },
+        {
+          "node": "runtime.layout",
+          "operation": "data organization/execution/dataflow维度"
+        }
+      ],
+      "compensation": "综述将reuse/correction列为辅助机制；本记录无新算法补偿",
+      "training": "不适用：综述",
+      "additional_state": "NA",
+      "additional_cost": "NA",
+      "error_target_and_downstream_interface": "评估定义与分类，不产生独立速度/质量实测",
+      "scope_cautions": "本次图是综述维度的计算依赖展开，不冒称survey提出所有机制。",
+      "provenance": {
+        "status": "mechanism_from_previously_audited_primary_source",
+        "source_url": "https://arxiv.org/html/2611.21029v1",
+        "canonical_version_url": "https://arxiv.org/abs/2611.21029v1",
+        "source_locators": [
+          "SecsIV,VI–VII; TablesV–VI"
+        ],
+        "audit_path": "research/literature/20261204/compensation_papers.json",
+        "audit_pointer": "paper with arxiv_id/canonical_id 2611.21029",
+        "mechanism_field": "taxonomy andevaluation synthesis, no ownbenchmarkmethodscores；4 supportconstruction dims (source,evidenceconstruction,granularity,supportspecification) + 1 auxiliarymechanisms category (reuse,correction) + 3 systemsdims(dataorganization,execution,dataflow)",
+        "source_sha256": null
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L131"
+        },
+        "result_ids": [],
+        "config_ids": [],
+        "source_tables": [],
+        "metrics_path": "research/literature/20261204/MEASUREMENTS_LONG.csv",
+        "protocol_path": "research/literature/20261204/CONFIGURATIONS.json",
+        "pairing_rule": "速度与质量按result_id/config_id及pairing_evidence连接；不得拼接跨配置最优值。"
+      }
+    },
+    {
+      "id": "L132",
+      "name": "SageAttention",
+      "source_version": "2410.02367v6",
+      "scope_role": "supporting_partial_audit",
+      "properties": [
+        "P_precision",
+        "P_hardware"
+      ],
+      "observable_features": [
+        "F_scale"
+      ],
+      "decision_time": "同一次attention kernel内部",
+      "interventions": [
+        {
+          "node": "attn.logits",
+          "operation": "低比特数值执行"
+        }
+      ],
+      "compensation": "数值精度控制，非支持截断",
+      "training": "inference training-free",
+      "additional_state": "量化scale",
+      "additional_cost": "转换/scale",
+      "error_target_and_downstream_interface": "attention数值误差/模型质量",
+      "scope_cautions": "本次核对arXiv v6摘要页的标题/作者/版本历史，ICLR2025正式会议摘要和作者元数据，官方代码入口；未扩展全文实验审计。同任务SUPPORTING_BASELINES.md已核读v6 Tables7、8、11，应保留v6版本而不冒称当前最新版本。",
+      "provenance": {
+        "status": "supporting_reference_partial_read",
+        "source_url": "https://arxiv.org/abs/2410.02367v6",
+        "canonical_version_url": "https://arxiv.org/abs/2410.02367v6",
+        "source_locators": [
+          "摘要/书目核验",
+          "SUPPORTING_BASELINES.md Tables7,8,11"
+        ],
+        "audit_path": "research/literature/20261204/supporting_bibliography.json"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L132"
+        },
+        "result_ids": [],
+        "policy": "保持既有支持文献的部分审计范围，不借此补入新性能结论。"
+      }
+    },
+    {
+      "id": "L133",
+      "name": "FlashAttention",
+      "source_version": "2205.14135v2",
+      "scope_role": "supporting_partial_audit",
+      "properties": [
+        "P_hardware"
+      ],
+      "observable_features": [],
+      "decision_time": "同一次attention kernel内部",
+      "interventions": [
+        {
+          "node": "runtime.layout",
+          "operation": "IO-aware tiled exact attention；流式softmax统计"
+        }
+      ],
+      "compensation": "精确状态合并；不同浮点执行顺序仍可有roundoff差异",
+      "training": "inference training-free",
+      "additional_state": "每query在线最大值、缩放分母和分子",
+      "additional_cost": "tile加载与统计归并",
+      "error_target_and_downstream_interface": "同一attention函数的IO执行；不构成跨步缓存",
+      "scope_cautions": "arXiv摘要/作者/历史、NeurIPS2022正式摘要/作者/卷次、作者仓库身份；未重新核读完整实验表，原LLM训练数字不移用于视频四步实验。",
+      "provenance": {
+        "status": "supporting_reference_partial_read",
+        "source_url": "https://arxiv.org/abs/2205.14135",
+        "canonical_version_url": "https://arxiv.org/abs/2205.14135v2",
+        "source_locators": [
+          "摘要/书目核验",
+          "正式会议摘要；下文online-merge式为本次数学展开"
+        ],
+        "audit_path": "research/literature/20261204/supporting_bibliography.json"
+      },
+      "results_reference": {
+        "path": "research/literature/20261204/RESULT_ROWS.csv",
+        "join": {
+          "literature_id": "L133"
+        },
+        "result_ids": [],
+        "policy": "保持既有支持文献的部分审计范围，不借此补入新性能结论。"
+      }
+    }
+  ],
+  "external_components": [
+    {
+      "id": "component:Sparse-VideoGen-fast-QK-Norm-RoPE",
+      "name": "Sparse-VideoGen fast QK-Norm/RoPE kernels",
+      "reading_scope": "仅由DFSAttn集成描述建立组件边；不增加原SVG全文审计",
+      "used_by": [
+        "L26"
+      ],
+      "source": "L26 §5 / implementation audit"
+    },
+    {
+      "id": "component:SageAttention2++",
+      "name": "SageAttention2++",
+      "used_by": [
+        "L112"
+      ],
+      "source": "L112 §1.1",
+      "reading_scope": "在Turbo明确组成关系内核；不以Sage1或Sage3版本替代"
+    },
+    {
+      "id": "component:DMD2",
+      "name": "DMD2",
+      "used_by": [
+        "L115"
+      ],
+      "source": "L115 v5 §3.3",
+      "reading_scope": "VSA Sparse-Distill学生的外部训练组件"
+    }
+  ],
+  "relations": [
+    {
+      "from": "L27",
+      "to": "L111",
+      "type": "paper_named_extension",
+      "claim": "SLA2以SLA为方法家族基础，加入可学习路由、alpha混合与QAT；版本不能混用",
+      "source_ids": [
+        "L111"
+      ],
+      "source_locator": "§4/6；trainable_papers.json mechanism",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L27",
+      "to": "L112",
+      "type": "paper_explicit_component",
+      "claim": "TurboDiffusion明确使用SLA与SageAttention2++构成SageSLA",
+      "source_ids": [
+        "L112"
+      ],
+      "source_locator": "§1.1",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L117",
+      "to": "L116",
+      "type": "paper_explicit_component",
+      "claim": "SparkDiffusion采用RoLA作为稀疏补偿",
+      "source_ids": [
+        "L116"
+      ],
+      "source_locator": "trainable_papers.json mechanism；正文统一框架",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L118",
+      "to": "L116",
+      "type": "paper_explicit_component",
+      "claim": "SparkDiffusion采用CrossDistill按噪声轴分区蒸馏",
+      "source_ids": [
+        "L116",
+        "L118"
+      ],
+      "source_locator": "§3；Table2；CrossDistill §3.1",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L115",
+      "to": "L119",
+      "type": "paper_reported_component_family",
+      "claim": "JetDiffusion使用VSA式cube selector；此边不声称粗输出融合完全相同",
+      "source_ids": [
+        "L119"
+      ],
+      "source_locator": "trainable_papers.json mechanism；Table2/7/A.10关联实现",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L128",
+      "to": "L122",
+      "type": "paper_instantiated_backend",
+      "claim": "HEART在SVG2上实施mask复用与预算；也验证XAttention",
+      "source_ids": [
+        "L122"
+      ],
+      "source_locator": "§4.2–4.3；systems_papers.json protocol",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L128",
+      "to": "L123",
+      "type": "paper_instantiated_backend",
+      "claim": "ALLOT对SVG2等已有pipeline分配预算",
+      "source_ids": [
+        "L123"
+      ],
+      "source_locator": "Table2；Sec4.2–4.4",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L129",
+      "to": "L125",
+      "type": "paper_comparison",
+      "claim": "InstaGen主表比较SVG-EAR，方法改用实际tail采样估计；比较不等于完整继承",
+      "source_ids": [
+        "L125"
+      ],
+      "source_locator": "Table1；Secs3–4 Algorithm1",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L128",
+      "to": "L125",
+      "type": "paper_comparison",
+      "claim": "InstaGen主表比较SVG2；仍可用centroid proposal",
+      "source_ids": [
+        "L125"
+      ],
+      "source_locator": "Table1；Secs3–4",
+      "status": "paper_reported"
+    },
+    {
+      "from": "L128",
+      "to": "L129",
+      "type": "mechanism_analogy",
+      "claim": "共同使用语义簇与tile，但EAR增加误差收益排序和centroid补偿",
+      "source_ids": [
+        "L128",
+        "L129"
+      ],
+      "source_locator": "SVG2 Sec5；EAR Sec4",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L129",
+      "to": "L130",
+      "type": "mechanism_analogy",
+      "claim": "共同把selected exact与cheap tail结合；EAR centroid与PISA Taylor/covariance不是同一近似",
+      "source_ids": [
+        "L129",
+        "L130"
+      ],
+      "source_locator": "EAR Sec4；PISA Sec3",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L124",
+      "to": "L126",
+      "type": "mechanism_analogy",
+      "claim": "均将cluster tail纳入分子/分母，但exact选择、低秩特征、位置结构与query粒度不同",
+      "source_ids": [
+        "L124",
+        "L126"
+      ],
+      "source_locator": "Decoup Sec4；Token Sec3 Eq7",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L125",
+      "to": "L126",
+      "type": "mechanism_analogy",
+      "claim": "两者处理tail的N/Z；一个随机actual-key积分，一个perquery centroid积分",
+      "source_ids": [
+        "L125",
+        "L126"
+      ],
+      "source_locator": "Insta Sec4；Token Eq7",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L27",
+      "to": "L117",
+      "type": "mechanism_analogy",
+      "claim": "均有学习线性补偿；RoLA额外约束feature/位置编码顺序，不推定概率mass解释",
+      "source_ids": [
+        "L27",
+        "L117"
+      ],
+      "source_locator": "SLA §4；RoLA §4",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L117",
+      "to": "L120",
+      "type": "mechanism_analogy",
+      "claim": "低秩feature与结构矩阵因子减少作用成本，但压缩对象不同",
+      "source_ids": [
+        "L117",
+        "L120"
+      ],
+      "source_locator": "RoLA §4；Monarch §4",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L26",
+      "to": "L128",
+      "type": "mechanism_analogy",
+      "claim": "Hilbert空间排列与semantic排列都使重要作用更易打包，但排序依据与异常模式不同",
+      "source_ids": [
+        "L26",
+        "L128"
+      ],
+      "source_locator": "DFS §5；SVG2 Sec5",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L42",
+      "to": "L126",
+      "type": "mechanism_analogy",
+      "claim": "更细观测提高选择分辨率，最终仍需规则tile；Veda learned TripPool与Token在线logit低秩目标不同",
+      "source_ids": [
+        "L42",
+        "L126"
+      ],
+      "source_locator": "Veda Eq5–7；Token Sec3",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L121",
+      "to": "L123",
+      "type": "mechanism_analogy",
+      "claim": "预算都依成本分配；FV运行时critical-path slack，ALLOT离线平均latency表，目标不同",
+      "source_ids": [
+        "L121",
+        "L123"
+      ],
+      "source_locator": "FV §3.2–3.4；ALLOT Sec4",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L122",
+      "to": "L124",
+      "type": "mechanism_analogy",
+      "claim": "两者有跨步状态，但一个cache mask，一个cache centroid结构并重算当前KV统计",
+      "source_ids": [
+        "L122",
+        "L124"
+      ],
+      "source_locator": "HEART §4.2；Decoup Sec4/Reassign Cache",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L122",
+      "to": "L123",
+      "type": "mechanism_analogy",
+      "claim": "均异质预算；HEART频域velocity与ALLOT终端pixel校准proxy不可等同",
+      "source_ids": [
+        "L122",
+        "L123"
+      ],
+      "source_locator": "HEART Eq7；ALLOT Eqs1–5",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L123",
+      "to": "L124",
+      "type": "mechanism_analogy",
+      "claim": "都用下游敏感度校准局部误差；测量节点、成本约束和approximate separability不同",
+      "source_ids": [
+        "L123",
+        "L124"
+      ],
+      "source_locator": "ALLOT Eqs1–5；Decoup Eqs10–12",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L127",
+      "to": "FFNDS-J11",
+      "type": "mechanism_analogy",
+      "claim": "同为当前全键query probes监督输出残差；J11分段history/设计/INT8语义不同",
+      "source_ids": [
+        "L127",
+        "FFNDS-J11"
+      ],
+      "source_locator": "SparsePR Sec4–5；docs/method/DERIVATION.md 自注意力",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L124",
+      "to": "FFNDS-J11",
+      "type": "mechanism_analogy",
+      "claim": "都关心遗漏作用及Wo之后误差；Decoup重算当前cluster统计，J11运输标准化历史tail并用当前probes修正",
+      "source_ids": [
+        "L124",
+        "FFNDS-J11"
+      ],
+      "source_locator": "Decoup Sec4.2；DERIVATION.md Mass-centered OUT-D",
+      "status": "analytical_not_historical"
+    },
+    {
+      "from": "L122",
+      "to": "FFNDS-J11",
+      "type": "mechanism_analogy",
+      "claim": "都复用支持；HEART漂移触发刷新，J11按专家两段0→1和2→3各自建锚",
+      "source_ids": [
+        "L122",
+        "FFNDS-J11"
+      ],
+      "source_locator": "HEART §4.2；COMPUTATION_GRAPH.md 自注意力锚点与命中",
+      "status": "analytical_not_historical"
+    }
+  ],
+  "derivations": [
+    {
+      "id": "D1",
+      "status": "exact_real_arithmetic",
+      "formula": "O_S-O = m_R (O_S-O_R)",
+      "conditions": "固定当前QKV与支持S；ZS,ZR>0；m_R=ZR/(ZS+ZR)",
+      "meaning": "支持质量与value条件均值方向共同决定截断误差；mass/recall不足以排序最终误差",
+      "nodes": [
+        "attn.support",
+        "attn.softmax_mass",
+        "attn.value_sum",
+        "attn.head_output"
+      ]
+    },
+    {
+      "id": "D2",
+      "status": "exact_real_arithmetic",
+      "formula": "Ohat-O = (DeltaN-O DeltaZ)/(Z+DeltaZ)",
+      "conditions": "固定当前QKV；O=N/Z，hatZ=Z+DeltaZ不为零；涵盖实际N/Z近似，不强迫learned输出mix具有概率意义",
+      "meaning": "分母误差与分子误差相关，路由改变compensator剩余误差",
+      "nodes": [
+        "attn.softmax_mass",
+        "attn.value_sum",
+        "attn.head_output"
+      ]
+    },
+    {
+      "id": "D3",
+      "status": "exact_real_arithmetic",
+      "formula": "hatN=sum_j tilde_n_j + sum_(j in S)(n_j-tilde_n_j); hatZ analogously",
+      "conditions": "具有同一逐key/block廉价基底且exact correction不重复计数",
+      "meaning": "选取exact块消去的是基底近似残差，不一定是最大dense attention mass",
+      "nodes": [
+        "attn.support",
+        "attn.softmax_mass",
+        "attn.value_sum"
+      ]
+    },
+    {
+      "id": "D4",
+      "status": "second_order_approximation",
+      "formula": "E[Ohat]-O ≈ (O Var(DeltaZ)-Cov(DeltaN,DeltaZ))/Z^2",
+      "conditions": "HT numerator/denominator individually unbiased；|DeltaZ|/Z小且有关矩存在；余项受控",
+      "meaning": "随机分子/分母无偏不能推出输出比值无偏",
+      "nodes": [
+        "attn.softmax_mass",
+        "attn.value_sum",
+        "attn.head_output"
+      ]
+    },
+    {
+      "id": "D5",
+      "status": "exact_linear_interface_at_fixed_input",
+      "formula": "delta_x = epsilon_concat Wo diag(g); ||delta_x||² = epsilon_concat [Wo diag(g²) Wo^T] epsilon_concat^T",
+      "conditions": "行向量约定；固定输入/当前gate；尚未经过cross-attn和FFN",
+      "meaning": "Wo/gate诱导head空间非各向同性并含cross-head项",
+      "nodes": [
+        "attn.head_output",
+        "attn.output_projection",
+        "block.gate_residual"
+      ]
+    },
+    {
+      "id": "D6",
+      "status": "first_order_trajectory_approximation",
+      "formula": "delta_y ≈ sum_u J_u epsilon_u; ||delta_y||² includes 2 sum_(u<v) <J_u epsilon_u,J_v epsilon_v>",
+      "conditions": "下游可微且局部线性近似有效；跨层/跨步输入已可能分离",
+      "meaning": "可分预算需解释丢弃交叉项的条件，不能由单cell L2推出终端motion保证",
+      "nodes": [
+        "block.cross_attention",
+        "ffn.input",
+        "schedule.step"
+      ]
+    },
+    {
+      "id": "D7",
+      "status": "exact_real_arithmetic_with_history_approximation_separated",
+      "formula": "O3-B3=(rho3-rho2)(mu3-Z3)+(C3-Cbar2)*sigma3",
+      "conditions": "FFNDS J11固定同支持、有效value尺度通道、忽略roundoff；Z3表示选区归一化输出，与本文softmax分母符号不同",
+      "meaning": "历史质量漂移与中心化遗漏作用漂移分开；probe观测两者合成残差",
+      "nodes": [
+        "attn.support",
+        "attn.softmax_mass",
+        "attn.head_output",
+        "schedule.step"
+      ],
+      "source": "docs/method/DERIVATION.md Mass-centered OUT-D"
+    },
+    {
+      "id": "D8",
+      "status": "exact_algebraic_block_split",
+      "formula": "hatT(x)-T(x)=[b(x,hatO)-b(x,O)]+g_ffn*[F(hatU)-F(U)]+g_ffn*[hatF(hatU)-F(hatU)]",
+      "conditions": "比较同块输入x与条件；对共同实际hatU定义恢复器局部误差",
+      "meaning": "attention下游传播、原生FFN输入响应与恢复器局部误差不能合并为两个独立L2",
+      "nodes": [
+        "block.gate_residual",
+        "block.cross_attention",
+        "ffn.input"
+      ],
+      "source": "docs/method/DERIVATION.md 两种恢复怎样共同影响块出口"
+    },
+    {
+      "id": "D9",
+      "status": "exact_real_arithmetic",
+      "formula": "m=max(mA,mB); Z=e^(mA-m)ZA+e^(mB-m)ZB; N=e^(mA-m)NA+e^(mB-m)NB",
+      "conditions": "A/B为同query的不重叠key分区；各状态按自身max缩放；同当前QKV",
+      "meaning": "在线softmax可精确tile合并，但状态不自动适用于下一去噪步",
+      "nodes": [
+        "attn.softmax_mass",
+        "attn.value_sum",
+        "runtime.layout"
+      ]
+    }
+  ],
+  "project_mapping": {
+    "id": "FFNDS-J11",
+    "scope": "internal_implementation_not_external_paper",
+    "source_commit": "7e683d999e0f03328e310d1b02a70a02d0069b98",
+    "source_paths": [
+      "docs/method/COMPUTATION_GRAPH.md",
+      "docs/method/DEFINITION.md",
+      "docs/method/DERIVATION.md",
+      "research/20261129/d4_recovery_and_conditional_cache/runtime/source/attention_online_structured.py",
+      "research/20261129/d4_recovery_and_conditional_cache/runtime/source/attention_mass_centered_low.py",
+      "research/20261130/partial_int8_joint/runtime/source/d4_codec.py"
+    ],
+    "graph_constraints": "当前QKV→head响应→外层Wo→gate/self-residual→cross-attn→norm2/modulation→FFN；当前probe仅对同输入该算子精确",
+    "phases": [
+      {
+        "anchor": 0,
+        "hit": 1,
+        "state": "route only",
+        "baseline": "当前选区响应",
+        "readout": "OUT-ABS 当前投影设计+P64 ridge"
+      },
+      {
+        "anchor": 2,
+        "hit": 3,
+        "state": "route,rho,31列anchor设计,标准化中心tail C128 INT8",
+        "baseline": "(1-rho2)Z3+rho2*mu3+Cbar2*sigma3",
+        "readout": "OUT-D设计差+P64 ridge；probe也使用解码历史"
+      }
+    ],
+    "cost_reference": "docs/method/COMPUTATION_GRAPH.md 从算子计数读到整片成本",
+    "no_external_inheritance_claim": true
+  },
+  "limitations": [
+    "并非全领域穷尽；仅延展已核25篇与既有支持文献。",
+    "训练改变权重、采样或decoder的框架不能归因于同一attention替换。",
+    "机制可组合不等于实际无干扰；需要相同配置下联合消融。",
+    "支持、特征和cost相关：相同nominal sparsity不确保相同executed pairs/latency。"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "family_id": "d4_frozen_reference",
+  "model_namespace": "d4",
+  "role": "reference",
+  "phase": "D0",
+  "tier": "core",
+  "quality_videos": 5,
+  "source_ids": [
+    "vbi_0632",
+    "vbi_0016",
+    "vbi_1095",
+    "vbi_0440",
+    "vbi_0616"
+  ],
+  "seed": 42,
+  "recipe": {
+    "method": "BF16 wide8192 + high OUT-ABS + low mass-centered OUT-D",
+    "steps": 4,
+    "expert_schedule": [
+      "high",
+      "high",
+      "low",
+      "low"
+    ],
+    "native_anchor_steps": [
+      0,
+      2
+    ],
+    "tile_rows": 8192,
+    "native_P_rows": 64,
+    "method_binding_sha256": "14bfc12b6bbfe6681cfc86f5e1013b9b10a0dc5708ceca5c5ad773d1a604b9a2"
+  },
+  "recipe_sha256": "dee271656324348acb47924960d36cf5cab4de36ea24e91c052f3bf52ccd6faa",
+  "asset_requires": [
+    "d4_reference_archive"
+  ],
+  "archive_reuse": true,
+  "reference_family": null,
+  "required_families": [],
+  "runtime_status": "IMPLEMENTATION_OR_EXECUTION_BINDING_REQUIRED",
+  "runner_contract": "D4_VERIFIED_REFERENCE_IMPORT_V1",
+  "timing_asset_requires": [
+    "d4_model_binding",
+    "d4_frozen_cal",
+    "d4_frozen_runtime_binding"
+  ],
+  "fresh_reference_option": "materialize --d4-reference render; archive then not required"
+}

@@ -1,0 +1,401 @@
+{
+  "schema": "ffnds_literature_audit_v1",
+  "created_utc": "2026-11-29",
+  "local_research_date": "2026-11-30 Asia/Shanghai",
+  "scope": "u0-only FFN INT8 plus low-phase attention C128 INT8 decoded-P, contextualized within complete FFNDS",
+  "claims_status": "no new joint GPU outcome asserted; paper/code reading is not execution evidence",
+  "citation_policy": "primary paper, official proceedings/policy, or author implementation; partial retrieval explicitly labelled",
+  "code_identity_policy": "commit and file Git blob SHA recorded; source access only, no copied third-party implementation files in this directory",
+  "sources": [
+    {
+      "id": "sparsepr_v2",
+      "label": "SparsePR",
+      "paper_url": "https://arxiv.org/html/2608.18484v2",
+      "version": "v2, 2026-09-27",
+      "read_scope": "method §4.2 and Appendix A.3; full weighted ridge details, centering/standardization, native-probe overwrite",
+      "code": {
+        "repository": "PardisTaghavi/SparsePR",
+        "commit": "e028c78e6b40a29cb9683a9f90f7d7fa422b2b0e",
+        "read_files": [
+          {
+            "path": "README.md",
+            "git_blob_sha": "d4c7b77a639c9542bf43392b56ce17636831ae69",
+            "pinned_url": "https://github.com/PardisTaghavi/SparsePR/blob/e028c78e6b40a29cb9683a9f90f7d7fa422b2b0e/README.md"
+          }
+        ],
+        "execution": "source inspected, no upstream GPU experiment executed by this literature review"
+      },
+      "code_status": "README-only release placeholder at inspected commit; algorithm implementation not available in this repository snapshot",
+      "blocks_claims": [
+        "first current native probes plus affine/ridge sparse-attention residual repair",
+        "default SparsePR v2 is output-residual SVD or output-rank truncation"
+      ],
+      "distinction": "FFNDS historical transport/base, chosen residual features and regularization, compressed-base interface and FFN path remain different objects, not automatically advantages",
+      "web_refs": [
+        "turn369990482view1",
+        "turn268283235view4",
+        "turn268283235view5",
+        "turn481220338view0"
+      ]
+    },
+    {
+      "id": "chipmunk",
+      "label": "Chipmunk",
+      "paper_url": "https://arxiv.org/html/2506.03275v1",
+      "version": "v1, 2025-06-03",
+      "read_scope": "incremental attention/MLP mechanisms and video versus Flux experiment scope; author MLP and FP8 source",
+      "code": {
+        "repository": "sandyresearch/chipmunk",
+        "commit": "b5e8d1c3da6bddc7ca9007c48e91b82087c11490",
+        "read_files": [
+          {
+            "path": "src/chipmunk/modules/mlp.py",
+            "git_blob_sha": "c0c8eea41b81d9fd856870e414367d04389bf45b",
+            "pinned_url": "https://github.com/sandyresearch/chipmunk/blob/b5e8d1c3da6bddc7ca9007c48e91b82087c11490/src/chipmunk/modules/mlp.py"
+          },
+          {
+            "path": "src/chipmunk/modules/mlp_fp8.py",
+            "git_blob_sha": "a672dda99ba441fa610ae718abf88fc389078e85",
+            "pinned_url": "https://github.com/sandyresearch/chipmunk/blob/b5e8d1c3da6bddc7ca9007c48e91b82087c11490/src/chipmunk/modules/mlp_fp8.py"
+          }
+        ],
+        "execution": "source inspected, no upstream GPU experiment executed by this literature review"
+      },
+      "important_boundary": "Paper Hunyuan/Wan video experiments use attention only; Flux uses both attention and MLP. Author FP8 paths exist, but are not proof of the exact FFNDS u0-only storage configuration.",
+      "mechanism_row_vector": "y_s approximately y_a + (g(u_s W1)-g(u_a W1))_K W2_K",
+      "venue_boundary": "Repository lists EsFoMo at ICML 2025 and YPS at MLSys 2025 workshops, not ICML main-track acceptance.",
+      "web_refs": [
+        "turn268283235view2",
+        "turn639235007view6",
+        "turn639235007view7",
+        "turn963180901view6"
+      ]
+    },
+    {
+      "id": "icc",
+      "label": "ICC",
+      "paper_url": "https://arxiv.org/html/2505.05829v1",
+      "version": "v1; CVPR 2025",
+      "read_scope": "calibrated low-rank linear-increment formulas and actual author forward_inc",
+      "code": {
+        "repository": "ccccczzy/icc",
+        "commit": "dafee02efc89cdfbe81395a5a8a8fbeb17cf9be4",
+        "read_files": [
+          {
+            "path": "DiT/models/models_sp_step_decomp.py",
+            "git_blob_sha": "b3673a09a44bf87a2a77c525841034a9c8cb09ec",
+            "pinned_url": "https://github.com/ccccczzy/icc/blob/dafee02efc89cdfbe81395a5a8a8fbeb17cf9be4/DiT/models/models_sp_step_decomp.py"
+          }
+        ],
+        "execution": "source inspected, no upstream GPU experiment executed by this literature review"
+      },
+      "mechanism_row_vector": "linear projection y_s approximately y_a + (x_s-x_a) W_r",
+      "important_boundary": "Actual author composition computes current GELU between two incremental FFN projections and current SDPA after incremental QKV; does not replace the whole nonlinear map by one frozen Jacobian.",
+      "web_refs": [
+        "turn764332250view0",
+        "turn268283235view3"
+      ]
+    },
+    {
+      "id": "lrq_cache",
+      "label": "LRQ-Cache",
+      "paper_url": "https://arxiv.org/abs/2611.32345",
+      "version": "v1, 2026-11-24",
+      "read_scope": "official arXiv abstract verified; some original-paper passages surfaced in indexed mirror snippets, not used for bitwidth or detailed equivalence claims",
+      "code_status": "author repository not identified through checked searches",
+      "retrieval_limit": "arXiv full HTML/PDF endpoints did not open successfully; mirror download also failed. No assertion of full-paper or source-code audit.",
+      "confirmed_scope": [
+        "cached-feature low-rank factors quantized before storage",
+        "reconstruction at reuse",
+        "original cache mechanisms unchanged"
+      ],
+      "reported_numbers_not_reproduced": {
+        "persistent_state_reduction": "42–71x",
+        "reported_memory": "2.3–4.9 GiB",
+        "speed_comparator": "CPU-offloaded native caching, not a matched GPU-resident FFNDS baseline"
+      },
+      "not_confirmed_for_main_table": [
+        "precise bitwidth",
+        "observer/repair implementation details",
+        "author code availability in general"
+      ],
+      "web_refs": [
+        "turn901887727academia5",
+        "turn459717828academia5",
+        "turn459717828search6",
+        "turn932677080academia47"
+      ]
+    },
+    {
+      "id": "cachequant",
+      "label": "CacheQuant",
+      "paper_url": "https://arxiv.org/html/2503.01323v1",
+      "official_paper_url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Liu_CacheQuant_Comprehensively_Accelerated_Diffusion_Models_CVPR_2025_paper.pdf",
+      "version": "v1; CVPR 2025",
+      "read_scope": "method Eq.11–12 and DEC calibration implementation",
+      "code": {
+        "repository": "BienLuky/CacheQuant",
+        "commit": "9470ddf1bac09337ce3281f797357ac35997a358",
+        "read_files": [
+          {
+            "path": "error_dec/imagenet/imagenet_dec.py",
+            "git_blob_sha": "166363842f270d7db9727f1b91b65cd1fcc6cc5e",
+            "pinned_url": "https://github.com/BienLuky/CacheQuant/blob/9470ddf1bac09337ce3281f797357ac35997a358/error_dec/imagenet/imagenet_dec.py"
+          }
+        ],
+        "execution": "source inspected, no upstream GPU experiment executed by this literature review"
+      },
+      "mechanism": "split total deviation by adding/subtracting cached full-precision output; fit separate per-channel affine corrections with calibration references",
+      "important_boundary": "model quantization and offline cache/quantization correction differ from quantized persistent anchors with runtime native P",
+      "web_refs": [
+        "turn860602431view1"
+      ]
+    },
+    {
+      "id": "quant_cache",
+      "label": "Q&C / Quant & Cache",
+      "paper_url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/999fcab97007ebef0cda9949550b4a9e-Paper-Conference.pdf",
+      "official_record_url": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/999fcab97007ebef0cda9949550b4a9e-Abstract-Conference.html",
+      "version": "ICLR 2026 final proceedings; arXiv identifier 2503.02508",
+      "read_scope": "full paper calibration and distortion-correction mechanism §3.2, Eq.10–11",
+      "code_url_checked": "https://github.com/xinding-sys/Quant-Cache",
+      "code_status": "author endpoint returned 404/unavailable during check; no unofficial implementation substituted",
+      "mechanism": "mu_t + K_t * (x_hat_t-mu_t), with correction chosen from calibration objective",
+      "important_boundary": "no backbone retraining does not mean no calibration; the correction target is not a newly observed online native P",
+      "web_refs": [
+        "turn237201789view3",
+        "turn901887727view1",
+        "turn202027635view2"
+      ]
+    },
+    {
+      "id": "svdquant",
+      "label": "SVDQuant",
+      "paper_url": "https://arxiv.org/html/2411.05007v4",
+      "version": "v4, 2025-11-08; ICLR 2025",
+      "read_scope": "paper low-rank high-precision branch plus quantized residual; author low-rank patch/calibrator/default config",
+      "code": {
+        "repository": "nunchux-ai/deepcompressor",
+        "commit": "69f3473f5e1c1504bae35cc50c7858ef900a9b17",
+        "read_files": [
+          {
+            "path": "deepcompressor/nn/patch/lowrank.py",
+            "git_blob_sha": "624774116d37b4a5d42299d4af85b04a24a32279",
+            "pinned_url": "https://github.com/nunchux-ai/deepcompressor/blob/69f3473f5e1c1504bae35cc50c7858ef900a9b17/deepcompressor/nn/patch/lowrank.py"
+          },
+          {
+            "path": "deepcompressor/calib/lowrank.py",
+            "git_blob_sha": "960423e8726e33694523d88f5d1a26e63e0e6df7",
+            "pinned_url": "https://github.com/nunchux-ai/deepcompressor/blob/69f3473f5e1c1504bae35cc50c7858ef900a9b17/deepcompressor/calib/lowrank.py"
+          },
+          {
+            "path": "examples/diffusion/configs/svdquant/__default__.yaml",
+            "git_blob_sha": "ec39459138662de8f2700d953b61c0084f6ebcad",
+            "pinned_url": "https://github.com/nunchux-ai/deepcompressor/blob/69f3473f5e1c1504bae35cc50c7858ef900a9b17/examples/diffusion/configs/svdquant/__default__.yaml"
+          }
+        ],
+        "execution": "source inspected, no upstream GPU experiment executed by this literature review"
+      },
+      "repository_redirect": "mit-han-lab/deepcompressor redirects to nunchux-ai/deepcompressor",
+      "mechanism": "W'=L1L2+R; Y_hat=X' L1L2 + Q(X') Q(R)",
+      "important_boundary": "weight/current-activation low-bit computation, not temporal anchor storage; kernel speedups cannot be transferred to FFNDS INT8 state",
+      "web_refs": [
+        "turn396392768view0",
+        "turn250915552view1",
+        "turn466440991view1"
+      ]
+    },
+    {
+      "id": "erq",
+      "label": "ERQ / Aqer",
+      "paper_url": "https://arxiv.org/html/2407.06794v1",
+      "official_record_url": "https://proceedings.mlr.press/v235/zhong24a.html",
+      "version": "ICML 2024 paper, arXiv v1",
+      "read_scope": "activation-error ridge compensation §4.1 Eq.8; official proceedings identity",
+      "code_url": "https://github.com/zysxmu/ERQ",
+      "code_status": "repository identified; implementation body not independently audited here; current README also mentions later TPAMI extension",
+      "important_boundary": "updates weights using calibration moments, unlike frozen-weight online cache-state recovery",
+      "web_refs": [
+        "turn254980123view2",
+        "turn250915552view0",
+        "turn796082926search0"
+      ]
+    },
+    {
+      "id": "rescom",
+      "label": "ResCom",
+      "paper_url": "https://arxiv.org/pdf/2610.35955",
+      "version": "PDF v2, 2026-11-24",
+      "read_scope": "§3.1–3.3 and appendices B/C; fixed-map residual labels, low-rank ridge closed form; author fit.py",
+      "code": {
+        "repository": "Logistic0825/ResCom",
+        "commit": "28871c005a55ed2e7162b6656300828fe95ebed2",
+        "read_files": [
+          {
+            "path": "src/rescom_portable/fit.py",
+            "git_blob_sha": "5c7fb5588f77f8b598d27cd9568975ed1a79b479",
+            "pinned_url": "https://github.com/Logistic0825/ResCom/blob/28871c005a55ed2e7162b6656300828fe95ebed2/src/rescom_portable/fit.py"
+          }
+        ],
+        "execution": "source inspected, no upstream GPU experiment executed by this literature review"
+      },
+      "mechanism": "d=x-Q(x); e defined through the same frozen map; fit e approximately U V d + b from centered sufficient statistics",
+      "important_boundary": "current original and rounded inputs both available to residual branch; FFNDS full historical anchor is absent at reuse. Do not generalize one activation-only derivation to all host configurations.",
+      "web_refs": [
+        "turn237201789view2",
+        "turn202027635view3",
+        "turn172605705view2"
+      ]
+    },
+    {
+      "id": "disca",
+      "label": "DisCa",
+      "paper_url": "https://arxiv.org/html/2602.05449v3",
+      "version": "v3, 2026-04-20; CVPR 2026",
+      "read_scope": "few-step distillation-compatible memory/predictor construction §3.3; author actual predictor inputs and layers",
+      "code": {
+        "repository": "Tencent-Hunyuan/DisCa",
+        "commit": "ea889753ac560aaa74a761545a527225d9c8f5a8",
+        "read_files": [
+          {
+            "path": "disca_t2v_hyvideo10/hyvideo/disca_utils/predictor.py",
+            "git_blob_sha": "15653c4ac75f4d7f3fb162bae3722e6577fc4581",
+            "pinned_url": "https://github.com/Tencent-Hunyuan/DisCa/blob/ea889753ac560aaa74a761545a527225d9c8f5a8/disca_t2v_hyvideo10/hyvideo/disca_utils/predictor.py"
+          }
+        ],
+        "execution": "source inspected, no upstream GPU experiment executed by this literature review"
+      },
+      "mechanism": "cache creator from native computation; trained predictor reads current latent, cache latent, time/conditioning",
+      "important_boundary": "learned predictor and associated training; not historical-only blind forecasting, and not a training-free drop-in identical to FFNDS",
+      "web_refs": [
+        "turn335488907view0",
+        "turn329953603view1",
+        "turn335488907view1"
+      ]
+    },
+    {
+      "id": "6bit_diffusion",
+      "label": "6Bit-Diffusion",
+      "paper_url": "https://arxiv.org/html/2603.18742v1",
+      "version": "v1, 2026-03-19",
+      "read_scope": "§4.1–4.3 precision selection, temporal delta caching and purified refresh",
+      "code_status": "not audited",
+      "important_boundary": "dynamic execution precision and block delta reuse differ from per-field persistent-state compression; the paper's N-step delta expression is not adopted as a general UniPC recurrence identity",
+      "web_refs": [
+        "turn329953603view2",
+        "turn266477887view1"
+      ]
+    },
+    {
+      "id": "svd_cache",
+      "label": "SVD-Cache",
+      "paper_url": "https://arxiv.org/html/2601.07396v1",
+      "official_record_url": "https://openaccess.thecvf.com/content/CVPR2026/html/Chen_Forecast_the_Principal_Stabilize_the_Residual_Subspace-Aware_Feature_Caching_for_CVPR_2026_paper.html",
+      "version": "arXiv v1, 2026-01-12; CVPR 2026 record separately verified",
+      "read_scope": "arXiv v1 §3.2–3.5, principal-subspace EMA and retained residual",
+      "retrieval_limit": "final CVPR PDF did not open successfully; no claim of final-body audit",
+      "code_status": "not audited",
+      "important_boundary": "low-rank forecast of principal components with residual held; not automatically low-rank storage truncation",
+      "web_refs": [
+        "turn848804954view0",
+        "turn459717828search4"
+      ]
+    },
+    {
+      "id": "budcache",
+      "label": "BudCache",
+      "paper_url": "https://proceedings.mlr.press/v306/lei26j.html",
+      "version": "ICML 2026 official proceedings",
+      "read_scope": "official abstract only",
+      "code_status": "not audited",
+      "important_boundary": "compute-budget-constrained step schedule optimization; no formula-level equivalence to module recovery asserted",
+      "web_refs": [
+        "turn329953603view3"
+      ]
+    },
+    {
+      "id": "teacache",
+      "label": "TeaCache",
+      "paper_url": "https://arxiv.org/abs/2411.19108",
+      "official_paper_url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Liu_Timestep_Embedding_Tells_Its_Time_to_Cache_for_Video_Diffusion_CVPR_2025_paper.pdf",
+      "project_url": "https://liewfeng.github.io/TeaCache/",
+      "version": "CVPR 2025",
+      "read_scope": "background mechanism and official paper/project identity",
+      "code_status": "not audited in this pass",
+      "important_boundary": "observes cheap current input-related change; do not call it devoid of all current information",
+      "web_refs": [
+        "turn993854352academia7",
+        "turn993854352search2",
+        "turn993854352search8"
+      ]
+    },
+    {
+      "id": "taylorseer",
+      "label": "TaylorSeer",
+      "paper_url": "https://arxiv.org/abs/2503.06923",
+      "official_paper_url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Liu_From_Reusing_to_Forecasting_Accelerating_Diffusion_Models_with_TaylorSeers_ICCV_2025_paper.pdf",
+      "code_url": "https://github.com/Shenyi-Z/TaylorSeer",
+      "version": "ICCV 2025",
+      "read_scope": "background historical finite-difference/Taylor feature prediction mechanism",
+      "code_status": "not audited in this pass",
+      "web_refs": [
+        "turn993854352academia5",
+        "turn993854352search6",
+        "turn993854352search1"
+      ]
+    },
+    {
+      "id": "icml2027_review",
+      "label": "ICML 2027 official reviewer instructions",
+      "url": "https://icml.cc/Conferences/2027/ReviewerInstructions",
+      "read_scope": "Reviewer Form, soundness/presentation/significance/originality, combinations and new understanding",
+      "web_refs": [
+        "turn156303681view0",
+        "turn764332250view1",
+        "turn481220338view1"
+      ]
+    },
+    {
+      "id": "icml2027_types",
+      "label": "ICML 2027 official contribution types",
+      "url": "https://icml.cc/Conferences/2027/ContributionTypes",
+      "read_scope": "General, Application-driven, Concept and Feasibility, Negative Results, additional-evidence distinctions",
+      "important_boundary": "not separate tracks or acceptance quotas; no fixed mandatory experiment count",
+      "web_refs": [
+        "turn156303681view1",
+        "turn858485761view0",
+        "turn266477887view2"
+      ]
+    },
+    {
+      "id": "icml2027_cfp",
+      "label": "ICML 2027 official call for papers",
+      "url": "https://icml.cc/Conferences/2027/CallForPapers",
+      "read_scope": "central claim, research scope and reproducibility expectations",
+      "web_refs": [
+        "turn268283235view0",
+        "turn963180901view7"
+      ]
+    },
+    {
+      "id": "icml2027_policy",
+      "label": "ICML 2027 official new peer-review policies",
+      "url": "https://blog.icml.cc/2026/11/24/new-peer-review-policies-for-icml-2027/",
+      "published": "2026-11-24",
+      "read_scope": "policy announcement including disclosure of AI use and verification; not used to assign acceptance odds",
+      "web_refs": [
+        "turn858485761view1",
+        "turn369990482view0"
+      ]
+    },
+    {
+      "id": "ffnds_strict_reproduction",
+      "label": "FFNDS prior strict ICC/Chipmunk full-video reproduction",
+      "url": "https://github.com/Qesire/FFNDS/blob/main/reports/20261117/ffnds_strict_reproduction/README.md",
+      "git_blob_sha": "e7ea9ddf715e6dd7e327882333d22814340beaaf",
+      "experiment_baseline_commit": "336b7e11849875e02d25205497a594d229211758",
+      "read_scope": "entire archived report; 55 main videos, 10 neutral controls, 6 ablations, 495 nine-dimension main scores; source adaptation evidence and wall-clock limitations",
+      "important_boundary": "old quality comparisons are real reusable evidence; serialized/hashed/synchronized deployment times are not a fair GPU-resident speed denominator for the new candidate"
+    }
+  ]
+}

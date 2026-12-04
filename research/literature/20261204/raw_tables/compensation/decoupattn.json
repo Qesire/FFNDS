@@ -1,0 +1,5106 @@
+{
+  "configs": [
+    {
+      "id": "decoup_cp1",
+      "paper": "decoupattn",
+      "model": "Cosmos-Predict1-7B",
+      "steps": 35,
+      "frames": 121,
+      "height": 704,
+      "width": 1280,
+      "n": 39,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"cp1\"\nname = \"Cosmos-Predict1-7B-Video2World\"\nfamily = \"video\"\nrepo = \"@DATA_ROOT@/repos/cosmos-predict1\"\nrepo_url = \"https://github.com/nvidia-cosmos/cosmos-predict1\"\ncommit = \"724daa1\"\ndense_backend = \"fa3\"\nfloor_backend = \"fi\"\n\n[checkpoints]\npredict1 = \"@DATA_ROOT@/checkpoints/Cosmos-Predict1-7B-Video2World\"\ntokenizer = \"@DATA_ROOT@/checkpoints/Cosmos-Tokenize1-CV8x8x8-720p\"\nt5_embeddings = \"\"\n\n[sampler]\nsteps = 35\nbranches = [\"cond\", \"uncond\"]\nframes = 121\nheight = 704\nwidth = 1280\nguidance = 7.0\nfps = 24\n\n[attention]\nn_layers = 28\nn_heads = 32\nhead_dim = 128\nlatent_grid = [16, 44, 80]\n\n[plan]\nlayout = \"rows\"\nrows = [1, 2, 4, 7, 11, 15, 20, 26, 32]\n\n[data]\nclips = \"@DATA_ROOT@/clips\"\nsplits = \"data/splits/cp1.json\"\nwork = \"@DATA_ROOT@/work/cp1\"\n\n[eval]\nssim = \"gaussian\"\n\n[planner]\nstale_db = 2.35\nsmax = 1.91\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 3], [4, 9], [10, 13], [14, 23], [24, 29], [30, 34]]\n\n[runtime]\nfast = true\nfree_plans_at_end = true\n"
+    },
+    {
+      "id": "decoup_cp25",
+      "paper": "decoupattn",
+      "model": "Cosmos-Predict2.5-2B distilled",
+      "steps": 4,
+      "frames": 93,
+      "height": 704,
+      "width": 1280,
+      "n": 32,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"cp25\"\nname = \"Cosmos-Predict2.5-2B (distilled)\"\nfamily = \"video\"\nrepo = \"@DATA_ROOT@/repos/cosmos-predict2.5\"\nrepo_url = \"https://github.com/nvidia-cosmos/cosmos-predict2.5\"\ncommit = \"a2c298b0\"\ndense_backend = \"fa3\"\nfloor_backend = \"fi\"\n\n[checkpoints]\n\"nvidia/Cosmos-Predict2.5-2B\" = \"@DATA_ROOT@/checkpoints/Cosmos-Predict2.5-2B\"\n\"nvidia/Cosmos-Reason1-7B\" = \"@DATA_ROOT@/checkpoints/Cosmos-Reason1-7B\"\ntokenizer = \"@DATA_ROOT@/checkpoints/Cosmos-Predict2.5-2B/tokenizer.pth\"\n\n[sampler]\nsteps = 4\nbranches = [\"cond\"]\nframes = 93\nheight = 704\nwidth = 1280\nfps = 16\n\n[attention]\nn_layers = 28\nn_heads = 16\nhead_dim = 128\nlatent_grid = [24, 44, 80]\n\n[plan]\nlayout = \"steps\"\nrows = [1, 2, 3]\n\n[data]\nclips = \"@DATA_ROOT@/prompts/moviegenbench.json\"\nsplits = \"data/splits/cp25.json\"\nwork = \"@DATA_ROOT@/work/cp25\"\n\n[eval]\nssim = \"uniform\"\n\n[planner]\nstale_db = 3.00\nsmax = 1.81\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 1], [2, 2], [3, 3]]\n\n[runtime]\nfast = true\n\n[paper]\nblock_shape = [4, 4, 8]\npsnr = 24.70\nspeedup = 1.48\n"
+    },
+    {
+      "id": "decoup_wan21",
+      "paper": "decoupattn",
+      "model": "Wan2.1-T2V-14B LightX2V",
+      "steps": 4,
+      "frames": 81,
+      "height": 480,
+      "width": 832,
+      "n": 32,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"wan21\"\nname = \"Wan2.1-T2V-14B (LightX2V 4-step, 480p)\"\nfamily = \"video\"\nrepo_url = \"https://github.com/Wan-Video/Wan2.1\"\ndense_backend = \"fa3\"\nfloor_backend = \"cudnn\"\n\n[checkpoints]\ndiffusers = \"@DATA_ROOT@/checkpoints/Wan2.1-T2V-14B-Diffusers\"\nlightx2v = \"@DATA_ROOT@/checkpoints/Wan2.1-Distill-Models/wan2.1_t2v_14b_lightx2v_4step.safetensors\"\n\n[sampler]\nsteps = 4\nbranches = [\"cond\"]\nframes = 81\nheight = 480\nwidth = 832\n\n[attention]\nn_layers = 40\nn_heads = 40\nhead_dim = 128\nlatent_grid = [21, 30, 52]\n\n[plan]\nlayout = \"steps\"\nrows = [1, 2, 3]\nblock_shape = [4, 4, 8]\n\n[data]\nclips = \"@DATA_ROOT@/prompts/moviegenbench.json\"\nsplits = \"data/splits/wan21.json\"\nwork = \"@DATA_ROOT@/work/wan21\"\n\n[eval]\nssim = \"uniform\"\n\n[planner]\nstale_db = 2.73\nsmax = 1.13\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 1], [2, 2], [3, 3]]\n\n[runtime]\nfast = true\n\n[paper]\nblock_shape = [4, 4, 8]\npsnr = 24.70\nspeedup = 1.06\n"
+    },
+    {
+      "id": "decoup_wan22",
+      "paper": "decoupattn",
+      "model": "Wan2.2-T2V-A14B LightX2V LoRA",
+      "steps": 4,
+      "frames": 81,
+      "height": 480,
+      "width": 832,
+      "n": 32,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"wan22\"\nname = \"Wan2.2-T2V-A14B (LightX2V 4-step LoRA, 480p)\"\nfamily = \"video\"\nrepo_url = \"https://github.com/Wan-Video/Wan2.2\"\ndense_backend = \"fa3\"\nfloor_backend = \"fi\"\n\n[checkpoints]\nwan22 = \"@DATA_ROOT@/checkpoints/Wan2.2-T2V-A14B-Diffusers\"\nlora = \"@DATA_ROOT@/checkpoints/Wan2.2-Distill-Loras/wan2.2_t2v_A14b_{noise}_noise_lora_rank64_lightx2v_4step_1217.safetensors\"\nmerged = \"@DATA_ROOT@/checkpoints/Wan2.2-T2V-A14B-lightx2v4step-merged\"\ndiffusers = \"@DATA_ROOT@/checkpoints/Wan2.1-T2V-14B-Diffusers\"\n\n[sampler]\nsteps = 4\nbranches = [\"cond\"]\nframes = 81\nheight = 480\nwidth = 832\noffload = true\n\n[attention]\nn_layers = 40\nn_heads = 40\nhead_dim = 128\nlatent_grid = [21, 30, 52]\n\n[plan]\nlayout = \"steps\"\nrows = [1, 2, 3]\n\n[data]\nclips = \"@DATA_ROOT@/prompts/moviegenbench.json\"\nsplits = \"data/splits/wan22.json\"\nwork = \"@DATA_ROOT@/work/wan22\"\n\n[eval]\nssim = \"uniform\"\n\n[planner]\nstale_db = 4.348494649325966\nsmax = 1.103\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 1], [2, 2], [3, 3]]\n\n[runtime]\nfast = true\n\n[paper]\nblock_shape = [1, 16, 8]\npsnr = 18.43\nspeedup = 1.07\n"
+    },
+    {
+      "id": "decoup_hy",
+      "paper": "decoupattn",
+      "model": "HunyuanVideo13B",
+      "steps": 50,
+      "frames": 129,
+      "height": 720,
+      "width": 1280,
+      "n": 8,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"hy\"\nname = \"HunyuanVideo-T2V-13B\"\nfamily = \"video\"\nrepo = \"@DATA_ROOT@/repos/DCM\"\nrepo_url = \"https://github.com/Vchitect/DCM\"\ncommit = \"c7039e8\"\nmodel_url = \"https://github.com/Tencent-Hunyuan/HunyuanVideo\"\ndense_backend = \"fa3\"\nfloor_backend = \"fa2\"\n\n[checkpoints]\ndcm_hy = \"@DATA_ROOT@/checkpoints/DCM/DCM_HY\"\ntransformer = \"@DATA_ROOT@/checkpoints/HunyuanVideo/transformer_diffusers\"\n\n[sampler]\nsteps = 50\nbranches = [\"cond\"]\nembedded_guidance = 6.0\nframes = 129\nheight = 720\nwidth = 1280\ncompact_mask = true\n\n[attention]\nn_layers = 60\nn_heads = 24\nhead_dim = 128\nlatent_grid = [33, 45, 80]\ntext_merge = \"lse\"\n\n[plan]\nlayout = \"rows\"\nrows = [1, 4, 11, 22, 37]\nblock_shape = [1, 8, 16]\n\n[data]\nclips = \"@DATA_ROOT@/prompts/moviegenbench.json\"\nsplits = \"data/splits/hy.json\"\nwork = \"@DATA_ROOT@/work/hy\"\n\n[eval]\nssim = \"uniform\"\n\n[planner]\nstale_db = 2.8558559714183267\ndtable_clips = 2\ndistortion_clips = 1\nsens_clips = 1\nstale_clips = 1\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 2], [3, 7], [8, 16], [17, 29], [30, 49]]\n\n[runtime]\nlse = true\nkeep_plans = \"row\"\nlean = true\nlean_hmax = 8\nfree_plans_at_end = true\nhead_cap = 8\ndense_head_cap = 8\nhead_chunk_gib = 1.5\nlabel_free = true\n\n[paper]\nblock_shape = [1, 8, 16]\npsnr = 27.47\nspeedup = 1.65\n"
+    },
+    {
+      "id": "decoup_nano",
+      "paper": "decoupattn",
+      "model": "Cosmos3-Nano I2W",
+      "steps": 35,
+      "frames": 189,
+      "height": 720,
+      "width": 1280,
+      "n": 32,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"nano\"\nname = \"Cosmos3-Nano (image-to-world, 720p)\"\nfamily = \"video\"\nrepo_url = \"https://huggingface.co/nvidia/Cosmos3-Nano\"\ndense_backend = \"fa3\"\nfloor_backend = \"fi\"\n\n[checkpoints]\nmodel = \"@DATA_ROOT@/checkpoints/Cosmos3-Nano\"\n\n[sampler]\nsteps = 35\nbranches = [\"cond\", \"uncond\"]\nguidance = 6.0\nflow_shift = 10.0\nframes = 189\nheight = 720\nwidth = 1280\nfps = 24\ncond_height = 480\ncond_width = 832\n\n[attention]\nn_layers = 36\nn_heads = 32\nhead_dim = 128\nlatent_grid = [48, 23, 40]\ntext_merge = \"lse\"\n\n[plan]\nlayout = \"rows\"\nrows = [1, 2, 4, 7, 11, 15, 20, 26, 32]\n\n[data]\nclips = \"@DATA_ROOT@/prompts/moviegenbench.json\"\nsplits = \"data/splits/nano.json\"\nwork = \"@DATA_ROOT@/work/nano\"\n\n[eval]\nssim = \"uniform\"\n\n[planner]\nstale_db = 2.856379286314566\nstale_steps = [1, 3, 7, 13, 21, 30]\ndtable_clips = 4\ndistortion_clips = 4\nstale_clips = 2\nblock_shape_clips = 4\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 9], [10, 17], [18, 29], [30, 34]]\n\n[runtime]\nlse = true\nmixed = \"overwrite\"\ncluster_all_layers = true\n\n[paper]\nblock_shape = [4, 4, 8]\npsnr = 21.56\nspeedup = 1.21\n"
+    },
+    {
+      "id": "decoup_t25",
+      "paper": "decoupattn",
+      "model": "Cosmos-Transfer2.5-2B distilled edge",
+      "steps": 4,
+      "frames": 93,
+      "height": 704,
+      "width": 1280,
+      "n": 39,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"t25\"\nname = \"Cosmos-Transfer2.5-2B (distilled, edge)\"\nfamily = \"controlled\"\nrepo = \"@DATA_ROOT@/repos/cosmos-transfer2.5\"\nrepo_url = \"https://github.com/nvidia-cosmos/cosmos-transfer2.5\"\ncommit = \"2ff49d0\"\ndense_backend = \"fa3\"\nfloor_backend = \"fi\"\n\n[checkpoints]\ntransfer = \"@DATA_ROOT@/checkpoints/Cosmos-Transfer2.5-2B\"\npredict = \"@DATA_ROOT@/checkpoints/Cosmos-Predict2.5-2B\"\nreason = \"@DATA_ROOT@/checkpoints/Cosmos-Reason1-7B\"\n\n[sampler]\nsteps = 4\nbranches = [\"cond\"]\nframes = 93\nheight = 704\nwidth = 1280\ninput_fps = 16\n\n[attention]\nn_layers = 32\nn_heads = 16\nhead_dim = 128\nlatent_grid = [24, 44, 80]\n\n[plan]\nlayout = \"steps\"\nrows = [1, 2, 3]\n\n[data]\nclips = \"@DATA_ROOT@/clips\"\nsplits = \"data/splits/t25.json\"\nwork = \"@DATA_ROOT@/work/t25\"\n\n[eval]\nssim = \"gaussian\"\n\n[planner]\nstale_db = 2.13\nsmax = 1.56\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 1], [2, 2], [3, 3]]\n\n[runtime]\nfast = true\n"
+    },
+    {
+      "id": "decoup_dr",
+      "paper": "decoupattn",
+      "model": "DiffusionRenderer Cosmos7B forward",
+      "steps": 4,
+      "frames": 57,
+      "height": 704,
+      "width": 1280,
+      "n": 39,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"dr\"\nname = \"DiffusionRenderer (Cosmos 7B, forward)\"\nfamily = \"renderer\"\nrepo = \"@DATA_ROOT@/repos/cosmos1-diffusion-renderer\"\nrepo_url = \"https://github.com/nv-tlabs/cosmos1-diffusion-renderer\"\ndense_backend = \"fa3\"\nreference_backend = \"native\"\nfloor_backend = \"fa3\"\nforward = \"fast\"\ninductor_pins = \"\"\n\n[checkpoints]\ndir = \"@DATA_ROOT@/repos/cosmos1-diffusion-renderer/checkpoints\"\n\n[sampler]\nsteps = 4\nbranches = [\"cond\"]\nframes = 57\nheight = 704\nwidth = 1280\nguidance = 0.0\n\n[attention]\nn_layers = 28\nn_heads = 32\nhead_dim = 128\nlatent_grid = [8, 44, 80]\n\n[plan]\nlayout = \"steps\"\nrows = [1, 2, 3]\nblock_shape = [2, 4, 16]\n\n[data]\nclips = \"@DATA_ROOT@/clips\"\nhdri = \"@DATA_ROOT@/hdri\"\nsplits = \"data/splits/dr.json\"\nwork = \"@DATA_ROOT@/work/dr\"\n\n[eval]\nssim = \"gaussian\"\n\n[planner]\nstale_db = 0.46\nsmax = 1.23\nplan_extra = {v3 = 1, tiling = \"LQ\"}\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 1], [2, 2], [3, 3]]\n\n[runtime]\nfast = true\n"
+    },
+    {
+      "id": "decoup_alaya",
+      "paper": "decoupattn",
+      "model": "AlayaRenderer",
+      "steps": 50,
+      "frames": 81,
+      "height": 480,
+      "width": 832,
+      "n": 39,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"alaya\"\nname = \"AlayaRenderer (Wan2.1-T2V-1.3B + G-buffers)\"\nfamily = \"renderer\"\nrepo = \"@DATA_ROOT@/repos/AlayaRenderer/game_editing\"\nrepo_url = \"https://github.com/AlayaLab/AlayaRenderer\"\ncommit = \"38351f6\"\ndense_backend = \"fa3\"\nfloor_backend = \"fi\"\n\n[checkpoints]\nalaya = \"@DATA_ROOT@/checkpoints/AlayaRenderer\"\nwan = \"@DATA_ROOT@/checkpoints/Wan2.1-T2V-1.3B\"\n\n[sampler]\nsteps = 50\nbranches = [\"cond\", \"uncond\"]\nframes = 81\nheight = 480\nwidth = 832\nguidance = 5.0\nshift = 5.0\n\n[attention]\nn_layers = 30\nn_heads = 12\nhead_dim = 128\nlatent_grid = [21, 30, 52]\n\n[plan]\nlayout = \"rows\"\nrows = [1, 2, 4, 7, 11, 16, 22, 29, 37, 45]\nblock_shape = [4, 4, 8]\n\n[data]\nclips = \"@DATA_ROOT@/clips\"\nsplits = \"data/splits/alaya.json\"\nwork = \"@DATA_ROOT@/work/alaya\"\n\n[eval]\nssim = \"gaussian\"\n\n[planner]\nstale_db = 2.43\nsmax = 1.398\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 13], [14, 25], [26, 33], [34, 49]]\n\n[runtime]\nfast = true\n"
+    },
+    {
+      "id": "decoup_unirelight",
+      "paper": "decoupattn",
+      "model": "UniRelight",
+      "steps": 35,
+      "frames": 57,
+      "height": 480,
+      "width": 848,
+      "n": 39,
+      "hardware": "NR in main table; Table27 = 1×H800",
+      "dtype": "BF16",
+      "baseline": "FA3 dense; DR uses native reference_backend",
+      "scope": "DiT; first DiT start to last DiT end; offline plan excluded",
+      "seed": 1000,
+      "protocol": "Table1 test; pairwise-disjoint calibration/validation/test; density target .20 including padding and dense calls; first step and first layer dense",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "section": "Tables1,4,5,7; official configs",
+      "code_commit": "523a9ca8e8d57b1558743c18bb111c3b61298918",
+      "raw_config": "[model]\nkey = \"unirelight\"\nname = \"UniRelight (Cosmos-Predict1-7B multiview)\"\nfamily = \"renderer\"\nrepo = \"@DATA_ROOT@/repos/UniRelight\"\nrepo_url = \"https://github.com/nv-tlabs/UniRelight\"\ncommit = \"27d86df\"\ndense_backend = \"fa3\"\nfloor_backend = \"fi\"\n\n[checkpoints]\nunirelight = \"@DATA_ROOT@/checkpoints/UniRelight\"\ntokenizer = \"@DATA_ROOT@/checkpoints/Cosmos-Tokenize1-CV8x8x8-720p\"\n\n[sampler]\nsteps = 35\nbranches = [\"cond\", \"uncond\"]\nframes = 57\nheight = 480\nwidth = 848\nguidance = 0.0\n\n[attention]\nn_layers = 28\nn_heads = 32\nhead_dim = 128\nlatent_grid = [24, 30, 53]\n\n[plan]\nlayout = \"rows\"\nrows = [1, 2, 4, 7, 11, 15, 20, 26, 32]\n\n[data]\nclips = \"@DATA_ROOT@/clips\"\nhdri = \"@DATA_ROOT@/hdri\"\nsplits = \"data/splits/unirelight.json\"\nwork = \"@DATA_ROOT@/work/unirelight\"\n\n[eval]\nssim = \"gaussian\"\n\n[planner]\nstale_db = 1.87\nsmax = 1.404\n\n[planner.sensitivity]\nkind = \"injection\"\nstep_groups = [[1, 9], [10, 17], [18, 29], [30, 34]]\n\n[runtime]\nfast = true\nclamp_steps = false\nlean = true\nlean_hmax = 40\n"
+    }
+  ],
+  "measurements": [
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 32.66,
+        "ssim": 0.897,
+        "lpips": 0.072,
+        "vbench": 0.8375,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 7.17,
+        "ssim": 0.1,
+        "lpips": 0.071
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 19.35,
+        "ssim": 0.668,
+        "lpips": 0.397,
+        "vbench": 0.8177,
+        "speedup_dit": 1.73
+      },
+      "std": {
+        "psnr_db": 2.46,
+        "ssim": 0.127,
+        "lpips": 0.074
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 21.27,
+        "ssim": 0.717,
+        "lpips": 0.297,
+        "vbench": 0.8273,
+        "speedup_dit": 1.35
+      },
+      "std": {
+        "psnr_db": 3.7,
+        "ssim": 0.136,
+        "lpips": 0.097
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 22.03,
+        "ssim": 0.732,
+        "lpips": 0.266,
+        "vbench": 0.8331,
+        "speedup_dit": 1.34
+      },
+      "std": {
+        "psnr_db": 3.51,
+        "ssim": 0.136,
+        "lpips": 0.099
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 24.32,
+        "ssim": 0.765,
+        "lpips": 0.181,
+        "vbench": 0.836,
+        "speedup_dit": 1.18
+      },
+      "std": {
+        "psnr_db": 4.27,
+        "ssim": 0.13,
+        "lpips": 0.08
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 21.87,
+        "ssim": 0.732,
+        "lpips": 0.252,
+        "vbench": 0.8342,
+        "speedup_dit": 1.47
+      },
+      "std": {
+        "psnr_db": 3.63,
+        "ssim": 0.133,
+        "lpips": 0.092
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 22.27,
+        "ssim": 0.724,
+        "lpips": 0.26,
+        "vbench": 0.8339,
+        "speedup_dit": 1.43
+      },
+      "std": {
+        "psnr_db": 4.05,
+        "ssim": 0.143,
+        "lpips": 0.099
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 24.51,
+        "ssim": 0.766,
+        "lpips": 0.183,
+        "vbench": 0.8364,
+        "speedup_dit": 1.06
+      },
+      "std": {
+        "psnr_db": 4.31,
+        "ssim": 0.131,
+        "lpips": 0.089
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp1",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 27.77,
+        "ssim": 0.835,
+        "lpips": 0.121,
+        "vbench": 0.8313,
+        "speedup_dit": 1.48
+      },
+      "std": {
+        "psnr_db": 4.6,
+        "ssim": 0.09,
+        "lpips": 0.056
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 27.78,
+        "ssim": 0.921,
+        "lpips": 0.054,
+        "vbench": 0.8623,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 3.9,
+        "ssim": 0.053,
+        "lpips": 0.03
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 12.35,
+        "ssim": 0.4,
+        "lpips": 0.584,
+        "vbench": 0.8407,
+        "speedup_dit": 2.44
+      },
+      "std": {
+        "psnr_db": 1.48,
+        "ssim": 0.107,
+        "lpips": 0.071
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.78,
+        "ssim": 0.594,
+        "lpips": 0.381,
+        "vbench": 0.8633,
+        "speedup_dit": 1.08
+      },
+      "std": {
+        "psnr_db": 2.57,
+        "ssim": 0.127,
+        "lpips": 0.099
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 19.74,
+        "ssim": 0.693,
+        "lpips": 0.225,
+        "vbench": 0.86,
+        "speedup_dit": 0.98
+      },
+      "std": {
+        "psnr_db": 2.85,
+        "ssim": 0.104,
+        "lpips": 0.065
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 21.85,
+        "ssim": 0.781,
+        "lpips": 0.157,
+        "vbench": 0.8621,
+        "speedup_dit": 0.9
+      },
+      "std": {
+        "psnr_db": 3.32,
+        "ssim": 0.096,
+        "lpips": 0.066
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.95,
+        "ssim": 0.6,
+        "lpips": 0.314,
+        "vbench": 0.8646,
+        "speedup_dit": 1.5
+      },
+      "std": {
+        "psnr_db": 2.65,
+        "ssim": 0.128,
+        "lpips": 0.067
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.68,
+        "ssim": 0.615,
+        "lpips": 0.313,
+        "vbench": 0.8597,
+        "speedup_dit": 1.4
+      },
+      "std": {
+        "psnr_db": 2.48,
+        "ssim": 0.116,
+        "lpips": 0.07
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 20.97,
+        "ssim": 0.744,
+        "lpips": 0.186,
+        "vbench": 0.8624,
+        "speedup_dit": 0.6
+      },
+      "std": {
+        "psnr_db": 3,
+        "ssim": 0.092,
+        "lpips": 0.057
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_cp25",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 24.7,
+        "ssim": 0.855,
+        "lpips": 0.102,
+        "vbench": 0.8646,
+        "speedup_dit": 1.48
+      },
+      "std": {
+        "psnr_db": 3.78,
+        "ssim": 0.077,
+        "lpips": 0.046
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 24.93,
+        "ssim": 0.902,
+        "lpips": 0.05,
+        "vbench": 0.8668,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 3.03,
+        "ssim": 0.049,
+        "lpips": 0.028
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 10.56,
+        "ssim": 0.312,
+        "lpips": 0.589,
+        "vbench": 0.8589,
+        "speedup_dit": 1.54
+      },
+      "std": {
+        "psnr_db": 1.31,
+        "ssim": 0.074,
+        "lpips": 0.067
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 19.27,
+        "ssim": 0.726,
+        "lpips": 0.15,
+        "vbench": 0.8664,
+        "speedup_dit": 0.81
+      },
+      "std": {
+        "psnr_db": 1.56,
+        "ssim": 0.069,
+        "lpips": 0.036
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.56,
+        "ssim": 0.696,
+        "lpips": 0.171,
+        "vbench": 0.8655,
+        "speedup_dit": 0.72
+      },
+      "std": {
+        "psnr_db": 1.56,
+        "ssim": 0.073,
+        "lpips": 0.043
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 22.95,
+        "ssim": 0.858,
+        "lpips": 0.074,
+        "vbench": 0.8675,
+        "speedup_dit": 0.67
+      },
+      "std": {
+        "psnr_db": 2.16,
+        "ssim": 0.054,
+        "lpips": 0.027
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.32,
+        "ssim": 0.685,
+        "lpips": 0.175,
+        "vbench": 0.8689,
+        "speedup_dit": 1.31
+      },
+      "std": {
+        "psnr_db": 1.63,
+        "ssim": 0.07,
+        "lpips": 0.038
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.87,
+        "ssim": 0.669,
+        "lpips": 0.191,
+        "vbench": 0.8677,
+        "speedup_dit": 1.16
+      },
+      "std": {
+        "psnr_db": 1.5,
+        "ssim": 0.071,
+        "lpips": 0.037
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 20.29,
+        "ssim": 0.773,
+        "lpips": 0.122,
+        "vbench": 0.8665,
+        "speedup_dit": 0.4
+      },
+      "std": {
+        "psnr_db": 1.81,
+        "ssim": 0.066,
+        "lpips": 0.034
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan21",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 24.7,
+        "ssim": 0.889,
+        "lpips": 0.057,
+        "vbench": 0.8673,
+        "speedup_dit": 1.06
+      },
+      "std": {
+        "psnr_db": 2.29,
+        "ssim": 0.044,
+        "lpips": 0.022
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 21.1,
+        "ssim": 0.749,
+        "lpips": 0.132,
+        "vbench": 0.8636,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 3.91,
+        "ssim": 0.135,
+        "lpips": 0.073
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 11.73,
+        "ssim": 0.304,
+        "lpips": 0.576,
+        "vbench": 0.8638,
+        "speedup_dit": 1.39
+      },
+      "std": {
+        "psnr_db": 2.2,
+        "ssim": 0.118,
+        "lpips": 0.09
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 16.53,
+        "ssim": 0.521,
+        "lpips": 0.296,
+        "vbench": 0.8642,
+        "speedup_dit": 0.81
+      },
+      "std": {
+        "psnr_db": 2.29,
+        "ssim": 0.139,
+        "lpips": 0.086
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 16.09,
+        "ssim": 0.496,
+        "lpips": 0.314,
+        "vbench": 0.8622,
+        "speedup_dit": 0.71
+      },
+      "std": {
+        "psnr_db": 2.12,
+        "ssim": 0.136,
+        "lpips": 0.095
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.12,
+        "ssim": 0.614,
+        "lpips": 0.218,
+        "vbench": 0.8634,
+        "speedup_dit": 0.66
+      },
+      "std": {
+        "psnr_db": 2.64,
+        "ssim": 0.142,
+        "lpips": 0.085
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 15.03,
+        "ssim": 0.452,
+        "lpips": 0.361,
+        "vbench": 0.8669,
+        "speedup_dit": 1.31
+      },
+      "std": {
+        "psnr_db": 1.86,
+        "ssim": 0.127,
+        "lpips": 0.073
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 15.38,
+        "ssim": 0.468,
+        "lpips": 0.34,
+        "vbench": 0.8662,
+        "speedup_dit": 1.26
+      },
+      "std": {
+        "psnr_db": 2.03,
+        "ssim": 0.131,
+        "lpips": 0.08
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.09,
+        "ssim": 0.559,
+        "lpips": 0.26,
+        "vbench": 0.8628,
+        "speedup_dit": 0.4
+      },
+      "std": {
+        "psnr_db": 2.35,
+        "ssim": 0.134,
+        "lpips": 0.079
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_wan22",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.43,
+        "ssim": 0.634,
+        "lpips": 0.202,
+        "vbench": 0.8639,
+        "speedup_dit": 1.07
+      },
+      "std": {
+        "psnr_db": 2.66,
+        "ssim": 0.13,
+        "lpips": 0.071
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 37.13,
+        "ssim": 0.929,
+        "lpips": 0.073,
+        "vbench": 0.85,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 11.63,
+        "ssim": 0.142,
+        "lpips": 0.168
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.26,
+        "ssim": 0.664,
+        "lpips": 0.428,
+        "vbench": 0.847,
+        "speedup_dit": 1.9
+      },
+      "std": {
+        "psnr_db": 1.82,
+        "ssim": 0.109,
+        "lpips": 0.111
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 20.14,
+        "ssim": 0.755,
+        "lpips": 0.287,
+        "vbench": 0.8469,
+        "speedup_dit": 1.66
+      },
+      "std": {
+        "psnr_db": 3.28,
+        "ssim": 0.123,
+        "lpips": 0.141
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 19.98,
+        "ssim": 0.742,
+        "lpips": 0.279,
+        "vbench": 0.8445,
+        "speedup_dit": 1.6
+      },
+      "std": {
+        "psnr_db": 3.54,
+        "ssim": 0.118,
+        "lpips": 0.158
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 22.06,
+        "ssim": 0.82,
+        "lpips": 0.222,
+        "vbench": 0.8499,
+        "speedup_dit": 1.37
+      },
+      "std": {
+        "psnr_db": 5.05,
+        "ssim": 0.11,
+        "lpips": 0.137
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.44,
+        "ssim": 0.698,
+        "lpips": 0.356,
+        "vbench": 0.8548,
+        "speedup_dit": 1.71
+      },
+      "std": {
+        "psnr_db": 2.66,
+        "ssim": 0.129,
+        "lpips": 0.147
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.24,
+        "ssim": 0.685,
+        "lpips": 0.375,
+        "vbench": 0.8544,
+        "speedup_dit": 1.54
+      },
+      "std": {
+        "psnr_db": 2.37,
+        "ssim": 0.129,
+        "lpips": 0.133
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 23.68,
+        "ssim": 0.82,
+        "lpips": 0.183,
+        "vbench": 0.8517,
+        "speedup_dit": 1.36
+      },
+      "std": {
+        "psnr_db": 5.11,
+        "ssim": 0.124,
+        "lpips": 0.122
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_hy",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 27.47,
+        "ssim": 0.881,
+        "lpips": 0.13,
+        "vbench": 0.8468,
+        "speedup_dit": 1.65
+      },
+      "std": {
+        "psnr_db": 5.54,
+        "ssim": 0.102,
+        "lpips": 0.101
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 25.34,
+        "ssim": 0.832,
+        "lpips": 0.091,
+        "vbench": 0.8612,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 6.2,
+        "ssim": 0.117,
+        "lpips": 0.075
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 15.46,
+        "ssim": 0.494,
+        "lpips": 0.398,
+        "vbench": 0.8457,
+        "speedup_dit": 1.54
+      },
+      "std": {
+        "psnr_db": 2.53,
+        "ssim": 0.128,
+        "lpips": 0.115
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 14.58,
+        "ssim": 0.423,
+        "lpips": 0.498,
+        "vbench": 0.7988,
+        "speedup_dit": 1.16
+      },
+      "std": {
+        "psnr_db": 1.68,
+        "ssim": 0.11,
+        "lpips": 0.078
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 15.51,
+        "ssim": 0.473,
+        "lpips": 0.427,
+        "vbench": 0.8273,
+        "speedup_dit": 1.12
+      },
+      "std": {
+        "psnr_db": 2.28,
+        "ssim": 0.121,
+        "lpips": 0.097
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.2,
+        "ssim": 0.535,
+        "lpips": 0.356,
+        "vbench": 0.81,
+        "speedup_dit": 0.97
+      },
+      "std": {
+        "psnr_db": 3.19,
+        "ssim": 0.144,
+        "lpips": 0.087
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 16.61,
+        "ssim": 0.534,
+        "lpips": 0.334,
+        "vbench": 0.8456,
+        "speedup_dit": 1.28
+      },
+      "std": {
+        "psnr_db": 2.56,
+        "ssim": 0.122,
+        "lpips": 0.099
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 17.42,
+        "ssim": 0.59,
+        "lpips": 0.291,
+        "vbench": 0.8585,
+        "speedup_dit": 1.28
+      },
+      "std": {
+        "psnr_db": 4.11,
+        "ssim": 0.172,
+        "lpips": 0.146
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.21,
+        "ssim": 0.609,
+        "lpips": 0.271,
+        "vbench": 0.8499,
+        "speedup_dit": 0.94
+      },
+      "std": {
+        "psnr_db": 3.45,
+        "ssim": 0.166,
+        "lpips": 0.123
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_nano",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 21.56,
+        "ssim": 0.731,
+        "lpips": 0.154,
+        "vbench": 0.8616,
+        "speedup_dit": 1.21
+      },
+      "std": {
+        "psnr_db": 5.04,
+        "ssim": 0.146,
+        "lpips": 0.093
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 41.93,
+        "ssim": 0.988,
+        "lpips": 0.014,
+        "vbench": 0.832,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 4.94,
+        "ssim": 0.01,
+        "lpips": 0.013
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 23.27,
+        "ssim": 0.808,
+        "lpips": 0.281,
+        "vbench": 0.8107,
+        "speedup_dit": 1.72
+      },
+      "std": {
+        "psnr_db": 1.29,
+        "ssim": 0.048,
+        "lpips": 0.057
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 25.2,
+        "ssim": 0.823,
+        "lpips": 0.261,
+        "vbench": 0.8173,
+        "speedup_dit": 1.08
+      },
+      "std": {
+        "psnr_db": 1.83,
+        "ssim": 0.049,
+        "lpips": 0.077
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 26.85,
+        "ssim": 0.86,
+        "lpips": 0.174,
+        "vbench": 0.8208,
+        "speedup_dit": 0.99
+      },
+      "std": {
+        "psnr_db": 2.05,
+        "ssim": 0.042,
+        "lpips": 0.058
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 32.34,
+        "ssim": 0.942,
+        "lpips": 0.067,
+        "vbench": 0.8292,
+        "speedup_dit": 0.92
+      },
+      "std": {
+        "psnr_db": 2.46,
+        "ssim": 0.025,
+        "lpips": 0.034
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 26.99,
+        "ssim": 0.874,
+        "lpips": 0.161,
+        "vbench": 0.8264,
+        "speedup_dit": 1.49
+      },
+      "std": {
+        "psnr_db": 1.93,
+        "ssim": 0.037,
+        "lpips": 0.052
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 25.63,
+        "ssim": 0.858,
+        "lpips": 0.208,
+        "vbench": 0.8179,
+        "speedup_dit": 1.4
+      },
+      "std": {
+        "psnr_db": 1.58,
+        "ssim": 0.042,
+        "lpips": 0.056
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 30.94,
+        "ssim": 0.929,
+        "lpips": 0.082,
+        "vbench": 0.831,
+        "speedup_dit": 0.6
+      },
+      "std": {
+        "psnr_db": 2.37,
+        "ssim": 0.028,
+        "lpips": 0.039
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_t25",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 33.81,
+        "ssim": 0.958,
+        "lpips": 0.05,
+        "vbench": 0.8335,
+        "speedup_dit": 1.46
+      },
+      "std": {
+        "psnr_db": 2.87,
+        "ssim": 0.02,
+        "lpips": 0.025
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 54.7,
+        "ssim": 0.998,
+        "lpips": 0.001,
+        "vbench": 0.8342,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 1.61,
+        "ssim": 0.001,
+        "lpips": 0.001
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 31.95,
+        "ssim": 0.968,
+        "lpips": 0.033,
+        "vbench": 0.8315,
+        "speedup_dit": 1.68
+      },
+      "std": {
+        "psnr_db": 7.85,
+        "ssim": 0.055,
+        "lpips": 0.047
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 32.91,
+        "ssim": 0.973,
+        "lpips": 0.038,
+        "vbench": 0.8279,
+        "speedup_dit": 0.73
+      },
+      "std": {
+        "psnr_db": 3.43,
+        "ssim": 0.019,
+        "lpips": 0.022
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 36.23,
+        "ssim": 0.984,
+        "lpips": 0.029,
+        "vbench": 0.8306,
+        "speedup_dit": 0.72
+      },
+      "std": {
+        "psnr_db": 3.61,
+        "ssim": 0.011,
+        "lpips": 0.02
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 48.79,
+        "ssim": 0.995,
+        "lpips": 0.003,
+        "vbench": 0.8341,
+        "speedup_dit": 0.71
+      },
+      "std": {
+        "psnr_db": 2.42,
+        "ssim": 0.001,
+        "lpips": 0.001
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 38.58,
+        "ssim": 0.989,
+        "lpips": 0.011,
+        "vbench": 0.8347,
+        "speedup_dit": 1.21
+      },
+      "std": {
+        "psnr_db": 2.69,
+        "ssim": 0.008,
+        "lpips": 0.004
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 43.11,
+        "ssim": 0.994,
+        "lpips": 0.005,
+        "vbench": 0.8334,
+        "speedup_dit": 1.23
+      },
+      "std": {
+        "psnr_db": 3.16,
+        "ssim": 0.002,
+        "lpips": 0.003
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 45.4,
+        "ssim": 0.995,
+        "lpips": 0.004,
+        "vbench": 0.8344,
+        "speedup_dit": 0.43
+      },
+      "std": {
+        "psnr_db": 2.85,
+        "ssim": 0.002,
+        "lpips": 0.002
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_dr",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 50.87,
+        "ssim": 0.997,
+        "lpips": 0.002,
+        "vbench": 0.8343,
+        "speedup_dit": 1.18
+      },
+      "std": {
+        "psnr_db": 1.73,
+        "ssim": 0.001,
+        "lpips": 0.001
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 39.13,
+        "ssim": 0.969,
+        "lpips": 0.012,
+        "vbench": 0.8269,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 3.56,
+        "ssim": 0.014,
+        "lpips": 0.007
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.87,
+        "ssim": 0.636,
+        "lpips": 0.433,
+        "vbench": 0.8082,
+        "speedup_dit": 1.57
+      },
+      "std": {
+        "psnr_db": 2.89,
+        "ssim": 0.126,
+        "lpips": 0.12
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 19.24,
+        "ssim": 0.673,
+        "lpips": 0.369,
+        "vbench": 0.8136,
+        "speedup_dit": 1.05
+      },
+      "std": {
+        "psnr_db": 2.69,
+        "ssim": 0.115,
+        "lpips": 0.117
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 20.11,
+        "ssim": 0.733,
+        "lpips": 0.262,
+        "vbench": 0.8161,
+        "speedup_dit": 0.98
+      },
+      "std": {
+        "psnr_db": 2.99,
+        "ssim": 0.106,
+        "lpips": 0.115
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 26.36,
+        "ssim": 0.871,
+        "lpips": 0.096,
+        "vbench": 0.8244,
+        "speedup_dit": 0.77
+      },
+      "std": {
+        "psnr_db": 4.61,
+        "ssim": 0.058,
+        "lpips": 0.052
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.64,
+        "ssim": 0.705,
+        "lpips": 0.302,
+        "vbench": 0.8213,
+        "speedup_dit": 1.29
+      },
+      "std": {
+        "psnr_db": 2.97,
+        "ssim": 0.102,
+        "lpips": 0.093
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 18.67,
+        "ssim": 0.688,
+        "lpips": 0.327,
+        "vbench": 0.8232,
+        "speedup_dit": 1.31
+      },
+      "std": {
+        "psnr_db": 2.87,
+        "ssim": 0.102,
+        "lpips": 0.091
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 20.45,
+        "ssim": 0.728,
+        "lpips": 0.274,
+        "vbench": 0.8172,
+        "speedup_dit": 0.67
+      },
+      "std": {
+        "psnr_db": 4.08,
+        "ssim": 0.161,
+        "lpips": 0.173
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_alaya",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 28.15,
+        "ssim": 0.868,
+        "lpips": 0.091,
+        "vbench": 0.8268,
+        "speedup_dit": 1.24
+      },
+      "std": {
+        "psnr_db": 3.68,
+        "ssim": 0.07,
+        "lpips": 0.055
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "Dense-backend floor",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "alternate dense backend vs reference dense",
+      "metrics": {
+        "psnr_db": 55.49,
+        "ssim": 0.998,
+        "lpips": 0.001,
+        "vbench": 0.833,
+        "speedup_dit": 1
+      },
+      "std": {
+        "psnr_db": 1.38,
+        "ssim": 0.001,
+        "lpips": 0
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "calibatt",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 30.99,
+        "ssim": 0.956,
+        "lpips": 0.069,
+        "vbench": 0.8297,
+        "speedup_dit": 1.55
+      },
+      "std": {
+        "psnr_db": 4.89,
+        "ssim": 0.023,
+        "lpips": 0.036
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "svoo",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 28.76,
+        "ssim": 0.954,
+        "lpips": 0.055,
+        "vbench": 0.8284,
+        "speedup_dit": 1.21
+      },
+      "std": {
+        "psnr_db": 3.52,
+        "ssim": 0.064,
+        "lpips": 0.023
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "svg2",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 30.25,
+        "ssim": 0.961,
+        "lpips": 0.041,
+        "vbench": 0.8309,
+        "speedup_dit": 1.16
+      },
+      "std": {
+        "psnr_db": 3.89,
+        "ssim": 0.074,
+        "lpips": 0.04
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "svgear",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 44.45,
+        "ssim": 0.993,
+        "lpips": 0.008,
+        "vbench": 0.8331,
+        "speedup_dit": 0.99
+      },
+      "std": {
+        "psnr_db": 4.46,
+        "ssim": 0.01,
+        "lpips": 0.024
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "sol",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 33.47,
+        "ssim": 0.967,
+        "lpips": 0.042,
+        "vbench": 0.8336,
+        "speedup_dit": 1.33
+      },
+      "std": {
+        "psnr_db": 5.44,
+        "ssim": 0.056,
+        "lpips": 0.071
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "pisa",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 33.93,
+        "ssim": 0.973,
+        "lpips": 0.036,
+        "vbench": 0.833,
+        "speedup_dit": 1.33
+      },
+      "std": {
+        "psnr_db": 5.31,
+        "ssim": 0.027,
+        "lpips": 0.037
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "sparsepr",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 40.84,
+        "ssim": 0.992,
+        "lpips": 0.008,
+        "vbench": 0.8325,
+        "speedup_dit": 0.9
+      },
+      "std": {
+        "psnr_db": 4.39,
+        "ssim": 0.006,
+        "lpips": 0.008
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "1+7",
+      "config_id": "decoup_unirelight",
+      "method": "DecoupAttn",
+      "baseline": "FA3 dense reference (DR native)",
+      "scope": "DiT",
+      "quality_reference": "same-seed dense output",
+      "metrics": {
+        "psnr_db": 42.75,
+        "ssim": 0.994,
+        "lpips": 0.006,
+        "vbench": 0.8333,
+        "speedup_dit": 1.31
+      },
+      "std": {
+        "psnr_db": 4.21,
+        "ssim": 0.002,
+        "lpips": 0.004
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "code_source_url": "https://github.com/YJLi-new/DecoupAttn/blob/523a9ca8e8d57b1558743c18bb111c3b61298918/data/table1/paper.json",
+      "evidence_type": "original_pdf_and_official_table_json",
+      "notes": "Floor is measured discrepancy between dense backends, not Dense-vs-itself and not hard upper quality bound; VBench mean of six, not full-suite score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_cp25",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 9352,
+        "dit_latency_ms": 12146,
+        "latency_s": 19.682,
+        "peak_memory_gib": 25.4,
+        "speedup_attention": 1,
+        "speedup_dit": 1,
+        "speedup_e2e": 1
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_cp25",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 10687,
+        "dit_latency_ms": 13347,
+        "latency_s": 20.964,
+        "peak_memory_gib": 27.3,
+        "speedup_attention": 0.8750818751754468,
+        "speedup_dit": 0.9100172323368547,
+        "speedup_e2e": 0.9388475481778287
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_cp25",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 5484,
+        "dit_latency_ms": 8201,
+        "latency_s": 15.706,
+        "peak_memory_gib": 38.2,
+        "speedup_attention": 1.7053245805981037,
+        "speedup_dit": 1.481038897695403,
+        "speedup_e2e": 1.253151661785305
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_wan21",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 4842,
+        "dit_latency_ms": 13649,
+        "latency_s": 16.399,
+        "peak_memory_gib": 35.9,
+        "speedup_attention": 1,
+        "speedup_dit": 1,
+        "speedup_e2e": 1
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_wan21",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 11905,
+        "dit_latency_ms": 20520,
+        "latency_s": 23.272,
+        "peak_memory_gib": 37.6,
+        "speedup_attention": 0.40671986560268797,
+        "speedup_dit": 0.6651559454191033,
+        "speedup_e2e": 0.7046665520797525
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_wan21",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 4266,
+        "dit_latency_ms": 12908,
+        "latency_s": 15.658,
+        "peak_memory_gib": 59.4,
+        "speedup_attention": 1.1350210970464134,
+        "speedup_dit": 1.0574062596839169,
+        "speedup_e2e": 1.0473240516030144
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_unirelight",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 68424,
+        "dit_latency_ms": 141099,
+        "latency_s": 144.398,
+        "peak_memory_gib": 34.1,
+        "speedup_attention": 1,
+        "speedup_dit": 1,
+        "speedup_e2e": 1
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_unirelight",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 77650,
+        "dit_latency_ms": 144762,
+        "latency_s": 147.921,
+        "peak_memory_gib": 36,
+        "speedup_attention": 0.881184803605924,
+        "speedup_dit": 0.9746963982260538,
+        "speedup_e2e": 0.9761832329419082
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "27",
+      "config_id": "decoup_unirelight",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "attention/DiT/full_request measured separately",
+      "hardware": "1×H800",
+      "metrics": {
+        "attention_latency_ms": 39694,
+        "dit_latency_ms": 108432,
+        "latency_s": 111.718,
+        "peak_memory_gib": 41.1,
+        "speedup_attention": 1.7237869703229707,
+        "speedup_dit": 1.301267153607791,
+        "speedup_e2e": 1.2925222435059704
+      },
+      "derived_metrics": [
+        "speedup_attention",
+        "speedup_dit",
+        "speedup_e2e"
+      ],
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "5 interleaved runs median; batch1 BF16; no compile/cold start; E2E encoders+DiT+VAE+transfers. Peak allocated measured in separate one-method process with text embeddings precomputed; not directly same scope as E2E.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_cp1",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9451,
+        "background_consistency": 0.9541,
+        "temporal_flickering": 0.9872,
+        "motion_smoothness": 0.9945,
+        "dynamic_degree": 0.2821,
+        "imaging_quality": 0.6796,
+        "aesthetic_quality": 0.4644,
+        "overall_consistency": 0.2224
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_cp1",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9387,
+        "background_consistency": 0.9514,
+        "temporal_flickering": 0.986,
+        "motion_smoothness": 0.9944,
+        "dynamic_degree": 0.2308,
+        "imaging_quality": 0.6835,
+        "aesthetic_quality": 0.462,
+        "overall_consistency": 0.2269
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_cp1",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9325,
+        "background_consistency": 0.9494,
+        "temporal_flickering": 0.987,
+        "motion_smoothness": 0.9945,
+        "dynamic_degree": 0.2051,
+        "imaging_quality": 0.6775,
+        "aesthetic_quality": 0.4469,
+        "overall_consistency": 0.223
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_cp25",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.943,
+        "background_consistency": 0.9574,
+        "temporal_flickering": 0.9722,
+        "motion_smoothness": 0.9878,
+        "dynamic_degree": 0.5312,
+        "imaging_quality": 0.7087,
+        "aesthetic_quality": 0.6047,
+        "overall_consistency": 0.2864
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_cp25",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9445,
+        "background_consistency": 0.9563,
+        "temporal_flickering": 0.9715,
+        "motion_smoothness": 0.9875,
+        "dynamic_degree": 0.5312,
+        "imaging_quality": 0.7124,
+        "aesthetic_quality": 0.6005,
+        "overall_consistency": 0.2885
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_cp25",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9451,
+        "background_consistency": 0.9588,
+        "temporal_flickering": 0.9732,
+        "motion_smoothness": 0.9884,
+        "dynamic_degree": 0.5,
+        "imaging_quality": 0.7168,
+        "aesthetic_quality": 0.6054,
+        "overall_consistency": 0.2864
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_wan21",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9334,
+        "background_consistency": 0.9537,
+        "temporal_flickering": 0.9633,
+        "motion_smoothness": 0.9853,
+        "dynamic_degree": 0.5625,
+        "imaging_quality": 0.7052,
+        "aesthetic_quality": 0.6601,
+        "overall_consistency": 0.2586
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_wan21",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9335,
+        "background_consistency": 0.9554,
+        "temporal_flickering": 0.9636,
+        "motion_smoothness": 0.9852,
+        "dynamic_degree": 0.5312,
+        "imaging_quality": 0.7067,
+        "aesthetic_quality": 0.6604,
+        "overall_consistency": 0.2593
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_wan21",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9343,
+        "background_consistency": 0.9536,
+        "temporal_flickering": 0.9634,
+        "motion_smoothness": 0.9854,
+        "dynamic_degree": 0.5312,
+        "imaging_quality": 0.7082,
+        "aesthetic_quality": 0.6588,
+        "overall_consistency": 0.2583
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_wan22",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9162,
+        "background_consistency": 0.9457,
+        "temporal_flickering": 0.9552,
+        "motion_smoothness": 0.9788,
+        "dynamic_degree": 0.75,
+        "imaging_quality": 0.7092,
+        "aesthetic_quality": 0.6787,
+        "overall_consistency": 0.2671
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_wan22",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9181,
+        "background_consistency": 0.9482,
+        "temporal_flickering": 0.9552,
+        "motion_smoothness": 0.9787,
+        "dynamic_degree": 0.75,
+        "imaging_quality": 0.7044,
+        "aesthetic_quality": 0.6759,
+        "overall_consistency": 0.2671
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_wan22",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9172,
+        "background_consistency": 0.9492,
+        "temporal_flickering": 0.9563,
+        "motion_smoothness": 0.9795,
+        "dynamic_degree": 0.75,
+        "imaging_quality": 0.7093,
+        "aesthetic_quality": 0.6718,
+        "overall_consistency": 0.2679
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_hy",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9165,
+        "background_consistency": 0.9636,
+        "temporal_flickering": 0.9875,
+        "motion_smoothness": 0.9946,
+        "dynamic_degree": 0.625,
+        "imaging_quality": 0.6753,
+        "aesthetic_quality": 0.5578,
+        "overall_consistency": 0.2569
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_hy",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9241,
+        "background_consistency": 0.9664,
+        "temporal_flickering": 0.9881,
+        "motion_smoothness": 0.9944,
+        "dynamic_degree": 0.625,
+        "imaging_quality": 0.6654,
+        "aesthetic_quality": 0.561,
+        "overall_consistency": 0.2587
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_hy",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9182,
+        "background_consistency": 0.9583,
+        "temporal_flickering": 0.9881,
+        "motion_smoothness": 0.9946,
+        "dynamic_degree": 0.625,
+        "imaging_quality": 0.6647,
+        "aesthetic_quality": 0.5567,
+        "overall_consistency": 0.2585
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_nano",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9322,
+        "background_consistency": 0.9466,
+        "temporal_flickering": 0.98,
+        "motion_smoothness": 0.9936,
+        "dynamic_degree": 0.5625,
+        "imaging_quality": 0.7182,
+        "aesthetic_quality": 0.5968,
+        "overall_consistency": 0.2406
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_nano",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.844,
+        "background_consistency": 0.8975,
+        "temporal_flickering": 0.9663,
+        "motion_smoothness": 0.9852,
+        "dynamic_degree": 0.5312,
+        "imaging_quality": 0.6606,
+        "aesthetic_quality": 0.5064,
+        "overall_consistency": 0.2374
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "28",
+      "config_id": "decoup_nano",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "same video-generation configuration as Table1; task quality",
+      "metrics": {
+        "subject_consistency": 0.9318,
+        "background_consistency": 0.9466,
+        "temporal_flickering": 0.9804,
+        "motion_smoothness": 0.9938,
+        "dynamic_degree": 0.5625,
+        "imaging_quality": 0.7178,
+        "aesthetic_quality": 0.5992,
+        "overall_consistency": 0.2428
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "notes": "Values in [0,1]; no per-video optical-flow direction score.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_t25",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "edge_f1": 0.421
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_dr",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "gt_psnr_db": 27.49
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_alaya",
+      "method": "Dense",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "gt_psnr_db": 12.17
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_t25",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "edge_f1": 0.41
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_dr",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "gt_psnr_db": 27.43
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_alaya",
+      "method": "SVG-EAR",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "gt_psnr_db": 11.94
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_t25",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "edge_f1": 0.423
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_dr",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "gt_psnr_db": 27.48
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "35",
+      "config_id": "decoup_alaya",
+      "method": "DecoupAttn",
+      "baseline": "Dense",
+      "scope": "task quality",
+      "metrics": {
+        "gt_psnr_db": 12.08
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence_type": "original_pdf",
+      "source_version": "v1",
+      "audit_date": "2026-12-04"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "30",
+      "config_id": "decoup_cp25",
+      "method": "DecoupAttn",
+      "scope": "offline calibration; separate from table27 timing session",
+      "metrics": {
+        "calibration_gpu_h": 5.93,
+        "peak_memory_gib": 38.7,
+        "plan_solve_s": 36,
+        "saving_s_per_video": 4.06,
+        "break_even_videos": 5263
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "notes": "Do not recompute break-even from rounded timings of a different table/session.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_pdf_mirror_and_official_code"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "30",
+      "config_id": "decoup_wan21",
+      "method": "DecoupAttn",
+      "scope": "offline calibration; separate from table27 timing session",
+      "metrics": {
+        "calibration_gpu_h": 5.28,
+        "peak_memory_gib": 39.3,
+        "plan_solve_s": 28.2,
+        "saving_s_per_video": 0.8,
+        "break_even_videos": 23664
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "notes": "Do not recompute break-even from rounded timings of a different table/session.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_pdf_mirror_and_official_code"
+    },
+    {
+      "paper": "decoupattn",
+      "table": "30",
+      "config_id": "decoup_unirelight",
+      "method": "DecoupAttn",
+      "scope": "offline calibration; separate from table27 timing session",
+      "metrics": {
+        "calibration_gpu_h": 19.62,
+        "peak_memory_gib": 54.4,
+        "plan_solve_s": 48,
+        "saving_s_per_video": 33.66,
+        "break_even_videos": 2099
+      },
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "notes": "Do not recompute break-even from rounded timings of a different table/session.",
+      "source_version": "v1",
+      "audit_date": "2026-12-04",
+      "evidence_type": "original_pdf_mirror_and_official_code"
+    }
+  ],
+  "claims": [
+    {
+      "id": "DECOUP-1",
+      "paper": "decoupattn",
+      "claim": "直接面向few-step Wan2.1/Wan2.2",
+      "verdict": "已验证但补齐结果",
+      "correction": "确实包含两种4步LightX2V Wan，以及另外三个4步模型和五个35/50步模型。Wan2.1 PSNR24.70/SSIM.889/LPIPS.057/DiT1.06×；Wan2.2 18.43/.634/.202/1.07×。不能把全模型最高1.65×当Wan4步。",
+      "section": "Tables1,5;officialconfigs",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence": "官方代码模型及表格JSON一致。"
+    },
+    {
+      "id": "DECOUP-2",
+      "paper": "decoupattn",
+      "claim": "预算目标直接优化最终潜变量L2失真",
+      "verdict": "需纠正算法陈述",
+      "correction": "实际优化局部补偿误差经Wo的ε_u乘以实测final-latent敏感度J_u的可分proxy；sensitivity用真实稀疏注入的最终latent MSE，减数值floor后归一。未直接对完整终端loss做精确离散全局优化。",
+      "section": "Sec4.2,Eqs10–12;AppendixA.7,A.10;planner代码",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence": "allocate.py目标Eweighted + μ*density；J通过finalMSE估计。"
+    },
+    {
+      "id": "DECOUP-3",
+      "paper": "decoupattn",
+      "claim": "只报PSNR/VBench汇总而未触及运动退化",
+      "verdict": "不支持",
+      "correction": "附录Table28逐项报告8维含dynamicdegree、motion smoothness和overallconsistency；Table32含fastmotion等分组worst10%，Table35conditionF1与GTPSNR，附录E有运动/遮挡及worstclips。尚未见逐像素光流方向误差。",
+      "section": "Tables28,32,35;AppendixE",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence": "可保留缺少本项目特定方向验收这一有限结论。"
+    },
+    {
+      "id": "DECOUP-4",
+      "paper": "decoupattn",
+      "claim": "块残差互相抵消说明跨步误差也会无偏抵消",
+      "verdict": "不支持",
+      "correction": "块内/跨块补偿分析与跨denoising step误差是不同对象。随机置换/独立固定块等假设约束理论；实测coherence κ仍1.61–2.69，大于1。不能用它反驳或支持用户50/50跨步同向数据。",
+      "section": "TheoremA.10,Table11,Figure4",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence": "κdrop4.69/5.03/10.37→1.61/1.65/2.69。"
+    },
+    {
+      "id": "DECOUP-5",
+      "paper": "decoupattn",
+      "claim": "主表speedup为完整端到端加速",
+      "verdict": "错误",
+      "correction": "Table1是DiT去噪loop；Table27单列fullE2E（含encoder/VAE/transfers），Wan2.1 16.399→15.658s≈1.047×。离线校准另计Table30。",
+      "section": "Sec5.1,Tables27,30",
+      "source_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+      "evidence": "源码timing.py也以首/末DiT事件计时。"
+    }
+  ],
+  "paper": {
+    "id": "decoupattn",
+    "title": "DecoupAttn: Decoupled Sparse Attention for Training-Free Acceleration of Video Diffusion",
+    "arxiv": "2611.05917",
+    "version": "v1",
+    "version_date": "2026-11-04",
+    "authors": [
+      "Yanjin Li",
+      "Bingbing Qiu",
+      "Qiang Huang",
+      "Rui Qian",
+      "Yanfeng Li",
+      "Jian Wang",
+      "Xiaoying Tang",
+      "Mingda Zhang"
+    ],
+    "url": "https://arxiv.org/abs/2611.05917",
+    "read_url": "https://arxiv.cnoctave.top/pdf/2611.05917",
+    "code_url": "https://github.com/YJLi-new/DecoupAttn",
+    "evidence_type": "original_pdf_mirror_and_official_code",
+    "sections": "Secs4–5; Tables1–2,4–5,7,27–35; code",
+    "peer_review_status": "本审计默认预印本身份；会议接收需独立会议原站核实",
+    "objective_mechanism": {
+      "formula": "min_options Σ_u J_u w_u ε_u(option), s.t. Σ_u w_u density_u≤budget; J_group∝(final_latent_MSE_sparse−floor)/Σgroup wε",
+      "meaning": "ε是local Wo projectederror；J是finallatent sensitivity",
+      "assumptions": [
+        "分组敏感度可迁移",
+        "可分误差预算代理",
+        "块抵消定理需随机性/独立等条件"
+      ],
+      "not_guaranteed": [
+        "精确globalfinallatent优化",
+        "motiondirection"
+      ]
+    },
+    "metrics": [
+      "psnr_db",
+      "ssim",
+      "lpips",
+      "vbench",
+      "speedup_dit",
+      "attention_latency_ms",
+      "dit_latency_ms",
+      "latency_s",
+      "peak_memory_gib",
+      "speedup_attention",
+      "speedup_e2e",
+      "subject_consistency",
+      "background_consistency",
+      "temporal_flickering",
+      "motion_smoothness",
+      "dynamic_degree",
+      "imaging_quality",
+      "aesthetic_quality",
+      "overall_consistency",
+      "edge_f1",
+      "gt_psnr_db",
+      "calibration_gpu_h",
+      "plan_solve_s",
+      "saving_s_per_video",
+      "break_even_videos",
+      "final_latent_mse",
+      "local_projected_distortion",
+      "coherence_kappa",
+      "normalized_coherence_zeta",
+      "worst10_psnr_db",
+      "minimum_psnr_db",
+      "spearman_correlation",
+      "cluster_variance"
+    ],
+    "four_step_evidence": "明确五种4step含Wan2.1/Wan2.2",
+    "code_status": "Code and model configs inspected at523a9ca8e8d57b1558743c18bb111c3b61298918; officialplans https://huggingface.co/datasets/LLKLL/DecoupAttn-plans"
+  },
+  "audit_date": "2026-12-04",
+  "source_files": {
+    "decoup_table1": {
+      "cp1": {
+        "floor": {
+          "psnr": 32.66,
+          "speedup": 1,
+          "ssim": 0.897,
+          "lpips": 0.072,
+          "psnr_sd": 7.17,
+          "ssim_sd": 0.1,
+          "lpips_sd": 0.071
+        },
+        "calibatt": {
+          "psnr": 19.35,
+          "speedup": 1.73,
+          "ssim": 0.668,
+          "lpips": 0.397,
+          "psnr_sd": 2.46,
+          "ssim_sd": 0.127,
+          "lpips_sd": 0.074
+        },
+        "svoo": {
+          "psnr": 21.27,
+          "speedup": 1.35,
+          "ssim": 0.717,
+          "lpips": 0.297,
+          "psnr_sd": 3.7,
+          "ssim_sd": 0.136,
+          "lpips_sd": 0.097
+        },
+        "svg2": {
+          "psnr": 22.03,
+          "speedup": 1.34,
+          "ssim": 0.732,
+          "lpips": 0.266,
+          "psnr_sd": 3.51,
+          "ssim_sd": 0.136,
+          "lpips_sd": 0.099
+        },
+        "svgear": {
+          "psnr": 24.32,
+          "speedup": 1.18,
+          "ssim": 0.765,
+          "lpips": 0.181,
+          "psnr_sd": 4.27,
+          "ssim_sd": 0.13,
+          "lpips_sd": 0.08
+        },
+        "sol": {
+          "psnr": 21.87,
+          "speedup": 1.47,
+          "ssim": 0.732,
+          "lpips": 0.252,
+          "psnr_sd": 3.63,
+          "ssim_sd": 0.133,
+          "lpips_sd": 0.092
+        },
+        "pisa": {
+          "psnr": 22.27,
+          "speedup": 1.43,
+          "ssim": 0.724,
+          "lpips": 0.26,
+          "psnr_sd": 4.05,
+          "ssim_sd": 0.143,
+          "lpips_sd": 0.099
+        },
+        "sparsepr": {
+          "psnr": 24.51,
+          "speedup": 1.06,
+          "ssim": 0.766,
+          "lpips": 0.183,
+          "psnr_sd": 4.31,
+          "ssim_sd": 0.131,
+          "lpips_sd": 0.089
+        },
+        "ours": {
+          "psnr": 27.77,
+          "speedup": 1.48,
+          "ssim": 0.835,
+          "lpips": 0.121,
+          "psnr_sd": 4.6,
+          "ssim_sd": 0.09,
+          "lpips_sd": 0.056
+        },
+        "delta": {
+          "psnr": 5.54,
+          "speedup": 0.11,
+          "ssim": 0.106,
+          "lpips": -0.141
+        }
+      },
+      "cp25": {
+        "floor": {
+          "psnr": 27.78,
+          "speedup": 1,
+          "ssim": 0.921,
+          "lpips": 0.054,
+          "psnr_sd": 3.9,
+          "ssim_sd": 0.053,
+          "lpips_sd": 0.03
+        },
+        "calibatt": {
+          "psnr": 12.35,
+          "speedup": 2.44,
+          "ssim": 0.4,
+          "lpips": 0.584,
+          "psnr_sd": 1.48,
+          "ssim_sd": 0.107,
+          "lpips_sd": 0.071
+        },
+        "svoo": {
+          "psnr": 17.78,
+          "speedup": 1.08,
+          "ssim": 0.594,
+          "lpips": 0.381,
+          "psnr_sd": 2.57,
+          "ssim_sd": 0.127,
+          "lpips_sd": 0.099
+        },
+        "svg2": {
+          "psnr": 19.74,
+          "speedup": 0.98,
+          "ssim": 0.693,
+          "lpips": 0.225,
+          "psnr_sd": 2.85,
+          "ssim_sd": 0.104,
+          "lpips_sd": 0.065
+        },
+        "svgear": {
+          "psnr": 21.85,
+          "speedup": 0.9,
+          "ssim": 0.781,
+          "lpips": 0.157,
+          "psnr_sd": 3.32,
+          "ssim_sd": 0.096,
+          "lpips_sd": 0.066
+        },
+        "sol": {
+          "psnr": 17.95,
+          "speedup": 1.5,
+          "ssim": 0.6,
+          "lpips": 0.314,
+          "psnr_sd": 2.65,
+          "ssim_sd": 0.128,
+          "lpips_sd": 0.067
+        },
+        "pisa": {
+          "psnr": 17.68,
+          "speedup": 1.4,
+          "ssim": 0.615,
+          "lpips": 0.313,
+          "psnr_sd": 2.48,
+          "ssim_sd": 0.116,
+          "lpips_sd": 0.07
+        },
+        "sparsepr": {
+          "psnr": 20.97,
+          "speedup": 0.6,
+          "ssim": 0.744,
+          "lpips": 0.186,
+          "psnr_sd": 3,
+          "ssim_sd": 0.092,
+          "lpips_sd": 0.057
+        },
+        "ours": {
+          "psnr": 24.7,
+          "speedup": 1.48,
+          "ssim": 0.855,
+          "lpips": 0.102,
+          "psnr_sd": 3.78,
+          "ssim_sd": 0.077,
+          "lpips_sd": 0.046
+        },
+        "delta": {
+          "psnr": 6.37,
+          "speedup": 0.21,
+          "ssim": 0.223,
+          "lpips": -0.207
+        }
+      },
+      "wan21": {
+        "floor": {
+          "psnr": 24.93,
+          "speedup": 1,
+          "ssim": 0.902,
+          "lpips": 0.05,
+          "psnr_sd": 3.03,
+          "ssim_sd": 0.049,
+          "lpips_sd": 0.028
+        },
+        "calibatt": {
+          "psnr": 10.56,
+          "speedup": 1.54,
+          "ssim": 0.312,
+          "lpips": 0.589,
+          "psnr_sd": 1.31,
+          "ssim_sd": 0.074,
+          "lpips_sd": 0.067
+        },
+        "svoo": {
+          "psnr": 19.27,
+          "speedup": 0.81,
+          "ssim": 0.726,
+          "lpips": 0.15,
+          "psnr_sd": 1.56,
+          "ssim_sd": 0.069,
+          "lpips_sd": 0.036
+        },
+        "svg2": {
+          "psnr": 18.56,
+          "speedup": 0.72,
+          "ssim": 0.696,
+          "lpips": 0.171,
+          "psnr_sd": 1.56,
+          "ssim_sd": 0.073,
+          "lpips_sd": 0.043
+        },
+        "svgear": {
+          "psnr": 22.95,
+          "speedup": 0.67,
+          "ssim": 0.858,
+          "lpips": 0.074,
+          "psnr_sd": 2.16,
+          "ssim_sd": 0.054,
+          "lpips_sd": 0.027
+        },
+        "sol": {
+          "psnr": 18.32,
+          "speedup": 1.31,
+          "ssim": 0.685,
+          "lpips": 0.175,
+          "psnr_sd": 1.63,
+          "ssim_sd": 0.07,
+          "lpips_sd": 0.038
+        },
+        "pisa": {
+          "psnr": 17.87,
+          "speedup": 1.16,
+          "ssim": 0.669,
+          "lpips": 0.191,
+          "psnr_sd": 1.5,
+          "ssim_sd": 0.071,
+          "lpips_sd": 0.037
+        },
+        "sparsepr": {
+          "psnr": 20.29,
+          "speedup": 0.4,
+          "ssim": 0.773,
+          "lpips": 0.122,
+          "psnr_sd": 1.81,
+          "ssim_sd": 0.066,
+          "lpips_sd": 0.034
+        },
+        "ours": {
+          "psnr": 24.7,
+          "speedup": 1.06,
+          "ssim": 0.889,
+          "lpips": 0.057,
+          "psnr_sd": 2.29,
+          "ssim_sd": 0.044,
+          "lpips_sd": 0.022
+        },
+        "delta": {
+          "psnr": 6.44,
+          "speedup": 0.12,
+          "ssim": 0.215,
+          "lpips": -0.153
+        }
+      },
+      "wan22": {
+        "floor": {
+          "psnr": 21.1,
+          "speedup": 1,
+          "ssim": 0.749,
+          "lpips": 0.132,
+          "psnr_sd": 3.91,
+          "ssim_sd": 0.135,
+          "lpips_sd": 0.073
+        },
+        "calibatt": {
+          "psnr": 11.73,
+          "speedup": 1.39,
+          "ssim": 0.304,
+          "lpips": 0.576,
+          "psnr_sd": 2.2,
+          "ssim_sd": 0.118,
+          "lpips_sd": 0.09
+        },
+        "svoo": {
+          "psnr": 16.53,
+          "speedup": 0.81,
+          "ssim": 0.521,
+          "lpips": 0.296,
+          "psnr_sd": 2.29,
+          "ssim_sd": 0.139,
+          "lpips_sd": 0.086
+        },
+        "svg2": {
+          "psnr": 16.09,
+          "speedup": 0.71,
+          "ssim": 0.496,
+          "lpips": 0.314,
+          "psnr_sd": 2.12,
+          "ssim_sd": 0.136,
+          "lpips_sd": 0.095
+        },
+        "svgear": {
+          "psnr": 18.12,
+          "speedup": 0.66,
+          "ssim": 0.614,
+          "lpips": 0.218,
+          "psnr_sd": 2.64,
+          "ssim_sd": 0.142,
+          "lpips_sd": 0.085
+        },
+        "sol": {
+          "psnr": 15.03,
+          "speedup": 1.31,
+          "ssim": 0.452,
+          "lpips": 0.361,
+          "psnr_sd": 1.86,
+          "ssim_sd": 0.127,
+          "lpips_sd": 0.073
+        },
+        "pisa": {
+          "psnr": 15.38,
+          "speedup": 1.26,
+          "ssim": 0.468,
+          "lpips": 0.34,
+          "psnr_sd": 2.03,
+          "ssim_sd": 0.131,
+          "lpips_sd": 0.08
+        },
+        "sparsepr": {
+          "psnr": 17.09,
+          "speedup": 0.4,
+          "ssim": 0.559,
+          "lpips": 0.26,
+          "psnr_sd": 2.35,
+          "ssim_sd": 0.134,
+          "lpips_sd": 0.079
+        },
+        "ours": {
+          "psnr": 18.43,
+          "speedup": 1.07,
+          "ssim": 0.634,
+          "lpips": 0.202,
+          "psnr_sd": 2.66,
+          "ssim_sd": 0.13,
+          "lpips_sd": 0.071
+        },
+        "delta": {
+          "psnr": 2.72,
+          "speedup": 0.14,
+          "ssim": 0.146,
+          "lpips": -0.136
+        }
+      },
+      "hy": {
+        "floor": {
+          "psnr": 37.13,
+          "speedup": 1,
+          "ssim": 0.929,
+          "lpips": 0.073,
+          "psnr_sd": 11.63,
+          "ssim_sd": 0.142,
+          "lpips_sd": 0.168
+        },
+        "calibatt": {
+          "psnr": 17.26,
+          "speedup": 1.9,
+          "ssim": 0.664,
+          "lpips": 0.428,
+          "psnr_sd": 1.82,
+          "ssim_sd": 0.109,
+          "lpips_sd": 0.111
+        },
+        "svoo": {
+          "psnr": 20.14,
+          "speedup": 1.66,
+          "ssim": 0.755,
+          "lpips": 0.287,
+          "psnr_sd": 3.28,
+          "ssim_sd": 0.123,
+          "lpips_sd": 0.141
+        },
+        "svg2": {
+          "psnr": 19.98,
+          "speedup": 1.6,
+          "ssim": 0.742,
+          "lpips": 0.279,
+          "psnr_sd": 3.54,
+          "ssim_sd": 0.118,
+          "lpips_sd": 0.158
+        },
+        "svgear": {
+          "psnr": 22.06,
+          "speedup": 1.37,
+          "ssim": 0.82,
+          "lpips": 0.222,
+          "psnr_sd": 5.05,
+          "ssim_sd": 0.11,
+          "lpips_sd": 0.137
+        },
+        "sol": {
+          "psnr": 17.44,
+          "speedup": 1.71,
+          "ssim": 0.698,
+          "lpips": 0.356,
+          "psnr_sd": 2.66,
+          "ssim_sd": 0.129,
+          "lpips_sd": 0.147
+        },
+        "pisa": {
+          "psnr": 17.24,
+          "speedup": 1.54,
+          "ssim": 0.685,
+          "lpips": 0.375,
+          "psnr_sd": 2.37,
+          "ssim_sd": 0.129,
+          "lpips_sd": 0.133
+        },
+        "sparsepr": {
+          "psnr": 23.68,
+          "speedup": 1.36,
+          "ssim": 0.82,
+          "lpips": 0.183,
+          "psnr_sd": 5.11,
+          "ssim_sd": 0.124,
+          "lpips_sd": 0.122
+        },
+        "ours": {
+          "psnr": 27.47,
+          "speedup": 1.65,
+          "ssim": 0.881,
+          "lpips": 0.13,
+          "psnr_sd": 5.54,
+          "ssim_sd": 0.102,
+          "lpips_sd": 0.101
+        },
+        "delta": {
+          "psnr": 7.78,
+          "speedup": 0.06,
+          "ssim": 0.14,
+          "lpips": -0.174
+        }
+      },
+      "nano": {
+        "floor": {
+          "psnr": 25.34,
+          "speedup": 1,
+          "ssim": 0.832,
+          "lpips": 0.091,
+          "psnr_sd": 6.2,
+          "ssim_sd": 0.117,
+          "lpips_sd": 0.075
+        },
+        "calibatt": {
+          "psnr": 15.46,
+          "speedup": 1.54,
+          "ssim": 0.494,
+          "lpips": 0.398,
+          "psnr_sd": 2.53,
+          "ssim_sd": 0.128,
+          "lpips_sd": 0.115
+        },
+        "svoo": {
+          "psnr": 14.58,
+          "speedup": 1.16,
+          "ssim": 0.423,
+          "lpips": 0.498,
+          "psnr_sd": 1.68,
+          "ssim_sd": 0.11,
+          "lpips_sd": 0.078
+        },
+        "svg2": {
+          "psnr": 15.51,
+          "speedup": 1.12,
+          "ssim": 0.473,
+          "lpips": 0.427,
+          "psnr_sd": 2.28,
+          "ssim_sd": 0.121,
+          "lpips_sd": 0.097
+        },
+        "svgear": {
+          "psnr": 17.2,
+          "speedup": 0.97,
+          "ssim": 0.535,
+          "lpips": 0.356,
+          "psnr_sd": 3.19,
+          "ssim_sd": 0.144,
+          "lpips_sd": 0.087
+        },
+        "sol": {
+          "psnr": 16.61,
+          "speedup": 1.28,
+          "ssim": 0.534,
+          "lpips": 0.334,
+          "psnr_sd": 2.56,
+          "ssim_sd": 0.122,
+          "lpips_sd": 0.099
+        },
+        "pisa": {
+          "psnr": 17.42,
+          "speedup": 1.28,
+          "ssim": 0.59,
+          "lpips": 0.291,
+          "psnr_sd": 4.11,
+          "ssim_sd": 0.172,
+          "lpips_sd": 0.146
+        },
+        "sparsepr": {
+          "psnr": 18.21,
+          "speedup": 0.94,
+          "ssim": 0.609,
+          "lpips": 0.271,
+          "psnr_sd": 3.45,
+          "ssim_sd": 0.166,
+          "lpips_sd": 0.123
+        },
+        "ours": {
+          "psnr": 21.56,
+          "speedup": 1.21,
+          "ssim": 0.731,
+          "lpips": 0.154,
+          "psnr_sd": 5.04,
+          "ssim_sd": 0.146,
+          "lpips_sd": 0.093
+        },
+        "delta": {
+          "psnr": 5.13,
+          "speedup": 0.03,
+          "ssim": 0.208,
+          "lpips": -0.214
+        }
+      },
+      "t25": {
+        "floor": {
+          "psnr": 41.93,
+          "speedup": 1,
+          "ssim": 0.988,
+          "lpips": 0.014,
+          "psnr_sd": 4.94,
+          "ssim_sd": 0.01,
+          "lpips_sd": 0.013
+        },
+        "calibatt": {
+          "psnr": 23.27,
+          "speedup": 1.72,
+          "ssim": 0.808,
+          "lpips": 0.281,
+          "psnr_sd": 1.29,
+          "ssim_sd": 0.048,
+          "lpips_sd": 0.057
+        },
+        "svoo": {
+          "psnr": 25.2,
+          "speedup": 1.08,
+          "ssim": 0.823,
+          "lpips": 0.261,
+          "psnr_sd": 1.83,
+          "ssim_sd": 0.049,
+          "lpips_sd": 0.077
+        },
+        "svg2": {
+          "psnr": 26.85,
+          "speedup": 0.99,
+          "ssim": 0.86,
+          "lpips": 0.174,
+          "psnr_sd": 2.05,
+          "ssim_sd": 0.042,
+          "lpips_sd": 0.058
+        },
+        "svgear": {
+          "psnr": 32.34,
+          "speedup": 0.92,
+          "ssim": 0.942,
+          "lpips": 0.067,
+          "psnr_sd": 2.46,
+          "ssim_sd": 0.025,
+          "lpips_sd": 0.034
+        },
+        "sol": {
+          "psnr": 26.99,
+          "speedup": 1.49,
+          "ssim": 0.874,
+          "lpips": 0.161,
+          "psnr_sd": 1.93,
+          "ssim_sd": 0.037,
+          "lpips_sd": 0.052
+        },
+        "pisa": {
+          "psnr": 25.63,
+          "speedup": 1.4,
+          "ssim": 0.858,
+          "lpips": 0.208,
+          "psnr_sd": 1.58,
+          "ssim_sd": 0.042,
+          "lpips_sd": 0.056
+        },
+        "sparsepr": {
+          "psnr": 30.94,
+          "speedup": 0.6,
+          "ssim": 0.929,
+          "lpips": 0.082,
+          "psnr_sd": 2.37,
+          "ssim_sd": 0.028,
+          "lpips_sd": 0.039
+        },
+        "ours": {
+          "psnr": 33.81,
+          "speedup": 1.46,
+          "ssim": 0.958,
+          "lpips": 0.05,
+          "psnr_sd": 2.87,
+          "ssim_sd": 0.02,
+          "lpips_sd": 0.025
+        },
+        "delta": {
+          "psnr": 6.49,
+          "speedup": 0.29,
+          "ssim": 0.087,
+          "lpips": -0.126
+        }
+      },
+      "dr": {
+        "floor": {
+          "psnr": 54.7,
+          "speedup": 1,
+          "ssim": 0.998,
+          "lpips": 0.001,
+          "psnr_sd": 1.61,
+          "ssim_sd": 0.001,
+          "lpips_sd": 0.001
+        },
+        "calibatt": {
+          "psnr": 31.95,
+          "speedup": 1.68,
+          "ssim": 0.968,
+          "lpips": 0.033,
+          "psnr_sd": 7.85,
+          "ssim_sd": 0.055,
+          "lpips_sd": 0.047
+        },
+        "svoo": {
+          "psnr": 32.91,
+          "speedup": 0.73,
+          "ssim": 0.973,
+          "lpips": 0.038,
+          "psnr_sd": 3.43,
+          "ssim_sd": 0.019,
+          "lpips_sd": 0.022
+        },
+        "svg2": {
+          "psnr": 36.23,
+          "speedup": 0.72,
+          "ssim": 0.984,
+          "lpips": 0.029,
+          "psnr_sd": 3.61,
+          "ssim_sd": 0.011,
+          "lpips_sd": 0.02
+        },
+        "svgear": {
+          "psnr": 48.79,
+          "speedup": 0.71,
+          "ssim": 0.995,
+          "lpips": 0.003,
+          "psnr_sd": 2.42,
+          "ssim_sd": 0.001,
+          "lpips_sd": 0.001
+        },
+        "sol": {
+          "psnr": 38.58,
+          "speedup": 1.21,
+          "ssim": 0.989,
+          "lpips": 0.011,
+          "psnr_sd": 2.69,
+          "ssim_sd": 0.008,
+          "lpips_sd": 0.004
+        },
+        "pisa": {
+          "psnr": 43.11,
+          "speedup": 1.23,
+          "ssim": 0.994,
+          "lpips": 0.005,
+          "psnr_sd": 3.16,
+          "ssim_sd": 0.002,
+          "lpips_sd": 0.003
+        },
+        "sparsepr": {
+          "psnr": 45.4,
+          "speedup": 0.43,
+          "ssim": 0.995,
+          "lpips": 0.004,
+          "psnr_sd": 2.85,
+          "ssim_sd": 0.002,
+          "lpips_sd": 0.002
+        },
+        "ours": {
+          "psnr": 50.87,
+          "speedup": 1.18,
+          "ssim": 0.997,
+          "lpips": 0.002,
+          "psnr_sd": 1.73,
+          "ssim_sd": 0.001,
+          "lpips_sd": 0.001
+        },
+        "delta": {
+          "psnr": 11.3,
+          "speedup": 0.22,
+          "ssim": 0.012,
+          "lpips": -0.016
+        }
+      },
+      "alaya": {
+        "floor": {
+          "psnr": 39.13,
+          "speedup": 1,
+          "ssim": 0.969,
+          "lpips": 0.012,
+          "psnr_sd": 3.56,
+          "ssim_sd": 0.014,
+          "lpips_sd": 0.007
+        },
+        "calibatt": {
+          "psnr": 18.87,
+          "speedup": 1.57,
+          "ssim": 0.636,
+          "lpips": 0.433,
+          "psnr_sd": 2.89,
+          "ssim_sd": 0.126,
+          "lpips_sd": 0.12
+        },
+        "svoo": {
+          "psnr": 19.24,
+          "speedup": 1.05,
+          "ssim": 0.673,
+          "lpips": 0.369,
+          "psnr_sd": 2.69,
+          "ssim_sd": 0.115,
+          "lpips_sd": 0.117
+        },
+        "svg2": {
+          "psnr": 20.11,
+          "speedup": 0.98,
+          "ssim": 0.733,
+          "lpips": 0.262,
+          "psnr_sd": 2.99,
+          "ssim_sd": 0.106,
+          "lpips_sd": 0.115
+        },
+        "svgear": {
+          "psnr": 26.36,
+          "speedup": 0.77,
+          "ssim": 0.871,
+          "lpips": 0.096,
+          "psnr_sd": 4.61,
+          "ssim_sd": 0.058,
+          "lpips_sd": 0.052
+        },
+        "sol": {
+          "psnr": 18.64,
+          "speedup": 1.29,
+          "ssim": 0.705,
+          "lpips": 0.302,
+          "psnr_sd": 2.97,
+          "ssim_sd": 0.102,
+          "lpips_sd": 0.093
+        },
+        "pisa": {
+          "psnr": 18.67,
+          "speedup": 1.31,
+          "ssim": 0.688,
+          "lpips": 0.327,
+          "psnr_sd": 2.87,
+          "ssim_sd": 0.102,
+          "lpips_sd": 0.091
+        },
+        "sparsepr": {
+          "psnr": 20.45,
+          "speedup": 0.67,
+          "ssim": 0.728,
+          "lpips": 0.274,
+          "psnr_sd": 4.08,
+          "ssim_sd": 0.161,
+          "lpips_sd": 0.173
+        },
+        "ours": {
+          "psnr": 28.15,
+          "speedup": 1.24,
+          "ssim": 0.868,
+          "lpips": 0.091,
+          "psnr_sd": 3.68,
+          "ssim_sd": 0.07,
+          "lpips_sd": 0.055
+        },
+        "delta": {
+          "psnr": 7.82,
+          "speedup": 0.15,
+          "ssim": 0.149,
+          "lpips": -0.204
+        }
+      },
+      "unirelight": {
+        "floor": {
+          "psnr": 55.49,
+          "speedup": 1,
+          "ssim": 0.998,
+          "lpips": 0.001,
+          "psnr_sd": 1.38,
+          "ssim_sd": 0.001,
+          "lpips_sd": 0
+        },
+        "calibatt": {
+          "psnr": 30.99,
+          "speedup": 1.55,
+          "ssim": 0.956,
+          "lpips": 0.069,
+          "psnr_sd": 4.89,
+          "ssim_sd": 0.023,
+          "lpips_sd": 0.036
+        },
+        "svoo": {
+          "psnr": 28.76,
+          "speedup": 1.21,
+          "ssim": 0.954,
+          "lpips": 0.055,
+          "psnr_sd": 3.52,
+          "ssim_sd": 0.064,
+          "lpips_sd": 0.023
+        },
+        "svg2": {
+          "psnr": 30.25,
+          "speedup": 1.16,
+          "ssim": 0.961,
+          "lpips": 0.041,
+          "psnr_sd": 3.89,
+          "ssim_sd": 0.074,
+          "lpips_sd": 0.04
+        },
+        "svgear": {
+          "psnr": 44.45,
+          "speedup": 0.99,
+          "ssim": 0.993,
+          "lpips": 0.008,
+          "psnr_sd": 4.46,
+          "ssim_sd": 0.01,
+          "lpips_sd": 0.024
+        },
+        "sol": {
+          "psnr": 33.47,
+          "speedup": 1.33,
+          "ssim": 0.967,
+          "lpips": 0.042,
+          "psnr_sd": 5.44,
+          "ssim_sd": 0.056,
+          "lpips_sd": 0.071
+        },
+        "pisa": {
+          "psnr": 33.93,
+          "speedup": 1.33,
+          "ssim": 0.973,
+          "lpips": 0.036,
+          "psnr_sd": 5.31,
+          "ssim_sd": 0.027,
+          "lpips_sd": 0.037
+        },
+        "sparsepr": {
+          "psnr": 40.84,
+          "speedup": 0.9,
+          "ssim": 0.992,
+          "lpips": 0.008,
+          "psnr_sd": 4.39,
+          "ssim_sd": 0.006,
+          "lpips_sd": 0.008
+        },
+        "ours": {
+          "psnr": 42.75,
+          "speedup": 1.31,
+          "ssim": 0.994,
+          "lpips": 0.006,
+          "psnr_sd": 4.21,
+          "ssim_sd": 0.002,
+          "lpips_sd": 0.004
+        },
+        "delta": {
+          "psnr": 8.08,
+          "speedup": 0.1,
+          "ssim": 0.023,
+          "lpips": -0.031
+        }
+      },
+      "average": {
+        "floor": {
+          "psnr": 36.02,
+          "speedup": 1,
+          "ssim": 0.918,
+          "lpips": 0.05
+        },
+        "calibatt": {
+          "psnr": 19.18,
+          "speedup": 1.71,
+          "ssim": 0.621,
+          "lpips": 0.379
+        },
+        "svoo": {
+          "psnr": 21.57,
+          "speedup": 1.09,
+          "ssim": 0.716,
+          "lpips": 0.263
+        },
+        "svg2": {
+          "psnr": 22.54,
+          "speedup": 1.03,
+          "ssim": 0.737,
+          "lpips": 0.219
+        },
+        "svgear": {
+          "psnr": 27.84,
+          "speedup": 0.91,
+          "ssim": 0.817,
+          "lpips": 0.138
+        },
+        "sol": {
+          "psnr": 22.49,
+          "speedup": 1.39,
+          "ssim": 0.724,
+          "lpips": 0.231
+        },
+        "pisa": {
+          "psnr": 22.92,
+          "speedup": 1.33,
+          "ssim": 0.726,
+          "lpips": 0.235
+        },
+        "sparsepr": {
+          "psnr": 26.24,
+          "speedup": 0.74,
+          "ssim": 0.792,
+          "lpips": 0.157
+        },
+        "ours": {
+          "psnr": 30.02,
+          "speedup": 1.31,
+          "ssim": 0.864,
+          "lpips": 0.092
+        },
+        "delta": {
+          "psnr": 6.77,
+          "speedup": 0.14,
+          "ssim": 0.131,
+          "lpips": -0.14
+        }
+      }
+    },
+    "decoup_table2": {
+      "cp1": {
+        "Full": {
+          "psnr": 23.42,
+          "psnr_sd": 3.91,
+          "ms": 171006
+        },
+        "Tied": {
+          "dpsnr": -1.95,
+          "dpsnr_sd": 2.14,
+          "wins": 6,
+          "dms": -10326
+        },
+        "Tied_dagger": {
+          "dpsnr": -2.45,
+          "dpsnr_sd": 1.6,
+          "wins": 8,
+          "dms": -9592
+        },
+        "Centroid": {
+          "dpsnr": -1.6,
+          "dpsnr_sd": 1.64,
+          "wins": 8,
+          "dms": -2621
+        },
+        "U": {
+          "dpsnr": -1.93,
+          "dpsnr_sd": 2.97,
+          "wins": 7,
+          "dms": 1814
+        },
+        "D": {
+          "dpsnr": -0.34,
+          "dpsnr_sd": 2.21,
+          "wins": 5,
+          "dms": -1738
+        },
+        "Frozen": {
+          "dpsnr": -0.95,
+          "dpsnr_sd": 0.9,
+          "wins": 7,
+          "dms": -7484
+        }
+      },
+      "cp25": {
+        "Full": {
+          "psnr": 24.07,
+          "psnr_sd": 3.97,
+          "ms": 8212
+        },
+        "Tied": {
+          "dpsnr": -1.63,
+          "dpsnr_sd": 0.71,
+          "wins": 8,
+          "dms": -725
+        },
+        "Tied_dagger": {
+          "dpsnr": -1.9,
+          "dpsnr_sd": 0.84,
+          "wins": 8,
+          "dms": -707
+        },
+        "Centroid": {
+          "dpsnr": -1.03,
+          "dpsnr_sd": 0.67,
+          "wins": 7,
+          "dms": -95
+        },
+        "U": {
+          "dpsnr": -2.3,
+          "dpsnr_sd": 0.94,
+          "wins": 8,
+          "dms": 71
+        },
+        "D": {
+          "dpsnr": -0.96,
+          "dpsnr_sd": 0.39,
+          "wins": 8,
+          "dms": 21
+        },
+        "Frozen": {
+          "dpsnr": -0.38,
+          "dpsnr_sd": 0.18,
+          "wins": 8,
+          "dms": -150
+        }
+      },
+      "wan21": {
+        "Full": {
+          "psnr": 25.31,
+          "psnr_sd": 2.8,
+          "ms": 12940
+        },
+        "Tied": {
+          "dpsnr": -3.72,
+          "dpsnr_sd": 0.75,
+          "wins": 8,
+          "dms": -1181
+        },
+        "Tied_dagger": {
+          "dpsnr": -4.19,
+          "dpsnr_sd": 1.04,
+          "wins": 8,
+          "dms": -1119
+        },
+        "Centroid": {
+          "dpsnr": -1.24,
+          "dpsnr_sd": 0.5,
+          "wins": 8,
+          "dms": -176
+        },
+        "U": {
+          "dpsnr": -2.14,
+          "dpsnr_sd": 0.79,
+          "wins": 8,
+          "dms": 38
+        },
+        "D": {
+          "dpsnr": -1.65,
+          "dpsnr_sd": 0.41,
+          "wins": 8,
+          "dms": 19
+        },
+        "Frozen": {
+          "dpsnr": -1.14,
+          "dpsnr_sd": 0.31,
+          "wins": 8,
+          "dms": -218
+        }
+      },
+      "wan22": {
+        "Full": {
+          "psnr": 17.21,
+          "psnr_sd": 2.87,
+          "ms": 12820
+        },
+        "Tied": {
+          "dpsnr": -1.48,
+          "dpsnr_sd": 0.53,
+          "wins": 8,
+          "dms": -1147
+        },
+        "Tied_dagger": {
+          "dpsnr": -1.66,
+          "dpsnr_sd": 0.36,
+          "wins": 8,
+          "dms": -1146
+        },
+        "Centroid": {
+          "dpsnr": -0.53,
+          "dpsnr_sd": 0.24,
+          "wins": 8,
+          "dms": -148
+        },
+        "U": {
+          "dpsnr": -1.06,
+          "dpsnr_sd": 0.56,
+          "wins": 8,
+          "dms": -10
+        },
+        "D": {
+          "dpsnr": -0.65,
+          "dpsnr_sd": 0.51,
+          "wins": 8,
+          "dms": 24
+        },
+        "Frozen": {
+          "dpsnr": -0.36,
+          "dpsnr_sd": 0.18,
+          "wins": 8,
+          "dms": -255
+        }
+      },
+      "hy": {
+        "Full": {
+          "psnr": 25.84,
+          "psnr_sd": 4.57,
+          "ms": 654610
+        },
+        "Tied": {
+          "dpsnr": -1.61,
+          "dpsnr_sd": 1.53,
+          "wins": 6,
+          "dms": -27949
+        },
+        "Tied_dagger": {
+          "dpsnr": -0.85,
+          "dpsnr_sd": 1.05,
+          "wins": 7,
+          "dms": -29257
+        },
+        "Centroid": {
+          "dpsnr": -1.06,
+          "dpsnr_sd": 1.31,
+          "wins": 7,
+          "dms": -23626
+        },
+        "U": {
+          "dpsnr": -4.1,
+          "dpsnr_sd": 2.43,
+          "wins": 8,
+          "dms": 13275
+        },
+        "D": {
+          "dpsnr": -0.87,
+          "dpsnr_sd": 0.81,
+          "wins": 8,
+          "dms": 2311
+        },
+        "Frozen": {
+          "dpsnr": -0.38,
+          "dpsnr_sd": 0.68,
+          "wins": 6,
+          "dms": -26463
+        }
+      },
+      "nano": {
+        "Full": {
+          "psnr": 20.92,
+          "psnr_sd": 2.94,
+          "ms": 188278
+        },
+        "Tied": {
+          "dpsnr": -1.71,
+          "dpsnr_sd": 2.28,
+          "wins": 7,
+          "dms": -10911
+        },
+        "Tied_dagger": {
+          "dpsnr": -2.17,
+          "dpsnr_sd": 1.73,
+          "wins": 8,
+          "dms": -10610
+        },
+        "Centroid": {
+          "dpsnr": -0.6,
+          "dpsnr_sd": 1.93,
+          "wins": 7,
+          "dms": -6768
+        },
+        "U": {
+          "dpsnr": -2.05,
+          "dpsnr_sd": 1.22,
+          "wins": 8,
+          "dms": 1473
+        },
+        "D": {
+          "dpsnr": -1.06,
+          "dpsnr_sd": 2.25,
+          "wins": 7,
+          "dms": -171
+        },
+        "Frozen": {
+          "dpsnr": -0.12,
+          "dpsnr_sd": 1.37,
+          "wins": 5,
+          "dms": -8050
+        }
+      },
+      "t25": {
+        "Full": {
+          "psnr": 33.34,
+          "psnr_sd": 2.01,
+          "ms": 9620
+        },
+        "Tied": {
+          "dpsnr": -2.21,
+          "dpsnr_sd": 0.78,
+          "wins": 8,
+          "dms": -804
+        },
+        "Tied_dagger": {
+          "dpsnr": -2.67,
+          "dpsnr_sd": 0.9,
+          "wins": 8,
+          "dms": -802
+        },
+        "Centroid": {
+          "dpsnr": -1.2,
+          "dpsnr_sd": 0.62,
+          "wins": 8,
+          "dms": -75
+        },
+        "U": {
+          "dpsnr": -0.55,
+          "dpsnr_sd": 0.51,
+          "wins": 6,
+          "dms": 51
+        },
+        "D": {
+          "dpsnr": -1.31,
+          "dpsnr_sd": 0.68,
+          "wins": 8,
+          "dms": 3
+        },
+        "Frozen": {
+          "dpsnr": -0.69,
+          "dpsnr_sd": 0.65,
+          "wins": 8,
+          "dms": -167
+        }
+      },
+      "dr": {
+        "Full": {
+          "psnr": 50.2,
+          "psnr_sd": 1.44,
+          "ms": 3905
+        },
+        "Tied": {
+          "dpsnr": -2.75,
+          "dpsnr_sd": 0.64,
+          "wins": 8,
+          "dms": -396
+        },
+        "Tied_dagger": {
+          "dpsnr": -5.29,
+          "dpsnr_sd": 2.58,
+          "wins": 8,
+          "dms": -423
+        },
+        "Centroid": {
+          "dpsnr": -2.48,
+          "dpsnr_sd": 0.86,
+          "wins": 8,
+          "dms": 121
+        },
+        "U": {
+          "dpsnr": -0.77,
+          "dpsnr_sd": 0.47,
+          "wins": 7,
+          "dms": -15
+        },
+        "D": {
+          "dpsnr": -1.71,
+          "dpsnr_sd": 0.91,
+          "wins": 8,
+          "dms": -6
+        }
+      },
+      "alaya": {
+        "Full": {
+          "psnr": 27.97,
+          "psnr_sd": 2.81,
+          "ms": 46057
+        },
+        "Tied": {
+          "dpsnr": -4.07,
+          "dpsnr_sd": 1.51,
+          "wins": 8,
+          "dms": -3673
+        },
+        "Tied_dagger": {
+          "dpsnr": -5.43,
+          "dpsnr_sd": 1.81,
+          "wins": 8,
+          "dms": -3482
+        },
+        "Centroid": {
+          "dpsnr": -1.43,
+          "dpsnr_sd": 0.9,
+          "wins": 7,
+          "dms": -1154
+        },
+        "U": {
+          "dpsnr": -1.06,
+          "dpsnr_sd": 1.37,
+          "wins": 7,
+          "dms": -129
+        },
+        "D": {
+          "dpsnr": -0.86,
+          "dpsnr_sd": 0.95,
+          "wins": 6,
+          "dms": 37
+        },
+        "Frozen": {
+          "dpsnr": -2.59,
+          "dpsnr_sd": 1.07,
+          "wins": 8,
+          "dms": -2850
+        }
+      },
+      "unirelight": {
+        "Full": {
+          "psnr": 41.54,
+          "psnr_sd": 4.39,
+          "ms": 108377
+        },
+        "Tied": {
+          "dpsnr": -7.39,
+          "dpsnr_sd": 3.89,
+          "wins": 8,
+          "dms": -6113
+        },
+        "Tied_dagger": {
+          "dpsnr": -8.59,
+          "dpsnr_sd": 4.42,
+          "wins": 8,
+          "dms": -6308
+        },
+        "Centroid": {
+          "dpsnr": -3.77,
+          "dpsnr_sd": 1.79,
+          "wins": 8,
+          "dms": -1885
+        },
+        "U": {
+          "dpsnr": -0.85,
+          "dpsnr_sd": 3.89,
+          "wins": 3,
+          "dms": 1367
+        },
+        "D": {
+          "dpsnr": -2.41,
+          "dpsnr_sd": 0.69,
+          "wins": 8,
+          "dms": 284
+        },
+        "Frozen": {
+          "dpsnr": -4.45,
+          "dpsnr_sd": 2.09,
+          "wins": 8,
+          "dms": -4780
+        }
+      },
+      "average": {
+        "Full": {
+          "psnr": 28.98,
+          "ms": 121583
+        },
+        "Tied": {
+          "dpsnr": -2.85,
+          "dms": -6323,
+          "supp": 10,
+          "of": 10
+        },
+        "Tied_dagger": {
+          "dpsnr": -3.52,
+          "dms": -6345,
+          "supp": 10,
+          "of": 10
+        },
+        "Centroid": {
+          "dpsnr": -1.49,
+          "dms": -3643,
+          "supp": 10,
+          "of": 10
+        },
+        "U": {
+          "dpsnr": -1.68,
+          "dms": 1794,
+          "supp": 9,
+          "of": 10
+        },
+        "D": {
+          "dpsnr": -1.18,
+          "dms": 78,
+          "supp": 9,
+          "of": 10
+        },
+        "Frozen": {
+          "dpsnr": -1.23,
+          "dms": -5602,
+          "supp": 8,
+          "of": 9
+        }
+      }
+    },
+    "decoup_table1_aggregate": {
+      "floor": {
+        "psnr": 36.02,
+        "speedup": 1,
+        "ssim": 0.918,
+        "lpips": 0.05
+      },
+      "calibatt": {
+        "psnr": 19.18,
+        "speedup": 1.71,
+        "ssim": 0.621,
+        "lpips": 0.379
+      },
+      "svoo": {
+        "psnr": 21.57,
+        "speedup": 1.09,
+        "ssim": 0.716,
+        "lpips": 0.263
+      },
+      "svg2": {
+        "psnr": 22.54,
+        "speedup": 1.03,
+        "ssim": 0.737,
+        "lpips": 0.219
+      },
+      "svgear": {
+        "psnr": 27.84,
+        "speedup": 0.91,
+        "ssim": 0.817,
+        "lpips": 0.138
+      },
+      "sol": {
+        "psnr": 22.49,
+        "speedup": 1.39,
+        "ssim": 0.724,
+        "lpips": 0.231
+      },
+      "pisa": {
+        "psnr": 22.92,
+        "speedup": 1.33,
+        "ssim": 0.726,
+        "lpips": 0.235
+      },
+      "sparsepr": {
+        "psnr": 26.24,
+        "speedup": 0.74,
+        "ssim": 0.792,
+        "lpips": 0.157
+      },
+      "ours": {
+        "psnr": 30.02,
+        "speedup": 1.31,
+        "ssim": 0.864,
+        "lpips": 0.092
+      },
+      "delta": {
+        "psnr": 6.77,
+        "speedup": 0.14,
+        "ssim": 0.131,
+        "lpips": -0.14
+      }
+    }
+  }
+}

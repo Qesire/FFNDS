@@ -1,0 +1,198 @@
+{
+  "status": "PASS_SYNTHETIC_MATHEMATICAL_CERTIFICATES",
+  "seed": 20261128,
+  "numpy_version": "2.3.5",
+  "real_model_execution": false,
+  "GPU_jobs": 0,
+  "latency_measurements": 0,
+  "observability": {
+    "fixed_sensor_rank": 2,
+    "rotating_sensor_rank": 4,
+    "rotating_gramian_eigenvalues": [
+      0.81,
+      0.8464,
+      1.0,
+      1.0
+    ],
+    "rotating_reconstruction_error": 0.0,
+    "fixed_sensor_known_mixing_rank": 2,
+    "unknown_new_innovation_norm": 0.5,
+    "unknown_new_innovation_label_difference": 0.0,
+    "interpretation": "Known dynamics and rotating observations recover an initial state; arbitrary unobserved innovations remain unidentified."
+  },
+  "affine_multisecant": {
+    "input_dim": 13,
+    "output_dim": 12,
+    "rank": 3,
+    "affine_inspan_error": 6.216025217875883e-17,
+    "offspan_prediction_error": 0.5801492565757674,
+    "offspan_error_identity_residual": 7.505561329662603e-17,
+    "same_history_time_different_input_output_distance": 0.3583395506740737,
+    "any_single_history_only_prediction_max_error_lower_bound": 0.17916977533703685,
+    "input_driven_plus_error": 5.721958498152797e-17,
+    "input_driven_minus_error": 3.1031676915590914e-17,
+    "same_input_magnitude_different_direction": {
+      "input_magnitude_a": 0.1,
+      "input_magnitude_b": 0.1,
+      "output_separation": 0.37382869855517425,
+      "magnitude_only_current_input_predictor_max_error_lower_bound": 0.18691434927758713,
+      "scope": "Formula-level fixed-history witness for scalar input-magnitude modulation of a temporal output direction, as in RFC Eq16; not an empirical RFC comparison."
+    },
+    "interpretation": "A same-history witness distinguishes access to current latent input; it is not an empirical comparison with D3-Cache."
+  },
+  "nonlinear_multisecant": {
+    "actual_prediction_error": 0.09030149052583793,
+    "proved_upper_bound": 0.21660987597199574,
+    "offspan_bound_term": 0.19762309193035113,
+    "secant_curvature_bound_term": 0.01127830663630748,
+    "current_taylor_bound_term": 0.007708477405337111,
+    "error_decomposition_residual": 3.4389553013601195e-17,
+    "jacobian_lipschitz_constant": 1.6345371936677509,
+    "interpretation": "For this fully specified synthetic nonlinear map, the bound uses known constants. Real-model online heuristics do not automatically certify these constants."
+  },
+  "dmd_multisecant_overlap": {
+    "model": "Autonomous affine flow with zero bias; fixed-step Euler",
+    "velocity_transition_identity": "v[s+1]=(I+h*A)*v[s]",
+    "dmd_map_error": 2.9628910304928733e-15,
+    "dmd_prediction_error": 5.042050700450315e-16,
+    "input_multisecant_prediction_error": 6.238833558932794e-16,
+    "predictor_difference": 7.265654807080648e-16,
+    "interpretation": "Current-input and velocity-history models can be algebraically equivalent on the actual path; an off-trajectory information witness alone does not establish practical or novelty advantage."
+  },
+  "multistep_history": {
+    "solver": "Synthetic autonomous AB2, explicit augmented-history linearization",
+    "propagation_identity_error": 2.686211915821867e-16,
+    "latent_only_restore_next_latent_error": 0.006184658438426465,
+    "records": [
+      {
+        "step": 0,
+        "local_model_error": 0.0,
+        "latent_error": 0.0,
+        "history_error": 0.0
+      },
+      {
+        "step": 1,
+        "local_model_error": 0.12369316876852983,
+        "latent_error": 0.018553975315279414,
+        "history_error": 0.12369316876852983
+      },
+      {
+        "step": 2,
+        "local_model_error": 0.0,
+        "latent_error": 0.011003831718996784,
+        "history_error": 0.009355479677707572
+      },
+      {
+        "step": 3,
+        "local_model_error": 0.0,
+        "latent_error": 0.010650245496268194,
+        "history_error": 0.005524676987164072
+      },
+      {
+        "step": 4,
+        "local_model_error": 0.0,
+        "latent_error": 0.010139347337785673,
+        "history_error": 0.005341427789009515
+      },
+      {
+        "step": 5,
+        "local_model_error": 0.0,
+        "latent_error": 0.009658486410309464,
+        "history_error": 0.005075477426824034
+      },
+      {
+        "step": 6,
+        "local_model_error": 0.0,
+        "latent_error": 0.00920154445156727,
+        "history_error": 0.0048253534889102475
+      },
+      {
+        "step": 7,
+        "local_model_error": 0.0,
+        "latent_error": 0.008767421477050173,
+        "history_error": 0.004587770147932954
+      },
+      {
+        "step": 8,
+        "local_model_error": 0.0,
+        "latent_error": 0.008354952296374236,
+        "history_error": 0.0043621623369018946
+      }
+    ],
+    "interpretation": "A current exact evaluation does not erase earlier state/history errors; a rollback must restore the complete solver state."
+  },
+  "endpoint_blindness": {
+    "left_endpoint_residual": 0.0,
+    "right_endpoint_residual": 1.2246467991473532e-16,
+    "integrated_error": 0.6366197723152216,
+    "exact_integrated_error": 0.6366197723675814,
+    "interpretation": "Endpoint prediction agreement alone cannot certify all skipped intermediate errors."
+  },
+  "conditional_memory": {
+    "scope": "Conditional tensor-size ledger; no measured allocation or wall time. Assumes one fixed CFG-combined output, not separate branch caches.",
+    "latent_shape": [
+      16,
+      21,
+      58,
+      104
+    ],
+    "latent_elements": 2026752,
+    "one_guided_flow_fp32_MiB": 7.7314453125,
+    "guidance_scale": 3.5,
+    "mean_difference_coordinates_guided_difference_weight": 3.0,
+    "rows": [
+      {
+        "rank": 2,
+        "fp32_persistent_bytes": 48642084,
+        "fp32_persistent_GiB": 0.045301470905542374,
+        "prediction_dominant_FLOPs": 16214016
+      },
+      {
+        "rank": 3,
+        "fp32_persistent_bytes": 64856128,
+        "fp32_persistent_GiB": 0.060401976108551025,
+        "prediction_dominant_FLOPs": 24321024
+      },
+      {
+        "rank": 4,
+        "fp32_persistent_bytes": 81070180,
+        "fp32_persistent_GiB": 0.07550248876214027,
+        "prediction_dominant_FLOPs": 32428032
+      },
+      {
+        "rank": 8,
+        "fp32_persistent_bytes": 145926468,
+        "fp32_persistent_GiB": 0.13590461388230324,
+        "prediction_dominant_FLOPs": 64856064
+      },
+      {
+        "rank": 16,
+        "fp32_persistent_bytes": 275639428,
+        "fp32_persistent_GiB": 0.2567092217504978,
+        "prediction_dominant_FLOPs": 129712128
+      },
+      {
+        "rank": 32,
+        "fp32_persistent_bytes": 535066884,
+        "fp32_persistent_GiB": 0.4983198679983616,
+        "prediction_dominant_FLOPs": 259424256
+      }
+    ],
+    "excluded": [
+      "model weights",
+      "native full-step activations",
+      "solver history",
+      "QR/SVD temporary buffers",
+      "decomposition build/update cost",
+      "persistent duplicate snapshots if rollback enabled"
+    ]
+  },
+  "remaining_real_model_questions": [
+    "input-response subspace coverage on native40 trajectories",
+    "response nonlinear curvature and conditioning",
+    "quality and full-call reduction at equal budget",
+    "actual UniPC history binding and prediction conversion",
+    "GPU end-to-end timings and peak allocations",
+    "full novelty audit against latest D3-Cache and PoSTCache"
+  ]
+}

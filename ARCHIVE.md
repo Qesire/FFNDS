@@ -4,6 +4,7 @@
 
 | 要追溯的对象 | 保存方式与入口 |
 |---|---|
+| 截至 2026-12-01 的 I2V / T2V 方法更替、已结束实验与暂停项 | [按旧方法名查看归档](archive/20261201/methods/README.md)，逐项列出适用模型、停止依据、后继和原报告。复现现行方法请使用[方法与证据表](research/20261201/methods/README.md)。 |
 | 2026-11-21 交接更新前的首页、agent 指引、协议、研究导航和证据索引 | [交接入口原件](archive/20261121/handoff/README.md)逐一映射 13 个文件。字节数、Git blob 和 SHA-256 见[清单](archive/20261121/handoff/MANIFEST.json)。[原提交](https://github.com/Qesire/FFNDS/tree/22d60b645e070ed528b3b435ec0cbe4b26467108)保留了当时的目录和相对链接。 |
 | 2026-10-24 首次移出的历史交接材料 | [原归档目录](archive/20261024/historical_handoffs/README.md)及其[清单](archive/20261024/historical_handoffs/MANIFEST.json)。 |
 | 分期研究、运行与技术背景 | [按问题查历史研究](research/RESEARCH_NAVIGATION.md)、[技术文档](docs/README.md)、[日期报告目录](reports/)。原表、脚本、哈希与 dated scope 在原路径归档，便于旧读者和校验脚本复算。 |
