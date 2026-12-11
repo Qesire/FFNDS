@@ -14,7 +14,7 @@
 
 ## 从计算图学习与扩展研究树
 
-按计算依赖理解 Wan，并在发现可利用结构时独立扩展研究枝：[01 输入、条件与表示（R01–R06）](learning_tree/01_INPUT_BRANCHES.md) · [02 Flow Matching、采样与闭环误差（R07–R09）](learning_tree/02_FLOW_MATCHING_AND_SAMPLING.md)。[从这里已经能够推导哪些研究机会？（R01–R09 独立文献初查）](learning_tree/RESEARCH_OPPORTUNITIES.md) · [研究树入口](learning_tree/README.md)。本知识与探索体系仅在 research/wan-learning-tree 分支维护；现行方法、实验授权与实际结果仍由原有交接和证据索引维护。
+按计算依赖理解 Wan，并在发现可利用结构时独立扩展研究枝：[01 输入、条件与表示（R01–R06）](learning_tree/01_INPUT_BRANCHES.md) · [02 Flow Matching、采样与闭环误差（R07–R09）](learning_tree/02_FLOW_MATCHING_AND_SAMPLING.md)。[从这里已经能够推导哪些研究机会？（R01–R09 独立文献初查）](learning_tree/RESEARCH_OPPORTUNITIES.md) · [研究树入口](learning_tree/README.md) · [机制位点—文献—效果矩阵](learning_tree/MECHANISM_LITERATURE_MATRIX.md) · [潜力优先研究队列](learning_tree/RESEARCH_PRIORITY_QUEUE.md)。本知识与探索体系仅在 research/wan-learning-tree 分支维护；现行方法、实验授权与实际结果仍由原有交接和证据索引维护。
 
 ## 按问题查历史研究
 
