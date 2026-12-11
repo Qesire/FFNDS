@@ -4,7 +4,7 @@
 
 ## 本轮收口
 
-当前排序以 [研究机会优先队列](RESEARCH_PRIORITY_QUEUE.md) 为准，文献原文与口径以 [2026-12-11 清查](LITERATURE_AUDIT_20261211.md) 为准。以下保留历史推导和原始研究编号。R10 的整网计算覆盖、独立FP64复算与主线恢复点见 [阶段回顾](MECHANISM_REVIEW.md)。
+当前排序以 [研究机会优先队列（2026-12-12）](RESEARCH_PRIORITY_QUEUE.md) 为准；逐篇文献的信息读取点、干预点、机制、效果与竞争边界以 [机制位点—文献—效果矩阵](MECHANISM_LITERATURE_MATRIX.md) 为准。[2026-12-11 清查](LITERATURE_AUDIT_20261211.md) 保留历史口径。以下保留历史推导和原始研究编号。R10 的整网计算覆盖、独立FP64复算与主线恢复点见 [阶段回顾](MECHANISM_REVIEW.md)。
 
 ## 共同根与研究枝之间的关系
 
