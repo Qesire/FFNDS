@@ -8,7 +8,7 @@
 
 ## 2. 模型与积分器
 v_k=v_theta(x_k,sigma_k,c)，h_k=sigma_k-sigma_{k+1}>0。实数 Euler x_{k+1}=x_k-h_k v_k。等价 clean estimate zhat=x_k-sigma_k v_k，噪声端估计 epshat=x_k+(1-sigma_k)v_k。LightX2V 原生先减 sigma_k v_k，非终步再加 sigma_next v_k，FP32 后转回 latent dtype，合并算式不保证位一致。
-[上游 main scheduler](https://github.com/ModelTC/LightX2V/blob/main/lightx2v/models/schedulers/wan/step_distill/scheduler.py)；固定运行的[源码与轨迹审计](https://github.com/Qesire/FFNDS/blob/22d60b645e070ed528b3b435ec0cbe4b26467108/research/20261022/R12_E0_runtime_reconstruction.json)。固定上游链接直接访问未成功，因此固定版本结论取仓库保留审计，当前 main 只作旁证。
+[上游 main scheduler](https://github.com/ModelTC/LightX2V/blob/main/lightx2v/models/schedulers/wan/step_distill/scheduler.py)；固定运行的[源码与轨迹审计](https://github.com/Qesire/FFNDS/blob/22d60b645e070ed528b3b435ec0cbe4b26467108/research/20261022/R12_E0_runtime_reconstruction.json)。2026-12-11 已经通过 GitHub 读取 [固定 LightX2V 版本的调度器源码](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/schedulers/wan/step_distill/scheduler.py)，与仓库保留审计吻合。
 
 ## 3. HHLL 四步的实际时间
 configured=[1000,750,500,250], shift=5, sigma(u)=5u/(1+4u), model timestep=1000*sigma。已核对 native sigma=[1,.9375,.8333333134651184,.625]，终点0。
@@ -37,7 +37,9 @@ d_{k+1}=P_k+N_k。
 局部线性化：A_k=I-h_k J_x v_k^D；d_K≈-sum_k (A_{K-1}...A_{k+1}) h_k e_k，d_0=0，忽略高阶项。终端像素再经 decoder Jacobian；视频运动/纹理等任务目标不能以全局 MSE 自动替代。实际有限精度需原生重放验证。
 现有[旧版发现谱系](https://github.com/Qesire/FFNDS/blob/22d60b645e070ed528b3b435ec0cbe4b26467108/research/EXPERIMENT_FINDINGS_ATLAS.md) 已记录局部误差、前缀、整网状态和有符号交叉项研究；[当前图谱](../EXPERIMENT_FINDINGS_ATLAS.md) 提供逐位置锚点、成片质量与反例。
 
-## 6. 新枝（独立文献索引）
+## 6. 从这里已经能够推导哪些研究机会？
+
+R07–R09 的新增文献初查与研究问题见[研究机会总表](RESEARCH_OPPORTUNITIES.md)，包含 Align Your Steps、AlignCache 及固定调度内的 FFN 预算优化。以下保留本讲初始推导。
 R07 采样/预算：G01/G08。UniPC、DPM-Solver++、Rectified Flow、DMD2；将步长/状态传播与每步真实省算联合建模。保持 D4 训练匹配时间表为基准，先改变计算精度或 probe 分配。h 只作直接权重；若改变 solver/时间点，单独检验蒸馏权重适配。
 R08 轨迹感知近似/误差校正：G19→G07→G08。TaylorSeer https://arxiv.org/abs/2503.06923 ; SenCache https://arxiv.org/abs/2602.24208 ; Chipmunk https://arxiv.org/abs/2506.03275 。研究当前输入增量、方向敏感性、带历史状态的闭环，结合当前 FFNDS 逐位置锚点。以同预算、同源输入、原生 flow 有限干预及成片验收区分 h 权重和真实 downstream sensitive direction。
 R09 条件引导与分支复用：G03/G07。CFG https://arxiv.org/abs/2207.12598 ; FasterCache https://vchitect.github.io/FasterCache/ ; DMD2 https://arxiv.org/abs/2405.14867 。研究条件与无条件的共享/差模、条件敏感度与训练式 guidance 蒸馏。四步冻结 D 已关闭显式 CFG，优先对 O 或明确存在双分支的版本研究。
