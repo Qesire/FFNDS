@@ -39,6 +39,8 @@ d_{k+1}=P_k+N_k。
 
 ## 6. 从这里已经能够推导哪些研究机会？
 
+本阶段已收口；[机制回顾](MECHANISM_REVIEW.md)、[文献清查](LITERATURE_AUDIT_20261211.md) 与 [机会优先队列](RESEARCH_PRIORITY_QUEUE.md) 是当前统一入口。AutoTarget 是 solver-aware 缓存对象及 Euler 端点等价的新增直接先例。
+
 R07–R09 的新增文献初查与研究问题见[研究机会总表](RESEARCH_OPPORTUNITIES.md)，包含 Align Your Steps、AlignCache 及固定调度内的 FFN 预算优化。以下保留本讲初始推导。
 R07 采样/预算：G01/G08。UniPC、DPM-Solver++、Rectified Flow、DMD2；将步长/状态传播与每步真实省算联合建模。保持 D4 训练匹配时间表为基准，先改变计算精度或 probe 分配。h 只作直接权重；若改变 solver/时间点，单独检验蒸馏权重适配。
 R08 轨迹感知近似/误差校正：G19→G07→G08。TaylorSeer https://arxiv.org/abs/2503.06923 ; SenCache https://arxiv.org/abs/2602.24208 ; Chipmunk https://arxiv.org/abs/2506.03275 。研究当前输入增量、方向敏感性、带历史状态的闭环，结合当前 FFNDS 逐位置锚点。以同预算、同源输入、原生 flow 有限干预及成片验收区分 h 权重和真实 downstream sensitive direction。
