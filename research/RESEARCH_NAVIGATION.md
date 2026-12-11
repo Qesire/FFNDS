@@ -12,10 +12,6 @@
 | 怎样核查新片、缓冲复用与缓存编码？ | [本轮六份审片文件的指纹](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/审片文件指纹.csv) · [A100 缓冲计时](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/work/anchor_next_perf/A100_RESULT.json) · [固定 64/128 的整片配对](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_anchor_next/budget128/配对计时.json) · [无损编码核验](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/work/anchor_next_memory/GPU.json) |
 | 为什么保留某些反例？ | [去掉逐位置状态的三片盲审](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_zero_fused_DEV3/人工判读.md) · [0951 左摇跨种子人审补记](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_0951_seeds/跨种子人工复核.md) · [0951 同景分步、选层对照](https://github.com/Qesire/FFNDS/blob/2c4aa753761194994ee25ea8caba76a29445912d/reports/20261121/anchored_video_experiments/outputs/FFNDS_0951_improvement/0951改进实测.md) |
 
-## 从计算图学习与扩展研究树
-
-按计算依赖理解 Wan，并在发现可利用结构时独立扩展研究枝：[01 输入、条件与表示（R01–R06）](learning_tree/01_INPUT_BRANCHES.md) · [02 Flow Matching、采样与闭环误差（R07–R09）](learning_tree/02_FLOW_MATCHING_AND_SAMPLING.md)。这是知识与探索入口，现行方法、实验授权与实际结果仍由原有交接和证据索引维护。
-
 ## 按问题查历史研究
 
 这些条目保留其当时的模型、输入与评测口径。历史目录中的“下一步”和设备配额对应原任务。它们对解释旧结果仍有用，当下工作的取舍见[当前接手说明](agent_protocol/CURRENT_CONTEXT_PACKET.md)。
