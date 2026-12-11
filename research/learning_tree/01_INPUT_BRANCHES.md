@@ -9,6 +9,10 @@
 主线：随机 latent / 首帧 VAE 条件 / 文本 UMT5 / 时间 → Patch、text、time embedding → [02 Flow Matching 与采样](02_FLOW_MATCHING_AND_SAMPLING.md) → Block → Attention → FFN → 读出 → 更新 → 解码。
 A14B 的 I2V：16 动态通道 + 4 mask + 16 图像条件通道，T2V：16 动态通道；输出均为 16 通道。81 帧、464×832：latent 16×21×58×104，patch (1,2,2)，N=31668，d=5120。研究时明确视频潜时间 tau、去噪时间 sigma、层 ell、专家 e。
 
+## 从这里已经能够推导哪些研究机会？
+
+[完整研究机会与独立文献初查](RESEARCH_OPPORTUNITIES.md)保留本讲所有机会：静态首帧/VAE 与文本、mask 秩一表示、Patch 静态分解、Text MLP 与 K/V、时间去重和 RoPE、动态差分子空间、条件敏感度与计算域。2026-12-11 后续通过 GitHub 重新读取固定 LightX2V pre_infer、cross-attn 与调度器源码，已在该文登记新证据。
+
 ## 独立研究枝
 
 ### R01 — 静态条件仿射分解（G03）
@@ -39,7 +43,7 @@ N 是主干计算域：FFN MAC 随 N 线性、full attention score/value MAC 随
 - [LTX-Video](https://arxiv.org/abs/2501.00103)：高压缩 VAE，把 patchify 提前至 VAE，并由 decoder 负责末端细节。
 - [ADAPTOR, CVPRW 2025](https://doi.org/10.1109/CVPRW67362.2025.00632)：按运动信息分配 token，Open-Sora Plan 上报告 2.85× TFLOPS 降低（非墙钟）。
 - [DLFR-Gen, ICCV 2025](https://openaccess.thecvf.com/content/ICCV2025/html/Yuan_DLFR-Gen_Diffusion-based_Video_Generation_with_Dynamic_Latent_Frame_Rate_ICCV_2025_paper.html)：动态 latent 帧率、时间位置适配。
-- [GRACE, 2026-10-07 预印本](https://arxiv.org/abs/2610.10524)；[项目](https://cvlab-kaist.github.io/GRACE/)：在 Wan2.1-I2V-14B 报告 8× token reduction、11.1× latency speedup；50步、CFG5、A100，涉及 VAE 训练与 DiT 适配，非四步 FFNDS 同口径。
+- [GRACE, 2026-10-07 预印本](https://arxiv.org/abs/2610.10524)；[项目](https://cvlab-kaist.github.io/GRACE/)：在 Wan2.1-I2V-14B 报告 8× token reduction、11.1× latency speedup；作者摘要报告 480×832×81、8× token reduction 和 11.1× latency speedup；涉及 VAE 训练与 DiT 适配，非四步 FFNDS 同口径。具体步数、CFG 与硬件以后续全文核对为准。
 问题：在保留输出坐标、运动及细纹理的前提下，何时能压缩计算域？该分支独立于 FFN-only 省算。
 
 ### R06 — 条件/空间/阶段敏感度（G03/G12/G19/G08）
