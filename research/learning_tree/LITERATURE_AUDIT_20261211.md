@@ -1,5 +1,7 @@
 # 阶段性文献清查（2026-12-11）
 
+> 2026-12-12 更新：本文件作为上一轮历史台账保留。当前引用和排序优先使用[机制位点—文献—效果矩阵](MECHANISM_LITERATURE_MATRIX.md)及[研究机会优先队列](RESEARCH_PRIORITY_QUEUE.md)。新矩阵重新核对可得原文，区分读取与干预，补足计算覆盖和竞争态势；此前部分预印本原表本轮访问受限，未重新取得的数字仍仅作历史线索。
+
 范围：本独立学习树已经提出的 R01–R10，以及会改变其排序的直接竞争工作。原仓库全量历史文献库保持原状；这次不是对所有历史论文的系统综述。优先级见 [RESEARCH_PRIORITY_QUEUE](RESEARCH_PRIORITY_QUEUE.md)，机制主线见 [MECHANISM_REVIEW](MECHANISM_REVIEW.md)。停止在 G13（首层 LN/AdaLN 到 QKV 入口），暂不展开后续机制或 GPU 作业。
 
 ## 1. 来源和验收口径
