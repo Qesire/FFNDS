@@ -1,6 +1,6 @@
-# 信息依赖分解：研究树共同根（承接 G00–G03，进入 G11–G21）
+# 信息依赖分解：贯穿机制解析的数学方法（承接 G00–G03，进入 G11–G21）
 
-日期：2026-12-11。此文确立研究树的共同数学对象，保留 [01 输入](01_INPUT_BRANCHES.md)、[02 动力学](02_FLOW_MATCHING_AND_SAMPLING.md)、[R01–R09 历史机会与文献](RESEARCH_OPPORTUNITIES.md)，使后续每个算子的探索从真实依赖关系生长。仅维护独立分支，不改变部署、main 或实验授权。
+日期：2026-12-11。主线仍由真实计算流程决定；此文给出贯穿各节点的共同分析方法。当前暂停，最新[阶段回顾](MECHANISM_REVIEW.md)、[文献清查](LITERATURE_AUDIT_20261211.md)、[研究队列](RESEARCH_PRIORITY_QUEUE.md)负责学习恢复位置、证据及研究取舍。保留 [01 输入](01_INPUT_BRANCHES.md)、[02 动力学](02_FLOW_MATCHING_AND_SAMPLING.md)、[R01–R09 历史机会与文献](RESEARCH_OPPORTUNITIES.md)，使后续每个算子的探索从真实依赖关系生长。仅维护独立分支，不改变部署、main 或实验授权。
 
 ## 1. 信息源、直接依赖、传递依赖和生命周期
 
@@ -59,7 +59,7 @@ l_p=W_L [D_t H B xi_p/s_p+b_t]+b_L
 - 窄 QKV 3Nd*130=63,234,662,400 MAC；投影主MAC约39.38倍缩小。
 - 每组 t 的权重折叠 3d²*130=10,223,616,000 MAC；另对 b_t 约3d² MAC，Gram 形成 d*130²=86,528,000 MAC，在线二次型约N*130²=535,189,200 MAC。仅三份折叠 BF16 投影约3.81 MiB/时间类，不含 bias/Gram/原权重。多时间类成本及预计算周期分开。
 - 原 patch 残差、Q/K RMSNorm、RoPE、attention QK/AV、O 以及后39层都保留；本地 MAC 比例不是整片速度。原生先 materialize patch 再 cast/norm/QKV，折叠改变舍入；尤其 fake QDQ、packed quant、平滑分支不能直接交换。先用 dense BF16 原生 block0 对比，审计数值与墙钟，再判断可部署性。
-- 本轮合成 NumPy FP64，seed42,N=37,d=96,r=13，随机 B/W/scale/shift/bias/xi，显式 LN+AdaLN+QKV 与二次型+窄权重：max abs diff 3.552713678800501e-14，relative L2 4.893018907102025e-16。仅验证代数实现；未读取真实 Wan 权重或运行 GPU。
+- 阶段收口独立复算见 [阶段回顾及可复现 NumPy 代码](MECHANISM_REVIEW.md)：FP64 max abs 4.4408920985e-15，relative L2 4.1185682954e-16。只验证代数实现，未测试真实权重/GPU。40层full-SA主要MAC估计797.039T/前向，block0 QKV原覆盖约0.3125%，计折叠/Gram后理论减量约0.303%；局部39.38×非整网加速。
 初步文献检索词：diffusion transformer first block patch embedding layer normalization QKV weight folding；transformer linear layer composition low rank input projection folding；partial evaluation static dynamic inputs。检索定位经典 partial evaluation 与已有缓存/增量机制；尚未查到直接覆盖此特定 Wan block0 紧凑二次型+条件折叠的工作，仍需进一步全文/实现检索，不认定新颖性。R10 是从 R01/R03/R04 联合推导的子枝，而非外加主题。
 
 ## 5. 跨步与跨层统一关系（从 G08 回到 G03）
