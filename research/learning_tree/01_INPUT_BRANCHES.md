@@ -11,6 +11,8 @@ A14B 的 I2V：16 动态通道 + 4 mask + 16 图像条件通道，T2V：16 动�
 
 ## 从这里已经能够推导哪些研究机会？
 
+本阶段已收口；[机制回顾](MECHANISM_REVIEW.md)、[文献清查](LITERATURE_AUDIT_20261211.md) 与 [机会优先队列](RESEARCH_PRIORITY_QUEUE.md) 是当前统一入口。
+
 [共同根：信息依赖分解](03_INFORMATION_DEPENDENCY.md)将本讲的静态/动态仿射分解延伸至 LayerNorm、AdaLN 与第一层 QKV，导出 R10。
 
 [完整研究机会与独立文献初查](RESEARCH_OPPORTUNITIES.md)保留本讲所有机会：静态首帧/VAE 与文本、mask 秩一表示、Patch 静态分解、Text MLP 与 K/V、时间去重和 RoPE、动态差分子空间、条件敏感度与计算域。2026-12-11 后续通过 GitHub 重新读取固定 LightX2V pre_infer、cross-attn 与调度器源码，已在该文登记新证据。
