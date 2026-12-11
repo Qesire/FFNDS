@@ -2,6 +2,10 @@
 
 2026-12-11 · 独立研究分支 research/wan-learning-tree。这里保留由机制学习产生的研究问题及各自的文献查证，而不是现行 FFNDS 的任务单。前置学习：[输入与条件](01_INPUT_BRANCHES.md)、[Flow Matching 与采样](02_FLOW_MATCHING_AND_SAMPLING.md)。符号：N=31668，d=5120，m=13824，L=512，视频时空位置 p=(tau,i,j)，去噪步 k，专家 e，层 ell。以下 MAC/容量为静态计算，实数恒等式与原生 BF16/FP32 等价分开。
 
+## 共同根与研究枝之间的关系
+
+本表应与 [信息依赖分解](03_INFORMATION_DEPENDENCY.md) 连读。R01/R02 由固定条件推出；R03 由提前可知调度推出；R04 由动态状态差分推出；R05/R06 是压缩表示与观测预算的延伸；R07/R08 通过生成动力学和后缀响应返回 R04；R09 是条件变化反事实。新 R10 由 R01、R03、R04 的组合产生，见共同根第4节（Patch–LN–AdaLN–QKV 精确紧凑投影）。原文献枝保留原有编号及证据范围。
+
 ## 0. 源码事实与生命周期
 
 - [官方 Wan2.2 I2V generate](https://github.com/Wan-Video/Wan2.2/blob/main/wan/image2video.py)：采样16通道噪声、首帧加零视频 VAE encode、mask 重排、UMT5 正负文本均发生于去噪循环前。y=[mask,z_I] 与 context 在循环内复用。A14B 的 I2V 使用 concat；其他变体（如 TI2V-5B）有不同的条件路径。
