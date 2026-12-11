@@ -43,4 +43,4 @@ R07–R09 的新增文献初查与研究问题见[研究机会总表](RESEARCH_O
 R07 采样/预算：G01/G08。UniPC、DPM-Solver++、Rectified Flow、DMD2；将步长/状态传播与每步真实省算联合建模。保持 D4 训练匹配时间表为基准，先改变计算精度或 probe 分配。h 只作直接权重；若改变 solver/时间点，单独检验蒸馏权重适配。
 R08 轨迹感知近似/误差校正：G19→G07→G08。TaylorSeer https://arxiv.org/abs/2503.06923 ; SenCache https://arxiv.org/abs/2602.24208 ; Chipmunk https://arxiv.org/abs/2506.03275 。研究当前输入增量、方向敏感性、带历史状态的闭环，结合当前 FFNDS 逐位置锚点。以同预算、同源输入、原生 flow 有限干预及成片验收区分 h 权重和真实 downstream sensitive direction。
 R09 条件引导与分支复用：G03/G07。CFG https://arxiv.org/abs/2207.12598 ; FasterCache https://vchitect.github.io/FasterCache/ ; DMD2 https://arxiv.org/abs/2405.14867 。研究条件与无条件的共享/差模、条件敏感度与训练式 guidance 蒸馏。四步冻结 D 已关闭显式 CFG，优先对 O 或明确存在双分支的版本研究。
-以上是理论推导与定向文献索引，未跑新 GPU 实验。下一讲沿 G03/G11–G21 展开残差流、AdaLN、Self/Cross-Attention 与 FFN 的严格边界。
+以上是理论推导与定向文献索引，未跑新 GPU 实验。下一讲：[信息依赖分解与 DiT Block 入口](03_INFORMATION_DEPENDENCY.md)，由调度差分返回 patch 表示，并分解每层 residual、时间调制、文本与位置依赖；继而深化 Self/Cross-Attention 与 FFN。
