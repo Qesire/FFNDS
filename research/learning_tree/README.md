@@ -1,8 +1,10 @@
 # Wan 机制学习与开放研究树
 
-**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录仅在 `research/wan-learning-tree` 维护。当前阶段（2026-12-12）停止向后解析和启动实验，以真实计算位点重新清查文献，并按优化潜力、影响范围、研究拥挤度重排机会。
+**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录仅在 `research/wan-learning-tree` 维护。当前进度（2026-12-12）到首层自注意力的门控残差 G15，下一站是 G16/G17 的文本交叉注意力。
 
 ## 当前入口
+
+[第四讲 · 改一个视频位置，其他位置为什么也会变？](04_SELF_ATTENTION.md) 从 QKV 推到门控写回，含[独立复算](check_self_attention.py)。
 
 先读[首帧固定，Wan 每一步还要重算什么？](PORTAL_REVIEW.md)。在 [SeetheTruth 论文详情分支](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal)构建门户后，进入「视频与扩散生成」同名专题。选中第 0、1 步的首层 QKV，比较文本的传递路径，再用四通道实验核对 LayerNorm 的共享分母。
 
@@ -17,8 +19,9 @@
 | 01 | 输入构造：VAE、noise、UMT5、image、mask | 已学；[第一讲](01_INPUT_BRANCHES.md) | R01/R05/R02a |
 | 02 | 生成外循环：Flow Matching、Scheduler、蒸馏、CFG | 已学；[第二讲](02_FLOW_MATCHING_AND_SAMPLING.md) | R07/R08/R09 |
 | 03 | DiT 入口：Patch、text、time embedding | 已学；[第一讲](01_INPUT_BRANCHES.md)、[阶段回顾](MECHANISM_REVIEW.md#3-dit-入口已学习g03) | R01/R02a/R03/R04/R10 |
-| 04 | Block 与 residual：LayerNorm、AdaLN、门控 | 已定位实际顺序；[第三讲与推导](03_INFORMATION_DEPENDENCY.md)；当前停留于第一层QKV入口，继续深化LN/AdaLN | R03c/R06/R10 |
-| 05 | QKV、Q/K RMSNorm、3D RoPE、Self/Cross-Attention | 待恢复主线后深入 | R02b等 |
+| 04 | Block 与 residual：LayerNorm、AdaLN、门控 | 已定位实际顺序；[第三讲与推导](03_INFORMATION_DEPENDENCY.md)，接第四讲的投影与读出 | R03c/R06/R10 |
+| 05a | QKV、Q/K RMSNorm、3D RoPE、Self-Attention 与写回 | [第四讲](04_SELF_ATTENTION.md)，已到 G15 | R04/R05/R06/R10 |
+| 05b | LN3、文本 Cross-Attention 与残差 | 下一站 G16/G17 | R02a/b |
 | 06 | FFN：W1/GELU/W2、门控、QDQ、写入 | 待深入 | 历史FFNDS及新增研究 |
 | 07 | 跨层/跨步变化、闭环生成、历史完整研究谱系 | 待深入 | 将原证据按机制归位 |
 
@@ -35,4 +38,4 @@
 - [旧完整发现谱系](https://github.com/Qesire/FFNDS/blob/22d60b645e070ed528b3b435ec0cbe4b26467108/research/EXPERIMENT_FINDINGS_ATLAS.md)
 - [算子与张量分析 skill](../../.agents/skills/operator-tensor-analysis/SKILL.md)
 
-本轮仅整理、查证和独立CPU代数复算；没有模型作业、部署变化或实验授权变化。文献查证范围与访问限制见清查台账。
+第四讲提供合成 CPU 数值复算。部署配置和现有实验证据保持原样。文献查证范围与访问限制见清查台账。

@@ -1,5 +1,7 @@
 # 研究机会优先队列（2026-12-12，机制位点与潜力修订）
 
+> 本文保留 G13/G14 入口时的判断。后续进度见[第四讲 · 自注意力与门控写回](04_SELF_ATTENTION.md)。
+
 暂停机制解析在 G13/G14 入口；本队列不改变[学习主线](MECHANISM_REVIEW.md)，不批准新实验或改变部署。依据[机制位点—文献—效果矩阵](MECHANISM_LITERATURE_MATRIX.md)；[旧排序](https://github.com/Qesire/FFNDS/blob/d69639ec57b070bbfc4bacb229d9ccc5b222929a/research/learning_tree/RESEARCH_PRIORITY_QUEUE.md) 与[R01–R10原推导](RESEARCH_OPPORTUNITIES.md)保留。
 
 ## 1. 首要排序原则
