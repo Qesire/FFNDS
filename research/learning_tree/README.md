@@ -1,8 +1,10 @@
 # Wan 机制学习与开放研究树
 
-**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录仅在 `research/wan-learning-tree` 维护。当前进度（2026-12-12）到首层自注意力的门控残差 G15，下一站是 G16/G17 的文本交叉注意力。
+**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录仅在 `research/wan-learning-tree` 维护。当前进度（2026-12-12）到 G17 文本交叉注意力写回。下一站从 norm2 进入 FFN。
 
 ## 当前入口
+
+[第五讲 · 提示词没变，为什么同一块背景读到了不同的文字？](05_CROSS_ATTENTION.md) 接着第四讲的残差，区分文本 K/V 复用、旧输出误差与可见填充行折叠。运行[独立复算](check_cross_attention.py)核对 128 组干预。
 
 [第四讲 · 改一个视频位置，其他位置为什么也会变？](04_SELF_ATTENTION.md) 沿同一次干预读完图 01–08。提供[门户数值复算](check_portal_attention.py)和[双头与紧凑表示核查](check_self_attention.py)。
 
@@ -21,7 +23,7 @@
 | 03 | DiT 入口：Patch、text、time embedding | 已学；[第一讲](01_INPUT_BRANCHES.md)、[阶段回顾](MECHANISM_REVIEW.md#3-dit-入口已学习g03) | R01/R02a/R03/R04/R10 |
 | 04 | Block 与 residual：LayerNorm、AdaLN、门控 | 已定位实际顺序；[第三讲与推导](03_INFORMATION_DEPENDENCY.md)，接第四讲的投影与读出 | R03c/R06/R10 |
 | 05a | QKV、Q/K RMSNorm、3D RoPE、Self-Attention 与写回 | [第四讲](04_SELF_ATTENTION.md)，已到 G15 | R04/R05/R06/R10 |
-| 05b | LN3、文本 Cross-Attention 与残差 | 下一站 G16/G17 | R02a/b |
+| 05b | LN3、文本 Cross-Attention 与残差 | [第五讲](05_CROSS_ATTENTION.md)，已到 G17 | R02a/b |
 | 06 | FFN：W1/GELU/W2、门控、QDQ、写入 | 待深入 | 历史FFNDS及新增研究 |
 | 07 | 跨层/跨步变化、闭环生成、历史完整研究谱系 | 待深入 | 将原证据按机制归位 |
 

@@ -1,0 +1,104 @@
+"""FP64 replay of SeetheTruth's nd_wan_i2v_self_cross and its cache controls.
+
+Run alongside check_portal_attention.py. No JavaScript result is read.
+"""
+import numpy as np
+from check_portal_attention import seed, run, close
+
+
+def softmax(s):
+    e = np.exp(s - s.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
+
+
+def cross(residual, text):
+    r = run(residual)['r']
+    n = (r - r.mean(1, keepdims=True)) / np.sqrt(r.var(1, keepdims=True) + 1e-6)
+    u = n * (1 + .17 * seed(1, 51)) + .08 * seed(1, 52)
+    def linear(x, j):
+        return x @ (.23 * seed(6, 61 + j)) + seed(1, 71 + j)
+    def rms(x, j):
+        return (1 + .12 * seed(1, 53 + j)) * x / np.sqrt((x*x).mean(1, keepdims=True) + 1e-6)
+    q, k, v = rms(linear(u, 0), 0), rms(linear(text, 1), 1), linear(text, 2)
+    s = q @ k.T / np.sqrt(6)
+    p = softmax(s)
+    z = p @ v
+    y = linear(z, 3)
+    return dict(r=r, u=u, q=q, k=k, v=v, s=s, p=p, z=z, y=y, g=r+y)
+
+
+def check():
+    x, c = seed(8, 4), seed(4, 60)
+    a = cross(x, c)
+    w = .23 * seed(6, 64)
+    count = 0
+    for j in range(8):
+        for t in range(4):
+            for mode in ('video', 'row', 'text', 'both'):
+                u, v = x.copy(), c.copy()
+                if mode in ('video', 'both'):
+                    u[j, 0] += 2
+                if mode == 'row':
+                    u[j] += 2
+                if mode in ('text', 'both'):
+                    v[t, 0] += 2
+                b = cross(u, v)
+                if mode in ('video', 'row'):
+                    close(a['k'], b['k'])
+                    close(a['v'], b['v'])
+                if mode == 'text':
+                    close(a['r'], b['r'])
+                    close(a['q'], b['q'])
+                if mode == 'row':
+                    close(a['p'], b['p'])
+                    close(b['g'] - a['g'], u - x)
+                # Intermediate branch uses the new query and old text table.
+                h = softmax(b['q'] @ a['k'].T / np.sqrt(6))
+                query = (h - a['p']) @ a['v']
+                key = (b['p'] - h) @ a['v']
+                value = b['p'] @ (b['v'] - a['v'])
+                close(query + key + value, b['z'] - a['z'])
+                close((query + key + value) @ w, b['y'] - a['y'])
+                close((b['r'] - a['r']) + (b['y'] - a['y']), b['g'] - a['g'])
+                if mode in ('video', 'row'):
+                    ds = b['s'] - a['s']
+                    tv = np.abs(b['p'] - a['p']).sum(1) / 2
+                    assert np.all(tv <= np.tanh(np.ptp(ds, axis=1)/4) + 1e-12)
+                    err = abs(b['y'] - a['y'])
+                    assert np.all(err <= tv[:, None] * np.ptp(a['v'] @ w, axis=0) + 1e-12)
+                count += 1
+
+    # The last entry is a representative of m *identical visible* entries.
+    # Also check the uneven case, where averaging projected rows can fail.
+    for m in (1, 2, 16, 448, 511):
+        s = np.repeat(a['s'], [1, 1, 1, m], axis=1)
+        v = np.repeat(a['v'], [1, 1, 1, m], axis=0)
+        compact = a['s'].copy()
+        compact[:, -1] += np.log(m)
+        close(softmax(s) @ v, softmax(compact) @ a['v'])
+        if m > 1:
+            assert np.max(abs(softmax(s) @ v - a['z'])) > 1e-4
+    skew = s.copy()
+    skew[:, -1] += 2
+    assert np.max(abs(softmax(skew) @ v - softmax(compact) @ a['v'])) > 1e-7
+    print(count, 'paired interventions and 5 multiplicities passed')
+    for mode in ('video', 'text', 'both'):
+        u, v = x.copy(), c.copy()
+        if mode != 'text':
+            u[2, 0] += 2
+        if mode != 'video':
+            v[1, 0] += 2
+        b = cross(u, v)
+        h = softmax(b['q'] @ a['k'].T / np.sqrt(6))
+        print(mode, 'delta G15, readout, projected, G17',
+              *[round((b[k]-a[k])[0, 2], 10) for k in ['r','z','y','g']])
+        print('cache error KV, old output', ((h @ a['v'] - b['z']) @ w)[0,2], (a['y']-b['y'])[0,2])
+        if mode == 'video':
+            for k in ('r','u','q','s','p','z','y','g'):
+                print(k, a[k][0].round(7), b[k][0].round(7))
+            print('v2',a['v'][:,2], 'delta by text', (b['p']-a['p'])[0]*a['v'][:,2])
+            print('by channel', (b['z']-a['z'])[0]*w[:,2])
+            print('bounds', np.ptp((b['s']-a['s'])[0]), np.ptp((a['v'] @ w)[:,2]), .5*abs(b['p']-a['p'])[0].sum())
+
+if __name__ == '__main__':
+    check()

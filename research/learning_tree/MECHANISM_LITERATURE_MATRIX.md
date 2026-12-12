@@ -111,3 +111,15 @@
 - R01/R02a/R03a/b：成熟工程或局部等价，优先作为基线/资产；R10首层实例虽直接重合未定位，作用域不足以优先。
 
 本轮查询覆盖已出现R01–R10及高影响SA竞争索引，检索词包括 few-step solver-aware cache, video DiT token pruning/merging, dynamic latent frame rate, fixed text KV, dynamic column-sparse deltas, DiT dynamic MLP width, activation N:M sparsity, attention probe residual reconstruction, feature subspace/weight folding。未全面读完所有方法节和实验配置；特别是2026年新预印本、R10直接新颖性及少步D4同口径对比仍待核。未知拥挤度不是低拥挤度。当前暂停学习和实验。排序见 [优先队列](RESEARCH_PRIORITY_QUEUE.md)。
+
+## G16/G17 · 第五讲的复用边界
+
+[第五讲](05_CROSS_ATTENTION.md)从同一个视频坐标追踪投影。下表把文献中的干预与可检验的结果对齐。
+
+| 来源 | 作用位置与机制 | 效果及适用条件 |
+|---|---|---|
+| [ToMe，式 1](https://arxiv.org/pdf/2210.09461) | 在 softmax 前加 log 组大小，保留 token 重数 | 作者在 ViT 上报告吞吐提升，包含相似 token 的近似合并。这里仅将重数等式用于完全相同且可见的填充行，独立重放 5 种重数。 |
+| [TGATE](https://arxiv.org/abs/2404.02747) | 图像扩散后段复用交叉注意力响应 | 作者观察后期响应收敛。本讲反例显示固定文本仍可改变响应，四步视频需要另测收敛点。 |
+| [PAB](https://arxiv.org/abs/2408.12588) | 按注意力类型跨步广播输出，结合序列并行 | 论文报告跨三个模型最高 10.5×。该数字含系统方案，不能归因于单次文本 K/V 命中。 |
+
+新的工程对照先固定同一专家与相同可见集合，分别计时全长、仅 K/V 复用、重复行折叠、两者合用。记录各步真实长度、最大输出误差、缓存字节与计时，保留完整去噪作为质量对照。

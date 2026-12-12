@@ -167,3 +167,5 @@ python research/learning_tree/check_self_attention.py
 第二个脚本的合成 FP64 复算中，读出与写回差分的最大绝对误差分别为 $8.88\times10^{-16}$、$2.16\times10^{-15}$。[SeetheTruth 的独立 PyTorch 核对](https://github.com/Qesire/SeetheTruth/blob/51e3c65339eac55316260e299ed31d5ed4e14eea/tests/wan_self_attention_oracle.py)另用单头六通道合成图核查前向与 128 维频率表。真实权重下的 BF16 误差、GPU 时间及成片效果仍待实测。
 
 本讲的核对边界止于 G15。以上实验均固定一次去噪调用，不能据此判断跨步持续替换后的成片质量。
+
+[继续第五讲](05_CROSS_ATTENTION.md)。保留位置 0 的残差差分，继续算它怎样读取相同的文本。
