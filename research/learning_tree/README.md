@@ -12,6 +12,18 @@
 
 在 [SeetheTruth 研究门户](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal) 的「视频与扩散生成」中可依次打开[四步去噪回顾](PORTAL_REVIEW.md)及第四、第五讲。每讲末尾有自测。需要核对具体张量时，再看[第四讲实验附录](04_SELF_ATTENTION_LAB.md)和[第五讲实验附录](05_CROSS_ATTENTION_LAB.md)。
 
+## 同场景对照 · MiniMax H3 与 Wan
+
+在同一张红车首帧上增加一条要求，车头经过路灯时响一声喇叭。先固定一个问题，再横向换模型。
+
+| 想弄清的行为 | Wan2.2 I2V A14B | MiniMax-H3-Base-FL2VA 单首帧 |
+| --- | --- | --- |
+| 哪些量跨步保留？ | [输入](01_INPUT_BRANCHES.md)和[采样](02_FLOW_MATCHING_AND_SAMPLING.md)沿视频状态更新 | [输入与两套时间表](02B_H3_INPUT_AND_LOOP.md)分别写回目标音频和视频 |
+| 换掉文字后，视频最早何时读到？ | [视频自注意力](04_SELF_ATTENTION.md)后，由[交叉注意力](05_CROSS_ATTENTION.md)接入 | [首轮联合注意力](05B_H3_SINGLE_STREAM.md)就能读取 |
+| 视频能否通过文字再影响别处？ | 这一层使用外部文本表。视频状态在后续视频注意力里继续传递 | 文字隐藏行本层可读视频，下一层能提供新键值。HunyuanVideo 的双流阶段也有这条路径 |
+
+主线仍沿 Wan 的实际执行顺序推进。平行讲义采用各自公开版本，比较信息来源、模型内部的读取与采样器的写回。这里的场景用于推导和设计对照，真实声画响应需要生成实验验证。
+
 - [阶段机制回顾与继续学习位置](MECHANISM_REVIEW.md)：本阶段统一笔记、公式、边界、主MAC重算、既有实验索引。
 - [研究机会优先队列](RESEARCH_PRIORITY_QUEUE.md)：近期学术研究、确定性工程、长期战略储备分别排序；不是执行授权。
 - [机制位点—文献—效果矩阵](MECHANISM_LITERATURE_MATRIX.md)：逐篇记录信息读取点、干预点、作用机制、实际缩减的计算域、作者效果和证据范围；补足G14高影响竞争边界。 [旧文献清查台账](LITERATURE_AUDIT_20261211.md)保留。

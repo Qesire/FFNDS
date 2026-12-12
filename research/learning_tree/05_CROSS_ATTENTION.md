@@ -123,4 +123,6 @@ $$
 
 交给 FFN 的每一行已经汇集了视频和文字。接下来，它只在这一行内部工作。既然邻居和文字都已经读过了，模型为什么还要把这一行展开到更宽的空间，再写回来？
 
+平行阅读时，给这辆车加一声喇叭。看 [H3 的音视频生成](02B_H3_INPUT_AND_LOOP.md)如何改变输入，再看[同层的联合读取](05B_H3_SINGLE_STREAM.md)如何改变文字的作用。
+
 [源码定位 · 文本读取](https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py#L158-L180) · [Block 顺序](https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py#L242-L258) · [LightX2V 写回位置](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/networks/wan/infer/transformer_infer.py#L307-L375)
