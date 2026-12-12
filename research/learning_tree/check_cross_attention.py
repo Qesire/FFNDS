@@ -12,7 +12,10 @@ def softmax(s):
 
 
 def cross(residual, text):
-    r = run(residual)['r']
+    return read_text(run(residual)['r'], text)
+
+
+def read_text(r, text):
     n = (r - r.mean(1, keepdims=True)) / np.sqrt(r.var(1, keepdims=True) + 1e-6)
     u = n * (1 + .17 * seed(1, 51)) + .08 * seed(1, 52)
     def linear(x, j):
@@ -27,9 +30,39 @@ def cross(residual, text):
     return dict(r=r, u=u, q=q, k=k, v=v, s=s, p=p, z=z, y=y, g=r+y)
 
 
+def check_scope(x, c, original):
+    """Cut the video path on either side of self-attention."""
+    def changed(d):
+        return np.max(abs(d), axis=1) > 1e-10
+
+    for j in range(len(x)):
+        before = x.copy()
+        before[j, 0] += 2
+        spread = cross(before, c)
+        # Exact scope in this seeded example, not an assumption about trained weights.
+        assert changed(spread['q'] - original['q']).all()
+        assert changed(spread['g'] - original['g']).all()
+        entering = original['r'].copy()
+        entering[j, 0] += 2
+        local = read_text(entering, c)
+        only_j = np.arange(len(x)) == j
+        for key in ('q', 'p', 'z', 'y', 'g'):
+            assert np.array_equal(changed(local[key] - original[key]), only_j)
+        for key in ('k', 'v'):
+            close(local[key], original[key])
+            close(spread[key], original[key])
+    updated = c.copy()
+    updated[1, 0] += 2
+    other = read_text(original['r'], updated)
+    close(other['q'], original['q'])
+    assert changed(other['g'] - original['g']).all()
+    print('Passed video edits before/after self-attention and shared text edit')
+
+
 def check():
     x, c = seed(8, 4), seed(4, 60)
     a = cross(x, c)
+    check_scope(x, c, a)
     w = .23 * seed(6, 64)
     count = 0
     for j in range(8):

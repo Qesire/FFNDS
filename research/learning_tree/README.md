@@ -4,11 +4,13 @@
 
 ## 当前入口
 
-[第五讲 · 提示词没变，为什么同一块背景读到了不同的文字？](05_CROSS_ATTENTION.md) 接着第四讲的残差，区分文本 K/V 复用、旧输出误差与可见填充行折叠。运行[独立复算](check_cross_attention.py)核对 128 组干预。
+从一辆驶过路灯的红车出发，接着[第一讲的首帧和文字](01_INPUT_BRANCHES.md)、[第二讲的采样写回](02_FLOW_MATCHING_AND_SAMPLING.md)和[第三讲的逐位置调制](03_INFORMATION_DEPENDENCY.md)往下走。
 
-[第四讲 · 改一个视频位置，其他位置为什么也会变？](04_SELF_ATTENTION.md) 沿同一次干预读完图 01–08。提供[门户数值复算](check_portal_attention.py)和[双头与紧凑表示核查](check_self_attention.py)。
+[第四讲 · 车向右开，前后两帧怎样交换信息？](04_SELF_ATTENTION.md) 要追踪同一个物体，有时要换到另一个坐标。沿着视频位置之间的读取，判断变化在哪里扩散，又在哪里被门控拦下。
 
-先读[首帧固定，Wan 每一步还要重算什么？](PORTAL_REVIEW.md)。在 [SeetheTruth 论文详情分支](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal)构建门户后，进入「视频与扩散生成」同名专题。选中第 0、1 步的首层 QKV，比较文本的传递路径，再用四通道实验核对 LayerNorm 的共享分母。
+[第五讲 · 同一张首帧，固定镜头和跟拍从哪里分开？](05_CROSS_ATTENTION.md) 固定机位与跟拍让路灯呈现两种运动。把干预放到自注意力前后，分清视频内部的传递与文字对多个位置的共同影响。沿下一层和下一步找回提示词的两条路径。
+
+在 [SeetheTruth 研究门户](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal) 的「视频与扩散生成」中可依次打开[四步去噪回顾](PORTAL_REVIEW.md)及第四、第五讲。每讲末尾有自测。需要核对具体张量时，再看[第四讲实验附录](04_SELF_ATTENTION_LAB.md)和[第五讲实验附录](05_CROSS_ATTENTION_LAB.md)。
 
 - [阶段机制回顾与继续学习位置](MECHANISM_REVIEW.md)：本阶段统一笔记、公式、边界、主MAC重算、既有实验索引。
 - [研究机会优先队列](RESEARCH_PRIORITY_QUEUE.md)：近期学术研究、确定性工程、长期战略储备分别排序；不是执行授权。
@@ -40,4 +42,4 @@
 - [旧完整发现谱系](https://github.com/Qesire/FFNDS/blob/22d60b645e070ed528b3b435ec0cbe4b26467108/research/EXPERIMENT_FINDINGS_ATLAS.md)
 - [算子与张量分析 skill](../../.agents/skills/operator-tensor-analysis/SKILL.md)
 
-第四讲提供合成 CPU 数值复算。部署配置和现有实验证据保持原样。文献查证范围与访问限制见清查台账。
+第四、第五讲的实验采用合成张量，运动场景用来提出问题。部署配置和现有实验证据保持原样。文献查证范围与访问限制见清查台账。
