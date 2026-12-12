@@ -60,8 +60,12 @@ def check():
                 close(query + key + value, b['z'] - a['z'])
                 close((query + key + value) @ w, b['y'] - a['y'])
                 close((b['r'] - a['r']) + (b['y'] - a['y']), b['g'] - a['g'])
+                ds = b['s'] - a['s']
+                shift = np.log((a['p'] * np.exp(ds)).sum(1, keepdims=True))
+                close(np.log(b['p'] / a['p']), ds - shift)
+                dr, dy, dg = (b[k] - a[k] for k in ('r', 'y', 'g'))
+                close((dg**2 - dr**2).sum(1), (2*dr*dy + dy**2).sum(1))
                 if mode in ('video', 'row'):
-                    ds = b['s'] - a['s']
                     tv = np.abs(b['p'] - a['p']).sum(1) / 2
                     assert np.all(tv <= np.tanh(np.ptp(ds, axis=1)/4) + 1e-12)
                     err = abs(b['y'] - a['y'])
@@ -94,6 +98,11 @@ def check():
               *[round((b[k]-a[k])[0, 2], 10) for k in ['r','z','y','g']])
         print('cache error KV, old output', ((h @ a['v'] - b['z']) @ w)[0,2], (a['y']-b['y'])[0,2])
         if mode == 'video':
+            dr, dy, dg = ((b[k] - a[k])[0] for k in ('r', 'y', 'g'))
+            tau = np.log(a['p'][0] @ np.exp((b['s'] - a['s'])[0]))
+            assert (abs(dg) < abs(dr)).sum() == 4 and dg @ dg > dr @ dr
+            print('log denominator change, row norms and squared terms', tau,
+                  np.linalg.norm(dr), np.linalg.norm(dg), 2*dr @ dy, dy @ dy)
             for k in ('r','u','q','s','p','z','y','g'):
                 print(k, a[k][0].round(7), b[k][0].round(7))
             print('v2',a['v'][:,2], 'delta by text', (b['p']-a['p'])[0]*a['v'][:,2])
