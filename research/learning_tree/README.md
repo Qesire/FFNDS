@@ -4,7 +4,7 @@
 
 ## 当前入口
 
-[第四讲 · 改一个视频位置，其他位置为什么也会变？](04_SELF_ATTENTION.md) 从 QKV 推到门控写回，含[独立复算](check_self_attention.py)。
+[第四讲 · 改一个视频位置，其他位置为什么也会变？](04_SELF_ATTENTION.md) 沿同一次干预读完图 01–08。提供[门户数值复算](check_portal_attention.py)和[双头与紧凑表示核查](check_self_attention.py)。
 
 先读[首帧固定，Wan 每一步还要重算什么？](PORTAL_REVIEW.md)。在 [SeetheTruth 论文详情分支](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal)构建门户后，进入「视频与扩散生成」同名专题。选中第 0、1 步的首层 QKV，比较文本的传递路径，再用四通道实验核对 LayerNorm 的共享分母。
 
