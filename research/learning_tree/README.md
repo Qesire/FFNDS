@@ -4,6 +4,8 @@
 
 ## 当前入口
 
+先读[首帧固定，Wan 每一步还要重算什么？](PORTAL_REVIEW.md)。在 [SeetheTruth 论文详情分支](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal)构建门户后，进入「视频与扩散生成」同名专题。选中第 0、1 步的首层 QKV，比较文本的传递路径，再用四通道实验核对 LayerNorm 的共享分母。
+
 - [阶段机制回顾与继续学习位置](MECHANISM_REVIEW.md)：本阶段统一笔记、公式、边界、主MAC重算、既有实验索引。
 - [研究机会优先队列](RESEARCH_PRIORITY_QUEUE.md)：近期学术研究、确定性工程、长期战略储备分别排序；不是执行授权。
 - [机制位点—文献—效果矩阵](MECHANISM_LITERATURE_MATRIX.md)：逐篇记录信息读取点、干预点、作用机制、实际缩减的计算域、作者效果和证据范围；补足G14高影响竞争边界。 [旧文献清查台账](LITERATURE_AUDIT_20261211.md)保留。
