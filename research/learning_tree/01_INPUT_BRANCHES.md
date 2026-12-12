@@ -10,7 +10,7 @@
 
 第二份是**正在生成的视频**。它起初是覆盖全片的随机噪声，连首个潜时间位置也包括在内。每步输入时，模型沿通道把当前状态、掩码和照片编码放在一起。采样器收到的是对整份目标状态的预测。固定照片给了每轮相同的参照，开头那一格仍在更新。由此可以把“给了同一张图”和“生成结果首帧逐像素相同”分开检验。
 
-[Wan 技术报告图 5 与 `5.1](https://arxiv.org/html/2503.20314v2) 解释了为什么第一帧单独做空间压缩，以及掩码怎样与潜视频对齐。报告还描述了一条 CLIP 图像支路。在这里追踪的四步配置里，`use_image_encoder=false`。[条件构造](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/runners/wan/wan_runner.py#L627-L675)、[通道拼接](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/networks/wan/infer/pre_infer.py#L96-L134)和[整份状态更新](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/schedulers/wan/step_distill/scheduler.py#L42-L49)共同限定了本讲结论。第五讲再比较两种图像入口对注意力的影响。
+[Wan 技术报告图 5 与第 5.1 节](https://arxiv.org/html/2503.20314v2) 解释了为什么第一帧单独做空间压缩，以及掩码怎样与潜视频对齐。报告还描述了一条 CLIP 图像支路。在这里追踪的四步配置里，`use_image_encoder=false`。[条件构造](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/runners/wan/wan_runner.py#L627-L675)、[通道拼接](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/networks/wan/infer/pre_infer.py#L96-L134)和[整份状态更新](https://github.com/ModelTC/LightX2V/blob/ed146db64d0b6130c669285fc1aa0b280a6a4823/lightx2v/models/schedulers/wan/step_distill/scheduler.py#L42-L49)共同限定了本讲结论。第五讲再比较两种图像入口对注意力的影响。
 
 ## 车的位置、拍摄要求和生成进度在哪里相遇？
 
