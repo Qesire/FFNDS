@@ -1,29 +1,9 @@
 # FFNDS 仓库工作说明
 
-## 先确定要延续的结果
+从 [README](README.md)、[实验回顾](EXPERIMENTS.md) 和 [方法定义](METHOD.md) 确认任务范围。机器可读入口为 [CURRENT_HANDOFF.json](research/CURRENT_HANDOFF.json)。
 
-从[当前交接](research/agent_protocol/CURRENT_CONTEXT_PACKET.md)读取默认方法、最新证据和待验证事项。程序读取 [research/CURRENT_HANDOFF.json](research/CURRENT_HANDOFF.json)。[研究导航](research/RESEARCH_NAVIGATION.md)按问题链接到实际代码、结果表和复现实验所需的外部资产。研究分支与默认分支可能处在不同提交，引用实验请记录证据提交和路径。
+本仓库维护 BF16 `wide8192` 和联合恢复 `J11`。两者共用 FFN 建锚与命中实现。修改数值路径时核查两条路线的固定源码指纹与运行断言。保留旧结论的来源提交，避免把整理后的新入口直接当成旧计时的实测版本。Wan2.1 的 J11 迁移使用独立网格与重校参数。
 
-四步成片默认使用 [`wide8192`](tools/ffnds_fourstep/README.md)、固定 64 个真实探针、四步高高低低和逐位置锚点。记录任何改动发生在哪个专家、层、步、位置和张量，说明哪些信息能在生成时取得。研究原始论文和实现时可用[论文与方法技能](.agents/skills/ffnds-paper-discovery/SKILL.md)，复算已有结果或安排配对时可用[实验与成片证据技能](.agents/skills/ffnds-experiment-evidence/SKILL.md)。登记方法版本时使用[讨论约定](research/method_discussion/AGENTS.md)。
+按原始来源做配对，记录专家、步、层、种子、预热、计时边界及对照。局部拟合、成片误差、画质评分、人审和运行成本分别报告。实验结论、样本量或入口变更时，同步更新首页、交接记录与[证据](evidence/README.md)。模型、校准包、私有图文、原片及逐片收据保留在实验环境中。
 
-推导跨步增量、邻边误差或缓存折叠条件时，可调用 [`$operator-tensor-analysis`（算子与张量分析）](.agents/skills/operator-tensor-analysis/SKILL.md)。从失败案例重新选择观测量、状态表示或求解目标时，可调用 [`$active-abstraction`（主动抽象与问题重构）](.agents/skills/active-abstraction/SKILL.md)，写明新构造保留哪些动作与纹理信息，以及哪组配对能检验这个判断。
-
-## 哪些证据支持哪些结论
-
-- 复算区分校准来源、反复使用的开发来源、评测来源、同一来源的提示词或种子变体。镜头指令属于生成条件，需记录完整提示和种子。同场景多次生成仍是一个来源。
-- 写明比较对象。等价优化要对照原锚点实现，检查四步预测、潜变量及解码输出；对 Dense 的墙钟和画面比较另记。记录设备、预热、运行次数、计时边界、探针成本、锚点槽与峰值显存。组件计时只支持所测组件。
-- 拟合对象同时涉及位置上的跨步 FFN 变化及邻边之差。在相同可观测支撑上核查方向投影、正交余能与共同／差分误差，再核对动作、轮廓和纹理。局部 MSE、综合分和轨迹与 Dense 的距离各有适用范围。保留异常样例与用户的原始判读，终局视觉判断交给用户。
-- 研究结果按实际证据登记为推导、组件、端到端或人审。提案和讨论回执保留作者、日期和版本，不能替代真实运行记录。更新默认方法时同步更新交接 JSON、接手说明与证据入口，留下原结论的固定版本。[实验证据索引](research/EXPERIMENT_EVIDENCE_INDEX.md)
-
-## 接续任务与历史约束
-
-根据用户当前任务及实际环境确定可执行范围。沿用学校机器、模型、数据或历史执行器前先核对相应资产、有效的资源约束和访问权限。归档中的作业编号、审批状态、排队记录、设备槽和历史“下一步”均按原任务解读。检查已有用户修改，按本次任务范围提交文件。
-
-旧版 `ACTIVE_RESEARCH.json`、`CURRENT_DECISION.json`、`OBJECTIVE_CONTRACT.json` 继续服务各自的历史读取者和校验程序。查询其中字段先确定所属 scope。归档保留原始文件字节、原提交及原目录中的证据链。[归档与兼容入口](ARCHIVE.md)
-
-在仓库根目录运行以下两条命令，可离线检查当前入口、固定证据链接、锚点步骤和归档摘要。使用 Python 3.11 即可。
-
-```sh
-python tools/check_autoresearcher_binding.py
-python tests/test_live_research_entrypoints.py
-```
+提交前在根目录执行 `python -B -m unittest discover -s tests -v` 和 `python -B tools/j11/run.py --check`。可以设置 `FFNDS_HISTORY` 指向含两份原表提交的本地 Git 仓库，以追加逐项核对。

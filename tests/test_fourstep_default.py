@@ -1,5 +1,6 @@
-"""Exercise the public four-step selection path without installing the school model."""
-from contextlib import nullcontext
+"""Check deployment and receipt handling without GPU or private assets."""
+from contextlib import contextmanager, nullcontext
+from importlib.util import module_from_spec, spec_from_file_location
 import json
 from pathlib import Path
 import sys
@@ -8,60 +9,64 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "ffnds_fourstep"))
-import fourstep_backend
+
+ROOT = Path(__file__).resolve().parents[1] / "tools" / "ffnds_fourstep"
+
+
+def load_module(name):
+    spec = spec_from_file_location(name, ROOT / (name + ".py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+backend = load_module("fourstep_backend")
 
 
 class DefaultFourStepTests(unittest.TestCase):
-    def test_implicit_port_installs_checkpoint_hit(self):
-        inner = SimpleNamespace(counters={})
-        factory = Mock(return_value=inner)
-        hit = Mock()
-        with patch.dict(sys.modules, exact_port=SimpleNamespace(make_port=factory),
-                        fourstep_hit=SimpleNamespace(make_hit=hit)):
-            port = fourstep_backend.make_port({})
-            factory.assert_called_once_with({}, "fast512")
-            hit.assert_called_once_with(8192, reuse_base=True)
-            self.assertIs(inner.hit_prepared, hit.return_value)
-            self.assertEqual((port.counters["variant"], port.counters["tile_rows"]), ("wide8192", 8192))
-            self.assertIs(fourstep_backend.make_port({}, "fast512"), inner)
+    def test_default_and_explicit_ports(self):
+        for args in ((), ("wide8192",)):
+            with self.subTest(args=args):
+                inner = Mock(counters={"variant": "fast512", "anchors": 80, "hits": 80})
+                factory, hit = Mock(return_value=inner), Mock()
+                with patch.dict(sys.modules, exact_port=SimpleNamespace(make_port=factory),
+                                fourstep_hit=SimpleNamespace(make_hit=hit)):
+                    port = backend.make_port({}, *args)
+                factory.assert_called_once_with({}, "fast512")
+                hit.assert_called_once_with(8192, reuse_base=True)
+                self.assertIs(inner.hit_prepared, hit.return_value)
+                self.assertEqual(port.counters["variant"], "wide8192")
+                self.assertEqual(port.counters["tile_rows"], 8192)
+                self.assertIs(port.bind("owner", "sha"), inner.bind.return_value)
+                inner.bind.assert_called_once_with("owner", "sha")
 
-    def test_default_render_reuses_port_and_explicit_none_runs_dense(self):
-        class Reference:
-            def render(self, source, group, method, reuse):
-                return method
+    def test_private_layout_is_not_a_selectable_variant(self):
+        self.assertEqual(backend.PRIMARY_VARIANTS, ("wide8192",))
+        with self.assertRaises(ValueError):
+            backend.make_port({}, "fast512")
 
-        module = SimpleNamespace(Experiment=Reference, load=None, save=None, equal_trace=None, digest=None)
-        with patch.dict(sys.modules, generate_reference=module, torch=Mock()):
-            import generate
+    def test_anchor_stats_reset_after_failed_trajectory(self):
+        inner = Mock(counters={"hits": 80, "anchors": 80})
+        inner.trajectory.side_effect = nullcontext
+        port = backend._FourStepPort(inner)
 
-        exp = generate.Experiment()
-        port = object()
-        exp.build = Mock(return_value=port)
-        self.assertIs(exp.render("vbi_0392", "wide8192"), port)
-        self.assertIs(exp.run(), port)
-        self.assertIsNone(exp.render("vbi_0392", "dense", None))
-        exp.build.assert_called_once_with()
+        @contextmanager
+        def bind_anchor(target, stats):
+            self.assertIs(target, inner)
+            self.assertEqual(stats, {})
+            yield target
 
-    def test_joined_port_uses_measured_mode_and_public_receipt_id(self):
-        measured = Mock(counters={"variant": "joined", "joined_y0": 80})
-        measured.bind.return_value = nullcontext()
-        measured.trajectory.return_value = nullcontext()
-        factory = Mock(return_value=measured)
-        with patch.dict(sys.modules, y0_join=SimpleNamespace(make_port=factory)):
-            port = fourstep_backend.make_port({}, "wide8192_all_int8_joined")
-        factory.assert_called_once_with({})
-        measured.set_mode.assert_called_once_with("joined")
-        with port.trajectory() as active:
-            with active.bind("owner", "sha") as bound:
-                self.assertIs(bound, port)
-        measured.trajectory.assert_called_once_with()
-        measured.bind.assert_called_once_with("owner", "sha")
-        self.assertEqual(port.variant, "wide8192_all_int8_joined")
-        self.assertEqual(port.counters, {"variant": port.variant, "joined_y0": 80})
+        with patch.dict(sys.modules, fourstep_anchor=SimpleNamespace(bind_anchor=bind_anchor)):
+            with self.assertRaisesRegex(RuntimeError, "interrupted"), port.trajectory():
+                port.anchor_stats["fallback"] = 1
+                raise RuntimeError("interrupted")
+            with port.trajectory() as active:
+                self.assertIs(active, port)
+                port.anchor_stats["applied"] = 80
+            self.assertEqual(port.counters["anchor_direct"], 80)
+            self.assertEqual(port.counters["anchor_fallback"], 0)
 
-    def test_joined_experiment_checks_cached_receipt_and_defaults_group(self):
-        variant = fourstep_backend.JOINED_VARIANT
+    def test_render_reuses_port_and_only_matching_receipts(self):
         class Reference:
             def __init__(self):
                 self.base = {}
@@ -70,23 +75,26 @@ class DefaultFourStepTests(unittest.TestCase):
             def render(self, source, group, method, reuse):
                 return group, method, reuse
 
-        module = SimpleNamespace(Experiment=Reference, load=lambda p: json.loads(p.read_bytes()),
-                                 save=None, equal_trace=None, digest=None)
-        with patch.dict(sys.modules, generate_reference=module, torch=Mock()):
-            import generate
-        port = SimpleNamespace(variant=variant)
+        reference = SimpleNamespace(Experiment=Reference, load=lambda p: json.loads(p.read_bytes()),
+                                    save=None, equal_trace=None, digest=None)
+        with patch.dict(sys.modules, fourstep_backend=backend, generate_reference=reference, torch=Mock()):
+            generate = load_module("generate")
+        port = SimpleNamespace(variant="wide8192")
         with TemporaryDirectory() as temp, patch.object(generate, "make_port", return_value=port) as factory:
-            experiment = generate.Experiment(variant=variant)
-            experiment.output = Path(temp)
-            self.assertEqual(experiment.run(), (variant, port, False))
-            factory.assert_called_once_with(experiment.base, variant)
-            folder = experiment.output / variant
+            exp = generate.Experiment()
+            exp.output = Path(temp)
+            self.assertEqual(exp.run(), ("wide8192", port, False))
+            folder = exp.output / "group"
             folder.mkdir()
-            for old_id in ("wide8192", "joined", variant):
-                (folder / "sample.json").write_text(json.dumps({"counters": {"variant": old_id}}))
-                self.assertEqual(experiment.render("sample", variant, reuse=True),
-                                 (variant, port, old_id == variant))
-            self.assertEqual(experiment.state["setup"][0]["mode"], variant)
+            for variant in (None, "wide8192", "unknown"):
+                receipt = {} if variant is None else {"counters": {"variant": variant}}
+                (folder / "sample.json").write_text(json.dumps(receipt), encoding="utf-8")
+                self.assertEqual(exp.render("sample", "group", reuse=True),
+                                 ("group", port, variant == "wide8192"))
+                self.assertEqual(exp.render("sample", "group", None, reuse=True),
+                                 ("group", None, variant is None))
+            factory.assert_called_once_with(exp.base, "wide8192")
+            self.assertEqual(exp.state["setup"][0]["mode"], "wide8192")
 
 
 if __name__ == "__main__":

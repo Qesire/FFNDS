@@ -1,40 +1,6 @@
-# Preserve generated evidence bytes, including the CSV writer's CRLF records.
-reports/**/*.csv -text whitespace=cr-at-eol
-# Preserve the exact source bytes bound by UB2 experiment evidence.
-tools/probe_terminal_dense_flow.py whitespace=-blank-at-eof
-
-# Frozen G19 evidence preserves original bytes, including CRLF and BOM.
-/reports/20261105/g19_evidence/** -text
-
-# Preserve the exact reviewed G19 document bytes.
-/research/20261105/** -text
-/research/agent_protocol/CURRENT_CONTEXT_PACKET.md -text
-
-# Preserve the exact executed bytes of the BW_CHIP_SCORE formal publication
-# (CRLF runtime_guard.py and CSV records included), so archive SHA == execution SHA.
-/reports/20261114/g20_two_track_core/BW_CHIP_SCORE/** -text
-
-# Preserve the exact executed bytes of the BWS formal publication (CRLF source/CSV).
-/reports/20261114/g20_two_track_core/BWS/** -text
-
-# Keep the strict reproduction's executed source, receipts and published hashes byte-identical.
-/research/20261107/ffn_baseline_reproduction/strict_reproduction_20261116/** -text whitespace=cr-at-eol,-blank-at-eof
-/research/experiment_reviews/FFNDS_STRICT_*/** -text whitespace=cr-at-eol
-/research/experiment_reviews/FFNDS_STAGE4_*/** -text whitespace=cr-at-eol
-/research/experiment_reviews/FFNDS_STRICT_*/evidence/probe.log -text -whitespace
-/reports/20261117/ffnds_strict_reproduction/** -text whitespace=cr-at-eol,-blank-at-eof
-
-# Preserve the published FFN operator code and evidence checksums.
-/tools/ffnds_state_operator/** -text whitespace=cr-at-eol,-blank-at-eof
-/reports/20261118/state_conditioned_ffn_operator/** -text whitespace=cr-at-eol,-blank-at-eof
-
-# Preserve the observed-secant source, review and evidence bytes.
-/tools/ffnds_observed_operator/** -text whitespace=cr-at-eol,-blank-at-eof
-/research/experiment_reviews/FFNDS_OBSERVED_SECANT_*/** -text whitespace=cr-at-eol,-blank-at-eof
-/reports/20261118/observed_secant_ffn_operator/** -text whitespace=cr-at-eol,-blank-at-eof
-
-# Preserve the checked bytes of the DEV3 state-coupled result snapshot.
-/reports/20261119/state_coupled_secant_ffn_operator/** -text whitespace=cr-at-eol,-blank-at-eof
-
-# Old agent instructions are byte-for-byte archival copies on every platform.
-/archive/20261121/handoff/original/** -text -whitespace
+* text=auto eol=lf
+# Preserve the source bytes checked by the frozen runtime.
+tools/j11/source/*.py -text
+tools/j11/wan21/*.py -text
+tools/ffnds_fourstep/fourstep_anchor.py -text
+tools/ffnds_fourstep/fourstep_hit.py -text

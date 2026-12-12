@@ -1,14 +1,15 @@
-# 四步推理默认方法
+# BF16 wide8192 四步推理
 
-`wide8192` 用于 Wan2.2-I2V-A14B 四步蒸馏推理。高、低专家各有一个锚点步和一个命中步，命中时固定观测 64 个位置。锚点输出直接写入槽位，两项投影分别计算，每个命中块最多 8,192 行，以 FP32 原址累加读出。
+这个入口只替换 Wan2.2-I2V-A14B 的 FFN，自注意力与交叉注意力都沿用原生实现。高噪声、低噪声专家各执行两步。每位专家在第一步存入各自 40 层的逐位置 BF16 锚点，第二步用 64 个固定探针校正读出。8192 是命中时每块最多处理的 token 行数。
 
-学校已有部署的作业入口为 `sbatch "$FFNDS_PROJECT/fourstep_current/job.sh"`，其中 `FFNDS_PROJECT` 指向学校项目目录。Python 调用 `Experiment().render(source, group)` 与 `make_port(scope)` 同样默认选择 `wide8192`。同一 `Experiment` 会复用端口。显式传入 `method=None` 可以跑原生 Dense，传入 `experiment.build("fast512")` 可以复查旧方法。
+## 准备运行目录
 
-## 从学校检查点建立运行目录
+代码依赖原学校环境中的 `fourstep-wide8192-185220.zip` 检查点、LightX2V、模型和蒸馏权重、80 份逐层校准文件、输入图文和参考运行器。检查点提供 `exact_port.py`、`resident.py`、`q1_fused_post.py` 等冻结依赖。单独检出仓库可做离线接口测试。
 
-在安装了原 LightX2V、Wan 权重、80 份逐层 CAL、校验所需输入图和参考运行器的学校环境中，将 `fourstep-wide8192-185220.zip` 解包。在新建的可写作业目录中执行以下命令。`CHECKPOINT_RUNTIME` 指向解包后的 `runtime/`，`FFNDS_REPO` 指向本仓库。保留冻结运行器供新入口调用。原调度、配置和素材绑定仍由它校验。
+将 `CHECKPOINT_RUNTIME` 指向解包后的原始 `runtime/`，将 `FFNDS_REPO` 指向本仓库。在一个空白的 Linux 作业目录中运行以下命令，保留原生成器和校验清单。
 
 ```sh
+set -eu
 cp -R "$CHECKPOINT_RUNTIME"/. .
 sha256sum -c MANIFEST.sha256
 mv MANIFEST.sha256 MANIFEST.reference.sha256
@@ -19,21 +20,22 @@ sha256sum *.py *.json job.reference.sh UPLOAD.sha256 MANIFEST.reference.sha256 >
 sha256sum -c MANIFEST.sha256
 ```
 
-在分配了 A100 的学校作业中用当前目录作为工作目录，执行 `python generate.py vbi_0392 --group wide8192`。分组名标识输出位置。每条成功的默认成片收据记录 `counters.variant = "wide8192"`、`tile_rows = 8192`、80 次锚点及 80 次命中。
+在已分配 A100 的原学校 Slurm 环境中，以该目录为工作目录执行 `python generate.py vbi_0392 --group wide8192`。入口沿用冻结运行器对分区、模型、输入、配置和源码的检查。可省略 `--variant wide8192`。
 
-学校 A100 三个开发来源、每源两对，整片平均 41.532→39.440 秒，相对 Dense 下降 5.04%。各来源的顺序及计时见[逐次实测](../../reports/20261122/fourstep-wide8192-185220/timing.json)。
+## 核对输出
 
-## INT8 锚点缓存变体
+默认组的记录在 `output/wide8192/vbi_0392.json`。核对 `counters` 中的 `variant=wide8192`、`tile_rows=8192`、`anchors=80` 和 `hits=80`。检查锚点直写是否全面生效时，再看 `anchor_direct=80`、`anchor_fallback=0`。源码或布局不匹配时可能回退到原生锚点写法。
 
-在上述运行目录和学校 CUDA 环境下，通过同一入口选择缓存格式。每条命令默认将输出写入对应变体的分组。
+同一个 `Experiment` 对象会复用端口。可在同一作业中通过 Python 跑配对对照。
 
-```sh
-python generate.py vbi_0392 --variant wide8192
-python generate.py vbi_0392 --variant wide8192_all_int8_joined
+```python
+import torch
+from generate import Experiment
+
+with torch.inference_mode():
+    exp = Experiment()
+    wide = exp.run("vbi_0392")
+    dense = exp.render("vbi_0392", "dense", method=None)
 ```
 
-Python 入口支持 `Experiment(variant="wide8192_all_int8_joined").run("vbi_0392")` 或 `make_port(scope, "wide8192_all_int8_joined")`。省略变体时使用 BF16 缓存的 `wide8192`。
-
-INT8 变体使用同样的 BF16 W1、W2 和 8,192 行命中分块。它保存输入 `u0`、输出 `y0` 和选中通道预激活 `z0k` 的 INT8 编码，每组 128 通道共享一个 BF16 缩放因子，每层单独保存 64 行精确 BF16 探针。W2 输出一次供缓存编码和门控残差更新共读。运行时需要检查点里的 `fused_ops.py` 和 `exact_port.py` 等冻结模块，以及支持 `torch.cuda._compile_kernel` 的 PyTorch CUDA 环境；学校验证使用 A100 80 GB、PyTorch 2.10.0+cu128。
-
-成功的 INT8 收据包含 `counters.variant = "wide8192_all_int8_joined"`、`joined_y0 = 80`、`joined_fallback = 0`。每片 80 次锚点和 80 次命中，缓存容量 15.40 GiB，单独使用该变体时实测峰值 32.77 GiB。BF16 缓存容量为 30.20 GiB，单独运行峰值为 47.57 GiB。[十片同卡性能与质量记录](../../reports/20261123/wide8192-cache/README.md)
+在仓库根目录运行 `python tests/test_fourstep_default.py` 可检查端口选择、状态重置和收据复用。测试使用替身，不加载模型。
