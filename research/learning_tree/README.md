@@ -1,6 +1,6 @@
 # Wan 机制学习与开放研究树
 
-**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录仅在 `research/wan-learning-tree` 维护。当前进度（2026-12-13）到 G17 文本交叉注意力写回。下一站从 norm2 进入 FFN。
+**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录仅在 `research/wan-learning-tree` 维护。当前进度（2026-12-13）到 G20 前馈残差写回。第六讲还沿末块走到输出头，比较一次局部改动能否留到预测。下一站接回多层、多步生成过程。
 
 ## 当前入口
 
@@ -13,9 +13,12 @@
 | [第三讲 · 状态与时间](03_INFORMATION_DEPENDENCY.md) | 把第二次调用的入口视频换回相同状态，保持两条不同的指令 | 首层自注意力重新一致，当前文字稍后再进入视频 |
 | [第四讲 · 跨帧](04_SELF_ATTENTION.md) | 在首层入口只改车身附近的一行，再关掉自注意力门控 | 远处可以读到差异，写回时又被挡住 |
 | [第五讲 · 文字](05_CROSS_ATTENTION.md) | 比较车头相对灯杆和相对画框的两条轨迹 | 过灯时刻可相同，路灯相对画框的运动能区分拍法 |
+| [第六讲 · 前馈写回](06_FFN.md) | 先复制车头收到的文字更新，再复制加完更新的整行 | 前者保留两处原有差异，后者在相同时间调制下使本层的两行输出一致 |
 | [H3 · 输入](02B_H3_INPUT_AND_LOOP.md)及[联合读取](05B_H3_SINGLE_STREAM.md) | 加一句“过灯时鸣笛”，单独替换音频或视频 | 本层直接读取、下一层经文字中转、下一步经采样保留是三个观察点 |
+| [H3 · 逐行写回](06B_H3_FFN.md) | 只改视频的本层读出，换到末层再试 | 本层视频 FFN 可以响应，声音最快等到下一次联合读取 |
+| [三模型对照](06C_FFN_INTERVENTIONS.md) | 清空前馈激活，再试关写回门 | 混元单流的总门也会挡住注意力，Wan 的输出偏置让两次干预有区别 |
 
-上述预测对应固定的 Wan2.2 I2V A14B 四步配置和 H3-Base-FL2VA 单首帧默认全注意力。报告与作者文章给出设计目的，讲义逐处标出对应的源码、推论和待验证的成片表现。
+上述预测对应固定的 Wan2.2 I2V A14B 四步配置、H3-Base-FL2VA 单首帧默认全注意力和原版 HunyuanVideo 13B。报告与作者文章给出设计目的，讲义逐处标出对应的源码、推论和待验证的成片表现。
 
 从一辆驶过路灯的红车出发，接着[第一讲的首帧和文字](01_INPUT_BRANCHES.md)、[第二讲的采样写回](02_FLOW_MATCHING_AND_SAMPLING.md)和[第三讲的逐位置调制](03_INFORMATION_DEPENDENCY.md)往下走。
 
@@ -23,7 +26,11 @@
 
 [第五讲 · 同一张首帧，固定镜头和跟拍从哪里分开？](05_CROSS_ATTENTION.md) 固定机位与跟拍让路灯呈现两种运动。把干预放到自注意力前后，分清视频内部的传递与文字对多个位置的共同影响。沿下一层和下一步找回提示词的两条路径。
 
-在 [SeetheTruth 研究门户](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal) 的「视频与扩散生成」中可依次打开[四步去噪回顾](PORTAL_REVIEW.md)及第四、第五讲。每讲末尾有自测。需要核对具体张量时，再看[第四讲实验附录](04_SELF_ATTENTION_LAB.md)和[第五讲实验附录](05_CROSS_ATTENTION_LAB.md)。
+在 [SeetheTruth 研究门户](https://github.com/Qesire/SeetheTruth/tree/feat/research-portal-paper-detail/portal) 的「视频与扩散生成」中可依次打开[四步去噪回顾](PORTAL_REVIEW.md)及第四至六讲。每讲末尾有自测。需要核对具体张量时，再看[第四讲实验附录](04_SELF_ATTENTION_LAB.md)和[第五讲实验附录](05_CROSS_ATTENTION_LAB.md)。
+
+[第六讲 · 相同的文字更新为何能引出不同反应？](06_FFN.md) 固定时间，只改车头。先关门追踪原有状态，再删去一对方向相反的隐藏通道。想复算相邻位置的共同偏移与反向偏移，可以打开[实验附篇](06_FFN_LAB.md)和[合成对照脚本](check_ffn.py)。
+
+[H3 的逐行写回](06B_H3_FFN.md)接着追踪车头的新状态何时能传给声音。读完后，在[三模型对照](06C_FFN_INTERVENTIONS.md)中选择关门或清空激活，检验三者究竟留下了哪些信息。
 
 ## 同场景对照 · MiniMax H3 与 Wan
 
@@ -51,7 +58,7 @@
 | 04 | Block 与 residual：LayerNorm、AdaLN、门控 | 已定位实际顺序；[第三讲与推导](03_INFORMATION_DEPENDENCY.md)，接第四讲的投影与读出 | R03c/R06/R10 |
 | 05a | QKV、Q/K RMSNorm、3D RoPE、Self-Attention 与写回 | [第四讲](04_SELF_ATTENTION.md)，已到 G15 | R04/R05/R06/R10 |
 | 05b | LN3、文本 Cross-Attention 与残差 | [第五讲](05_CROSS_ATTENTION.md)，已到 G17 | R02a/b |
-| 06 | FFN：W1/GELU/W2、门控、QDQ、写入 | 待深入 | 历史FFNDS及新增研究 |
+| 06 | 逐行前馈、门控与残差 | [第六讲](06_FFN.md)到 G20，[附篇](06_FFN_LAB.md)区分量化与锚点缓存 | [跨模型干预](06C_FFN_INTERVENTIONS.md)与 FFNDS 的相邻关系 |
 | 07 | 跨层/跨步变化、闭环生成、历史完整研究谱系 | 待深入 | 将原证据按机制归位 |
 
 [信息依赖分解](03_INFORMATION_DEPENDENCY.md) 是贯穿上述节点的分析方法，不取代学习顺序：对象与轴 → 真实执行 → 直接及传递依赖 → 数学交互与可利用性质 → 研究机会 → 文献与实际成本。固定信息、提前可知调度、在线动态状态和历史观测分别处理。学习与研究排序是两个独立入口。
@@ -67,4 +74,4 @@
 - [旧完整发现谱系](https://github.com/Qesire/FFNDS/blob/22d60b645e070ed528b3b435ec0cbe4b26467108/research/EXPERIMENT_FINDINGS_ATLAS.md)
 - [算子与张量分析 skill](../../.agents/skills/operator-tensor-analysis/SKILL.md)
 
-第四、第五讲的实验采用合成张量，运动场景用来提出问题。部署配置和现有实验证据保持原样。文献查证范围与访问限制见清查台账。
+第四至六讲的实验采用合成张量，运动场景用来提出问题。部署配置和现有实验证据保持原样。文献查证范围与访问限制见清查台账。

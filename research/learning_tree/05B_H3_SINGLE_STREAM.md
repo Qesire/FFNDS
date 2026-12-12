@@ -145,6 +145,8 @@ Wan 可以在同一专家与同一层、固定文本映射和数值实现时复�
 文字行和首帧条件行都能在本层读到改动。到下一层，声音就有机会通过它们受到影响。若想单独检查文字的作用，固定其他行，只交换两次运行中更新后的纯文字行。
 </details>
 
+下一讲，把干预放到读取之后。看[车头刚得到的更新，声音什么时候能读到](06B_H3_FFN.md)。
+
 ## 回到实现
 
 [MiniMax 的设计文章](https://www.minimax.io/blog/minimax-h3)讨论了音画联合生成的目标。[开源技术说明](https://www.minimax.io/news/minimax-h3-open-source)和[架构文档](https://github.com/MiniMax-AI/MiniMax-H3/blob/199b7d0e1fd95e7b3eafa8c15eca692534142427/README.md#h3-omni-transformer)区分了训练后期引入的原生稀疏注意力和首发开源版提供的全注意力。本文沿用下列 Diffusers 版本的单请求、非因果全注意力。StripeAttn 是另一项基于 H3 的研究，无法据此断定商业服务怎样挑选候选。红车和喇叭是用于区分机制的设想，具体头的功能、同步改善和加速收益都需要实测。
