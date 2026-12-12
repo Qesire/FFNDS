@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 948" width="1160" height="948" role="img" aria-labelledby="attention-title attention-desc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="attention-title">J11 的两段注意力，分别把什么带到下一步？</title><desc id="attention-desc">每头 128 维。按 128 行分块，末块只有 52 行。下方两列分别对应两个专家，彼此不传路由。</desc><defs>
+<marker id="attention-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#506d81"/></marker>
+<marker id="attention-state" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#007367"/></marker>
+<marker id="attention-eval" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ab6226"/></marker>
+<marker id="attention-route" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2a61a6"/></marker>
+</defs>
+<rect x="0" y="0" width="1160" height="948" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
+<rect x="26" y="21" width="62" height="42" rx="6" fill="#142e42" stroke="none" stroke-width="1.6"/>
+<text x="57" y="50" text-anchor="middle" font-weight="700" font-size="22" fill="white">03</text>
+<text x="106" y="53" text-anchor="start" font-weight="700" font-size="31" fill="#142e42">J11 的两段注意力，分别把什么带到下一步？</text>
+<text x="28" y="98" text-anchor="start" font-weight="400" font-size="20" fill="#425a6d">每头 128 维。按 128 行分块，末块只有 52 行。下方两列分别对应两个专家，彼此不传路由。</text>
+<g id="A1" data-node="A1" aria-label="A1 锚点步  ·  全键输出与选块"><title>A1 · 锚点步  ·  全键输出与选块</title>
+<rect x="28" y="135" width="510" height="137" rx="10" fill="#edf3ff" stroke="#8eabe1" stroke-width="1.6"/>
+<text x="44" y="167" text-anchor="start" font-weight="700" font-size="19" fill="#25549b">A1</text>
+<text x="89" y="167" text-anchor="start" font-weight="700" font-size="22" fill="#25549b">锚点步  ·  全键输出与选块</text>
+<text x="44" y="199" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">每头对块均值 Q 与 K 做缩放点积</text>
+<text x="44" y="227" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">每个查询块从 248 个键块中选前 31 个</text>
+<text x="44" y="255" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">首步改近似后，两源各仅 1/40 层路由未变</text>
+</g>
+<g id="A2" data-node="A2" aria-label="A2 恢复步  ·  当前选区与探针"><title>A2 · 恢复步  ·  当前选区与探针</title>
+<rect x="620" y="135" width="510" height="137" rx="10" fill="#edf3ff" stroke="#8eabe1" stroke-width="1.6"/>
+<text x="636" y="167" text-anchor="start" font-weight="700" font-size="19" fill="#25549b">A2</text>
+<text x="681" y="167" text-anchor="start" font-weight="700" font-size="22" fill="#25549b">恢复步  ·  当前选区与探针</text>
+<text x="636" y="199" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">当前 Q、K 在选区做 softmax，加权汇总 V</text>
+<text x="636" y="227" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">得到选区输出 Z。另算 P64 的全键输出</text>
+<text x="636" y="255" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">无探针宽预算对照，径向 13、排序 15 源过线</text>
+</g>
+<path d="M538 202H619" stroke="#007367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 6" marker-end="url(#attention-state)"/>
+<path d="M154 272V350" stroke="#007367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 6" marker-end="url(#attention-state)"/>
+<path d="M430 272V295H700V350" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#attention-flow)"/>
+<path d="M1030 272V310H1137V556H1131" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#attention-flow)"/>
+<path d="M900 272V317H383V350" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#attention-flow)"/>
+<text x="35" y="328" text-anchor="start" font-weight="650" font-size="18" fill="#25549b">高噪   /   0 → 1</text>
+<text x="946" y="333" text-anchor="start" font-weight="650" font-size="18" fill="#25549b"></text>
+<text x="722" y="341" text-anchor="start" font-weight="650" font-size="18" fill="#25549b">低噪   /   2 → 3</text>
+<g id="A3" data-node="A3" aria-label="A3 OUT-ABS  ·  只保留路由"><title>A3 · OUT-ABS  ·  只保留路由</title>
+<rect x="28" y="351" width="510" height="141" rx="10" fill="#edf3ff" stroke="#8eabe1" stroke-width="1.6"/>
+<text x="44" y="383" text-anchor="start" font-weight="700" font-size="19" fill="#25549b">A3</text>
+<text x="89" y="383" text-anchor="start" font-weight="700" font-size="22" fill="#25549b">OUT-ABS  ·  只保留路由</text>
+<text x="44" y="415" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">基准为当前选区输出 Z₁</text>
+<text x="44" y="443" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">投影为 31 列特征，加入一列常数</text>
+<text x="44" y="471" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">FIN-C1 在原生背景变差，在 wide8192 上改善</text>
+</g>
+<g id="A4" data-node="A4" aria-label="A4 OUT-D  ·  保留遗漏贡献"><title>A4 · OUT-D  ·  保留遗漏贡献</title>
+<rect x="620" y="351" width="510" height="141" rx="10" fill="#edf3ff" stroke="#8eabe1" stroke-width="1.6"/>
+<text x="636" y="383" text-anchor="start" font-weight="700" font-size="19" fill="#25549b">A4</text>
+<text x="681" y="383" text-anchor="start" font-weight="700" font-size="22" fill="#25549b">OUT-D  ·  保留遗漏贡献</text>
+<text x="636" y="415" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">第 2 步算 Z₂，记录遗漏概率 ρ、中心化历史 C₂</text>
+<text x="636" y="443" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">同时保存选区投影。仅 C₂ 用 INT8 存储</text>
+<text x="636" y="471" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">C₂ 按头、按通道，每 128 个位置一组</text>
+</g>
+<path d="M875 492V529" stroke="#007367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 6" marker-end="url(#attention-state)"/>
+<g id="A5" data-node="A5" aria-label="A5 低噪恢复  ·  按头、按通道"><title>A5 · 低噪恢复  ·  按头、按通道</title>
+<rect x="620" y="530" width="510" height="133" rx="10" fill="#edf3ff" stroke="#8eabe1" stroke-width="1.6"/>
+<text x="636" y="562" text-anchor="start" font-weight="700" font-size="19" fill="#25549b">A5</text>
+<text x="681" y="562" text-anchor="start" font-weight="700" font-size="22" fill="#25549b">低噪恢复  ·  按头、按通道</text>
+<text x="636" y="594" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">基准为 (1−ρ) Z₃ + ρ μ₃ + 解码历史 × σ₃</text>
+<text x="636" y="622" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">特征为两步选区投影差，另加一列常数</text>
+<text x="636" y="650" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">历史探针行与普通行使用同一解码结果</text>
+</g>
+<path d="M284 492V529" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#attention-flow)"/>
+<path d="M620 594H539" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#attention-flow)"/>
+<g id="A6" data-node="A6" aria-label="A6 两段分别做 P64 岭回归"><title>A6 · 两段分别做 P64 岭回归</title>
+<rect x="28" y="530" width="510" height="133" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="44" y="562" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">A6</text>
+<text x="89" y="562" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">两段分别做 P64 岭回归</text>
+<text x="44" y="594" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">拟合当前全键观测与基准之差</text>
+<text x="44" y="622" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">校正全场 → 覆写 P64 → 拼头后交给 B2</text>
+<text x="44" y="650" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">探针只保证当前输入上这 64 行的响应</text>
+</g>
+<path d="M1130 203H1145V684H284V664" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#attention-flow)"/>
+<text x="627" y="709" text-anchor="start" font-weight="500" font-size="18" fill="#425a6d">P64 当前全键真值直接送入校正与覆写</text>
+<g id="A7" data-node="A7" aria-label="A7 固定输入诊断"><title>A7 · 固定输入诊断</title>
+<rect x="28" y="734" width="1102" height="137" rx="10" fill="#fff6e8" stroke="#dfb68b" stroke-width="1.6"/>
+<text x="46" y="766" text-anchor="start" font-weight="650" font-size="21" fill="#94460d">A7    固定输入诊断   /   6 源 × 4 层，分别替换并重拟合 P64，测 448 个留出位置</text>
+<text x="48" y="809" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">原始恢复</text>
+<text x="196" y="810" text-anchor="start" font-weight="700" font-size="24" fill="#142e42">1.000</text>
+<text x="322" y="809" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">用 P64 估概率</text>
+<text x="470" y="810" text-anchor="start" font-weight="700" font-size="24" fill="#142e42">0.965</text>
+<text x="596" y="809" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">换真概率</text>
+<text x="744" y="810" text-anchor="start" font-weight="700" font-size="24" fill="#142e42">0.883</text>
+<text x="870" y="809" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">换真写入</text>
+<text x="1018" y="810" text-anchor="start" font-weight="700" font-size="24" fill="#142e42">0.298</text>
+<text x="46" y="850" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">头空间平方误差比取几何均值。后两项使用留出真值，只作诊断。换入真实写入后的误差最小。</text>
+</g>
+<path d="M27 896H1133" stroke="#c9d5dd"/>
+<text x="28" y="929" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">实线传当前量，虚线传跨步状态。两段均使用本步原生探针。wide8192 在四步中始终使用全键注意力。</text>
+<text x="1132" y="929" text-anchor="end" font-weight="650" font-size="17" fill="#425a6d">FFNDS   /   WAN 2.2</text>
+</svg>

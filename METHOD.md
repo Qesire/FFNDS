@@ -15,9 +15,11 @@
 | 2 低噪 | 全量计算，写入本层低噪锚点 | 全量 | 全量，重选键块，记录选区外的贡献及选区特征 |
 | 3 低噪 | 读取第 2 步锚点，用 P64 校正 | 全量 | 沿用第 2 步索引，用中心化 OUT-D 恢复并校正 |
 
-每条视频都有 80 次全量 FFN 和 80 次 FFN 恢复。J11 另有 80 次全量自注意力和 80 次自注意力恢复。每次恢复均单独计算当前的 64 行原生响应。切换专家即重新建锚，新请求从空历史开始。可复用的是权重、离线校准参数和固定位置。[逐层计算图与调用计数](https://github.com/Qesire/FFNDS/blob/285585b5353099bb2ea3c1ce46725c523660f3d3/docs/method/COMPUTATION_GRAPH.md)
+每条视频都有 80 次全量 FFN 和 80 次 FFN 恢复。J11 另有 80 次全量自注意力和 80 次自注意力恢复。每次恢复均单独计算当前的 64 行原生响应。切换专家即重新建锚，新请求从空历史开始。可复用的是权重、离线校准参数和固定位置。[四步计算图与逐层注释](docs/method/COMPUTATION_GRAPH.md#schedule)
 
 ## FFN 怎样用少量通道恢复全场
+
+[图 02 的 F1–F6](docs/method/COMPUTATION_GRAPH.md#ffn) 标出锚点、折叠矩阵、探针目标和写回的依赖关系。
 
 **分离线性变化与非线性变化。** 记锚点步与恢复步为 $(a,s)=(0,1)$ 或 $(2,3)$。以行为单位，原生 FFN 计算
 
@@ -51,6 +53,8 @@ $$
 只有核校正项乘以 $1/2$。求解后每批最多处理 **8,192 行 token**，这就是 `wide8192` 名称中的数字。末批只处理余行，最后以当前原生结果覆写 P64。[探针图](https://github.com/Qesire/FFNDS/blob/285585b5353099bb2ea3c1ce46725c523660f3d3/research/20261130/partial_int8_joint/evidence/implementation_source/native_joint.py) · [在线求解与分块写回](https://github.com/Qesire/FFNDS/blob/285585b5353099bb2ea3c1ce46725c523660f3d3/tools/ffnds_fourstep/fourstep_hit.py)
 
 ## J11 怎样恢复自注意力
+
+[图 03 的 A1–A7](docs/method/COMPUTATION_GRAPH.md#attention) 分开标出本步输入、跨步历史和仅用于诊断的真值替换。
 
 每层每头按展平顺序将查询和键各分为 128 行一块。在建锚步，以块平均查询与块平均键的点积排序，每个查询块选 31 个键块。恢复时只沿用这些索引，使用**当前步**的查询、键和值在选区内重新归一化。记选区输出为 $Z_t$，全键输出为 $O_t$。以下符号只用于自注意力。
 
@@ -89,5 +93,7 @@ $$
 独立 `wide8192` 的 $U_a$ 也保留 BF16。J11 的 INT8 只用于表中的两种历史，模型权重和原生矩阵乘法保留原精度。两种压缩沿不同维度分组，不能共用缩放轴。[FFN 输入编码](https://github.com/Qesire/FFNDS/blob/285585b5353099bb2ea3c1ce46725c523660f3d3/research/20261130/partial_int8_joint/runtime/source/u0_int8.py) · [注意力历史编码](https://github.com/Qesire/FFNDS/blob/285585b5353099bb2ea3c1ce46725c523660f3d3/research/20261130/partial_int8_joint/runtime/source/d4_codec.py)
 
 ## 如何解释成片结果
+
+[图 04 的 E1–E7](docs/method/COMPUTATION_GRAPH.md#evidence) 分别比较两个模块的单独影响、联合影响和存储精度的影响。
 
 P64 覆写保证这 64 行与**当前算子在相同输入上**的原生计算一致。上游自注意力已经改变下游 FFN 的输入，误差还会随层和去噪步传播。因此，单层拟合误差不能替代[同源成片质量、整片计时和显存对照](https://github.com/Qesire/FFNDS/blob/285585b5353099bb2ea3c1ce46725c523660f3d3/research/20261130/partial_int8_joint/school_execution/MAIN_COMPARISON_RESULTS.md)。Wan2.1 文生视频使用另一套网格和单个专家，迁移时要重映射探针并[分段重新校准](https://github.com/Qesire/FFNDS/blob/285585b5353099bb2ea3c1ce46725c523660f3d3/reports/20261201/wan21-fourstep-methods/receipts/recal/RECALIBRATION.json)，这里的参数和性能结论仅适用于所述 Wan2.2 配置。

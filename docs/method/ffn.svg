@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 930" width="1160" height="930" role="img" aria-labelledby="ffn-title ffn-desc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="ffn-title">FFN 先计算可预测的变化，再校正剩余误差</title><desc id="ffn-desc">同一专家、同一层。a 为建锚步，s 为相邻恢复步。绿色虚线传历史，实线传当前输入或计算结果。</desc><defs>
+<marker id="ffn-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#506d81"/></marker>
+<marker id="ffn-state" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#007367"/></marker>
+<marker id="ffn-eval" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ab6226"/></marker>
+<marker id="ffn-route" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2a61a6"/></marker>
+</defs>
+<rect x="0" y="0" width="1160" height="930" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
+<rect x="26" y="21" width="62" height="42" rx="6" fill="#142e42" stroke="none" stroke-width="1.6"/>
+<text x="57" y="50" text-anchor="middle" font-weight="700" font-size="22" fill="white">02</text>
+<text x="106" y="53" text-anchor="start" font-weight="700" font-size="31" fill="#142e42">FFN 先计算可预测的变化，再校正剩余误差</text>
+<text x="28" y="98" text-anchor="start" font-weight="400" font-size="20" fill="#425a6d">同一专家、同一层。a 为建锚步，s 为相邻恢复步。绿色虚线传历史，实线传当前输入或计算结果。</text>
+<g id="F1" data-node="F1" aria-label="F1 原生 FFN 写入逐位置锚点"><title>F1 · 原生 FFN 写入逐位置锚点</title>
+<rect x="28" y="136" width="510" height="137" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="44" y="168" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">F1</text>
+<text x="89" y="168" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">原生 FFN 写入逐位置锚点</text>
+<text x="44" y="200" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">Uₐ → W₁ → GELU → W₂ → 门控前响应 Yₐ</text>
+<text x="44" y="228" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">保存 Uₐ、Yₐ 和所选通道的预激活 Zₐ[S]</text>
+<text x="44" y="256" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">三片盲审中，去位置状态的版本都更模糊</text>
+</g>
+<g id="F2" data-node="F2" aria-label="F2 输入缓存按路线分开"><title>F2 · 输入缓存按路线分开</title>
+<rect x="620" y="136" width="510" height="137" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="636" y="168" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">F2</text>
+<text x="681" y="168" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">输入缓存按路线分开</text>
+<text x="636" y="200" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">wide8192 以 BF16 保存三类张量</text>
+<text x="636" y="228" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">J11 只量化 Uₐ，每行按 128 个通道分组</text>
+<text x="636" y="256" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">探针行另存精确 BF16 输入，供拟合使用</text>
+</g>
+<path d="M538 205H619" stroke="#007367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 6" marker-end="url(#ffn-state)"/>
+<path d="M877 273V305H296V355" stroke="#007367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 6" marker-end="url(#ffn-state)"/>
+<text x="782" y="340" text-anchor="middle" font-weight="650" font-size="20" fill="#142e42">当前步输入 Uₛ</text>
+<path d="M650 334H448V355" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<path d="M915 334H960V355" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<g id="F3" data-node="F3" aria-label="F3 部分重算  ·  构造全场预测 B"><title>F3 · 部分重算  ·  构造全场预测 B</title>
+<rect x="28" y="356" width="510" height="135" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="44" y="388" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">F3</text>
+<text x="89" y="388" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">部分重算  ·  构造全场预测 B</text>
+<text x="44" y="420" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">保留 2,560 通道的真实激活差</text>
+<text x="44" y="448" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">其余通道用输入差 ΔU 乘折叠矩阵 A₀</text>
+<text x="44" y="476" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">补入该线性项后，局部误差 68.38 → 25.30</text>
+</g>
+<g id="F4" data-node="F4" aria-label="F4 原生观测  ·  固定 P64"><title>F4 · 原生观测  ·  固定 P64</title>
+<rect x="620" y="356" width="510" height="135" rx="10" fill="#f3f6f9" stroke="#b4c3ce" stroke-width="1.6"/>
+<text x="636" y="388" text-anchor="start" font-weight="700" font-size="19" fill="#142e42">F4</text>
+<text x="681" y="388" text-anchor="start" font-weight="700" font-size="22" fill="#142e42">原生观测  ·  固定 P64</text>
+<text x="636" y="420" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">只在当前 64 行执行 13,824 隐通道的 FFN</text>
+<text x="636" y="448" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">原生响应减去探针基准，得到拟合目标</text>
+<text x="636" y="476" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">增至 128 行可改善局部统计，成片有得有失</text>
+</g>
+<path d="M538 421H619" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<path d="M874 491V540" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<path d="M284 491V515H700V540" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<path d="M284 515V540" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<g id="F5" data-node="F5" aria-label="F5 点与邻边联合求解"><title>F5 · 点与邻边联合求解</title>
+<rect x="620" y="541" width="510" height="137" rx="10" fill="#f3f6f9" stroke="#b4c3ce" stroke-width="1.6"/>
+<text x="636" y="573" text-anchor="start" font-weight="700" font-size="19" fill="#142e42">F5</text>
+<text x="681" y="573" text-anchor="start" font-weight="700" font-size="22" fill="#142e42">点与邻边联合求解</text>
+<text x="636" y="605" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">16 个输出模态 + 64 个探针核系数行</text>
+<text x="636" y="633" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">相邻探针差约束空间变化，当前观测决定校正</text>
+<text x="636" y="661" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">第 17 与第 16 奇异值接近，秩 16 是预算选择</text>
+</g>
+<g id="F6" data-node="F6" aria-label="F6 每块最多 8,192 行写回"><title>F6 · 每块最多 8,192 行写回</title>
+<rect x="28" y="541" width="510" height="137" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="44" y="573" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">F6</text>
+<text x="89" y="573" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">每块最多 8,192 行写回</text>
+<text x="44" y="605" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">B + 模态项 + ½ 核修正，再覆写 P64 真值</text>
+<text x="44" y="633" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">FP32 原位累加，返回 Y，再乘当前门控</text>
+<text x="44" y="661" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">三源六对的 FFN 含后处理均时少 1.028 秒</text>
+</g>
+<path d="M620 609H539" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<path d="M1101 491H1144V703H284V679" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#ffn-flow)"/>
+<text x="580" y="730" text-anchor="start" font-weight="650" font-size="18" fill="#425a6d">当前 P64 原生响应直接覆写对应输出</text>
+<rect x="28" y="750" width="1102" height="109" rx="10" fill="#fff6e8" stroke="#e0bd91" stroke-width="1.6"/>
+<text x="47" y="781" text-anchor="start" font-weight="650" font-size="20" fill="#94460d">第 19 层逐项回放  /  11 个开发来源  /  直接复用旧输出的误差记为 100，越小越好</text>
+<text x="48" y="831" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">仅锚点</text>
+<text x="159" y="832" text-anchor="start" font-weight="700" font-size="23" fill="#142e42">100</text>
+<text x="235" y="829" text-anchor="start" font-weight="400" font-size="21" fill="#94460d">→</text>
+<text x="268" y="831" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">选中通道</text>
+<text x="379" y="832" text-anchor="start" font-weight="700" font-size="23" fill="#142e42">68.38</text>
+<text x="455" y="829" text-anchor="start" font-weight="400" font-size="21" fill="#94460d">→</text>
+<text x="488" y="831" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">加线性响应</text>
+<text x="599" y="832" text-anchor="start" font-weight="700" font-size="23" fill="#142e42">25.30</text>
+<text x="675" y="829" text-anchor="start" font-weight="400" font-size="21" fill="#94460d">→</text>
+<text x="708" y="831" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">加模态</text>
+<text x="819" y="832" text-anchor="start" font-weight="700" font-size="23" fill="#142e42">23.35</text>
+<text x="895" y="829" text-anchor="start" font-weight="400" font-size="21" fill="#94460d">→</text>
+<text x="928" y="831" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">加核修正</text>
+<text x="1039" y="832" text-anchor="start" font-weight="700" font-size="23" fill="#142e42">22.86</text>
+<path d="M27 878H1133" stroke="#c9d5dd"/>
+<text x="28" y="911" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">分解顺序会影响每一项的增量。局部误差的下降不能直接换算为整片加速或画质提升。</text>
+<text x="1132" y="911" text-anchor="end" font-weight="650" font-size="17" fill="#425a6d">FFNDS   /   WAN 2.2</text>
+</svg>

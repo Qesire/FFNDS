@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 934" width="1160" height="934" role="img" aria-labelledby="schedule-title schedule-desc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="schedule-title">每个专家先建锚，再用当前观测恢复</title><desc id="schedule-desc">左侧展开四次去噪。右侧放大任一步中的一层。实线传当前量，绿色虚线只传同层历史。</desc><defs>
+<marker id="schedule-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#506d81"/></marker>
+<marker id="schedule-state" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#007367"/></marker>
+<marker id="schedule-eval" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#ab6226"/></marker>
+<marker id="schedule-route" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2a61a6"/></marker>
+</defs>
+<rect x="0" y="0" width="1160" height="934" rx="0" fill="white" stroke="none" stroke-width="1.6"/>
+<rect x="26" y="21" width="62" height="42" rx="6" fill="#142e42" stroke="none" stroke-width="1.6"/>
+<text x="57" y="50" text-anchor="middle" font-weight="700" font-size="22" fill="white">01</text>
+<text x="106" y="53" text-anchor="start" font-weight="700" font-size="31" fill="#142e42">每个专家先建锚，再用当前观测恢复</text>
+<text x="28" y="98" text-anchor="start" font-weight="400" font-size="20" fill="#425a6d">左侧展开四次去噪。右侧放大任一步中的一层。实线传当前量，绿色虚线只传同层历史。</text>
+<text x="28" y="145" text-anchor="start" font-weight="650" font-size="18" fill="#425a6d">一次生成   /   832 × 464 · 81 帧 · seed 42</text>
+<text x="621" y="145" text-anchor="start" font-weight="650" font-size="18" fill="#425a6d">一个 Transformer 块   /   每步 40 层，编号 0–39</text>
+<path d="M536 131V852" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<text x="242" y="185" text-anchor="middle" font-weight="650" font-size="20" fill="#142e42">首帧条件 + 文本 + 初始噪声</text>
+<path d="M242 197V216" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<g id="S0" data-node="S0" aria-label="S0 高噪  ·  全量建锚"><title>S0 · 高噪  ·  全量建锚</title>
+<rect x="28" y="218" width="431" height="110" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="44" y="250" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">S0</text>
+<text x="89" y="250" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">高噪  ·  全量建锚</text>
+<text x="44" y="282" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">两条路线均计算完整 FFN 与注意力</text>
+<text x="44" y="310" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">首步近似注意力曾使 0392 的动作明显减弱</text>
+</g>
+<path d="M459 273H492V418H460" stroke="#007367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 6" marker-end="url(#schedule-state)"/>
+<path d="M243 328V362" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<g id="S1" data-node="S1" aria-label="S1 高噪  ·  读取第 0 步"><title>S1 · 高噪  ·  读取第 0 步</title>
+<rect x="28" y="363" width="431" height="110" rx="10" fill="#f3f6f9" stroke="#b4c3ce" stroke-width="1.6"/>
+<text x="44" y="395" text-anchor="start" font-weight="700" font-size="19" fill="#142e42">S1</text>
+<text x="89" y="395" text-anchor="start" font-weight="700" font-size="22" fill="#142e42">高噪  ·  读取第 0 步</text>
+<text x="44" y="427" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">FFN 恢复，J11 另用 OUT-ABS</text>
+<text x="44" y="455" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">只沿用高噪路由，不沿用旧的 Q、K、V</text>
+</g>
+<path d="M243 473V507" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<g id="S2" data-node="S2" aria-label="S2 低噪  ·  切换专家，重建锚点"><title>S2 · 低噪  ·  切换专家，重建锚点</title>
+<rect x="28" y="508" width="431" height="110" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="44" y="540" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">S2</text>
+<text x="89" y="540" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">低噪  ·  切换专家，重建锚点</text>
+<text x="44" y="572" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">新输入逐层全算，J11 记录遗漏写入</text>
+<text x="44" y="600" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">切换专家不传旧缓存，轨迹仍会延续</text>
+</g>
+<path d="M459 563H492V708H460" stroke="#007367" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="8 6" marker-end="url(#schedule-state)"/>
+<path d="M243 618V652" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<g id="S3" data-node="S3" aria-label="S3 低噪  ·  读取第 2 步"><title>S3 · 低噪  ·  读取第 2 步</title>
+<rect x="28" y="653" width="431" height="110" rx="10" fill="#f3f6f9" stroke="#b4c3ce" stroke-width="1.6"/>
+<text x="44" y="685" text-anchor="start" font-weight="700" font-size="19" fill="#142e42">S3</text>
+<text x="89" y="685" text-anchor="start" font-weight="700" font-size="22" fill="#142e42">低噪  ·  读取第 2 步</text>
+<text x="44" y="717" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">FFN 恢复，J11 另用中心化 OUT-D</text>
+<text x="44" y="745" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">末步读完后释放历史，下一片重新建锚</text>
+</g>
+<path d="M243 763V792" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<rect x="28" y="793" width="431" height="60" rx="7" fill="#eaf0f5" stroke="none" stroke-width="1.6"/>
+<text x="243" y="830" text-anchor="middle" font-weight="650" font-size="21" fill="#142e42">终态 latent  →  VAE 解码  →  视频</text>
+<text x="855" y="185" text-anchor="middle" font-weight="650" font-size="20" fill="#142e42">层输入 X   ·   31,668 行 × 5,120 维</text>
+<path d="M855 197V216" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<g id="B1" data-node="B1" aria-label="B1 自注意力  ·  详见图 03"><title>B1 · 自注意力  ·  详见图 03</title>
+<rect x="620" y="218" width="471" height="109" rx="10" fill="#edf3ff" stroke="#8eabe1" stroke-width="1.6"/>
+<text x="636" y="250" text-anchor="start" font-weight="700" font-size="19" fill="#25549b">B1</text>
+<text x="681" y="250" text-anchor="start" font-weight="700" font-size="22" fill="#25549b">自注意力  ·  详见图 03</text>
+<text x="636" y="282" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">norm1 与调制 → Q/K/V → QK 归一化、RoPE</text>
+<text x="636" y="310" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">wide8192 全算，J11 只在恢复步近似</text>
+</g>
+<path d="M855 327V357" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<path d="M647 185H580V404H619" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<g id="B2" data-node="B2" aria-label="B2 投影、门控残差与交叉注意力"><title>B2 · 投影、门控残差与交叉注意力</title>
+<rect x="620" y="358" width="471" height="135" rx="10" fill="#f3f6f9" stroke="#b4c3ce" stroke-width="1.6"/>
+<text x="636" y="390" text-anchor="start" font-weight="700" font-size="19" fill="#142e42">B2</text>
+<text x="681" y="390" text-anchor="start" font-weight="700" font-size="22" fill="#142e42">投影、门控残差与交叉注意力</text>
+<text x="636" y="422" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">拼头后投影，用本步门控加回层输入 X</text>
+<text x="636" y="450" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">norm3 后查询文本上下文，再加回残差</text>
+<text x="636" y="478" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">中心化改善头输出时，块出口仍可能变差</text>
+</g>
+<path d="M855 493V526" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<path d="M855 512H1122" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<g id="B3" data-node="B3" aria-label="B3 FFN  ·  详见图 02"><title>B3 · FFN  ·  详见图 02</title>
+<rect x="620" y="527" width="471" height="136" rx="10" fill="#e7f6f1" stroke="#65b09d" stroke-width="1.6"/>
+<text x="636" y="559" text-anchor="start" font-weight="700" font-size="19" fill="#00695d">B3</text>
+<text x="681" y="559" text-anchor="start" font-weight="700" font-size="22" fill="#00695d">FFN  ·  详见图 02</text>
+<text x="636" y="591" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">norm2 与调制得到当前 U，再求门控前响应 Y</text>
+<text x="636" y="619" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">两条路线共用逐位置锚点与 P64 校正</text>
+<text x="636" y="647" text-anchor="start" font-weight="500" font-size="19" fill="#94460d">上游注意力变化会改变本步 FFN 的输入</text>
+</g>
+<path d="M855 663V694" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<path d="M1122 512V733H1092" stroke="#506d81" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none" marker-end="url(#schedule-flow)"/>
+<g id="B4" data-node="B4" aria-label="B4 层出口与去噪更新"><title>B4 · 层出口与去噪更新</title>
+<rect x="620" y="695" width="471" height="111" rx="10" fill="#f3f6f9" stroke="#b4c3ce" stroke-width="1.6"/>
+<text x="636" y="727" text-anchor="start" font-weight="700" font-size="19" fill="#142e42">B4</text>
+<text x="681" y="727" text-anchor="start" font-weight="700" font-size="22" fill="#142e42">层出口与去噪更新</text>
+<text x="636" y="759" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">FFN 门控后加回残差 → 下一层</text>
+<text x="636" y="787" text-anchor="start" font-weight="400" font-size="19" fill="#425a6d">第 39 层后经输出头和调度器更新 latent</text>
+</g>
+<text x="855" y="843" text-anchor="middle" font-weight="500" font-size="19" fill="#425a6d">四步共 160 次 FFN 调用，其中 80 次为恢复。</text>
+<path d="M27 882H1133" stroke="#c9d5dd"/>
+<text x="28" y="915" text-anchor="start" font-weight="400" font-size="18" fill="#425a6d">按 0–3 标记去噪步。蓝色标注自注意力，绿色标注建锚或 FFN，棕色文字为实验提示。</text>
+<text x="1132" y="915" text-anchor="end" font-weight="650" font-size="17" fill="#425a6d">FFNDS   /   WAN 2.2</text>
+</svg>

@@ -9,6 +9,14 @@ FFNDS 研究怎样减少 Wan 四步蒸馏模型的重复计算，同时保住主
 
 两批都用单张 A100、832×464、81 帧、seed 42，计时来源和预热安排不同，不能用两行秒数直接计算方法间加速比。J11 相对 BF16 联合对照 M00 每片多用 0.346 秒，单源独立测试中少占 11.77 GiB 已分配显存。相对原生四步，J11 的七项画质评估有五项达到预设非劣标准，美学和成像尚未确认。
 
+## 计算图与实验注释
+
+[沿 28 个节点查看实验](docs/method/COMPUTATION_GRAPH.md)　·　[四步时序](docs/method/COMPUTATION_GRAPH.md#schedule)　·　[FFN 恢复](docs/method/COMPUTATION_GRAPH.md#ffn)　·　[自注意力](docs/method/COMPUTATION_GRAPH.md#attention)　·　[联合对照](docs/method/COMPUTATION_GRAPH.md#evidence)
+
+[![同一专家先建锚再恢复，右侧为单层自注意力、交叉注意力与 FFN 的计算顺序](docs/method/schedule.svg)](docs/method/COMPUTATION_GRAPH.md)
+
+在固定输入上，FFN 最大的一段局部误差下降来自补回未选通道的线性响应。低噪注意力的真值替换实验则把主要疑点指向选区外的值向量贡献。两种近似串联后，上游会改变下游的输入。图 04 用同源成片拆开两项近似和缓存压缩的影响。
+
 ## 从实验到方法
 
 - [实验回顾与取舍](EXPERIMENTS.md)解释为什么保留逐位置锚点、怎样从单模块走到联合恢复，以及后续运动复核暴露的限制。

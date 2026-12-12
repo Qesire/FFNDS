@@ -1,6 +1,6 @@
 # FFNDS 仓库工作说明
 
-从 [README](README.md)、[实验回顾](EXPERIMENTS.md) 和 [方法定义](METHOD.md) 确认任务范围。机器可读入口为 [CURRENT_HANDOFF.json](research/CURRENT_HANDOFF.json)。
+从 [README](README.md)、[实验回顾](EXPERIMENTS.md)、[方法定义](METHOD.md) 和 [计算图](docs/method/COMPUTATION_GRAPH.md) 确认任务范围。机器可读入口为 [CURRENT_HANDOFF.json](research/CURRENT_HANDOFF.json)。
 
 本仓库维护 BF16 `wide8192` 和联合恢复 `J11`。两者共用 FFN 建锚与命中实现。修改数值路径时核查两条路线的固定源码指纹与运行断言。保留旧结论的来源提交，避免把整理后的新入口直接当成旧计时的实测版本。Wan2.1 的 J11 迁移使用独立网格与重校参数。
 
