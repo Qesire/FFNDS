@@ -1,0 +1,209 @@
+{
+  "scope": "Synthetic Float64 algebra only; no H3 weights, training, generation or GPU timing.",
+  "seed": 20261214,
+  "dtype": "float64",
+  "tolerance": 3e-10,
+  "coordinate_basis": "Contiguous t/h/w/pass channel groups; not H3 rotate-half storage order.",
+  "cartesian_full_rank_kernel_and_joint_merge": {
+    "passed": true,
+    "query_shape": [
+      4,
+      4,
+      4
+    ],
+    "key_shape": [
+      4,
+      4,
+      4
+    ],
+    "head_dimension": 128,
+    "arbitrary_value_dimension": 7,
+    "axis_kernel_ranks": [
+      4,
+      4,
+      4
+    ],
+    "full_positive_kernel_rank": 64,
+    "paired_axis_realignment_matrix_rank": 1,
+    "original_content_rms_squared_max_error": 2.220446049250313e-16,
+    "positive_kernel_max_error": 1.687538997430238e-14,
+    "mass_max_error": 4.263256414560601e-14,
+    "arbitrary_value_numerator_max_error": 3.730349362740526e-14,
+    "joint_softmax_merge_max_error": 3.3306690738754696e-16,
+    "incorrect_equal_merge_output_error": 0.44727482564000487,
+    "symbolic_macs_excluding_setup": {
+      "dense_qk": 524288,
+      "axis_qk": 1568,
+      "dense_value_per_value_channel": 4096,
+      "three_mode_products_per_value_channel": 768,
+      "value_mac_ratio": 0.1875
+    }
+  },
+  "small_content_residual_bound": {
+    "passed": true,
+    "content_noise_standard_deviation_before_rmsnorm": 0.012,
+    "max_measured_logit_error": 0.06257672471977593,
+    "max_cauchy_logit_error_bound": 0.29930234404445727,
+    "min_logit_bound_slack": 0.2156251927157431,
+    "max_joint_log_mass_error": 0.016624092015658398,
+    "max_probability_l1_error": 0.013806188401420005,
+    "min_probability_bound_slack": 0.24942130612147242,
+    "max_output_error": 0.00942016171468901,
+    "min_output_bound_slack": 1.0779335718523542,
+    "max_protected_context_log_probability_error": 0.016624092015658423,
+    "kernel_error_if_projected_vectors_are_normalized_again": 0.005090655930173327
+  },
+  "rectangular_audio_video_factors": {
+    "passed": true,
+    "video_chart": [
+      4,
+      4,
+      4
+    ],
+    "audio_chart_per_channel": [
+      64,
+      1,
+      1
+    ],
+    "audio_storage_order": "channel-major, time-minor; independent left/right branches",
+    "video_to_audio_axis_matrix_shapes_per_channel": [
+      [
+        4,
+        64
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "audio_to_video_axis_matrix_shapes_per_channel": [
+      [
+        64,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "max_audio_to_video_partial_error": 8.526512829121202e-14,
+    "two_channel_video_to_audio_merge_error": 1.1368683772161603e-13,
+    "non_temporal_audio_content_counterexample": {
+      "audio_height_coordinate": 0,
+      "max_content_projection_residual": 0.6084628039019211,
+      "max_kernel_error_if_that_content_is_dropped": 0.2356796739602096
+    }
+  },
+  "adaptive_axis_merge_example": {
+    "passed": true,
+    "axis_partition": [
+      [
+        "t"
+      ],
+      [
+        "h",
+        "w"
+      ]
+    ],
+    "channel_assignment": "t rotary channels to t; h/w/pass channels to joint (h,w)",
+    "factor_shapes": [
+      [
+        4,
+        4
+      ],
+      [
+        16,
+        16
+      ]
+    ],
+    "positive_kernel_rank": 64,
+    "kernel_mass_arbitrary_value_max_error": 1.5631940186722204e-13,
+    "two_group_content_reconstruction_error": 8.881784197001252e-16,
+    "fully_split_three_axis_content_residual_frobenius_sum": 140.7272498678945,
+    "fully_split_three_axis_output_error": 0.6408010890432388,
+    "value_macs_per_value_channel": 1280,
+    "value_mac_ratio_to_dense": 0.3125,
+    "scope_of_advantage": "Constructed spatially coupled fixture; no claim that a fixed partition fits H3."
+  },
+  "flattening_and_reordering": {
+    "passed": true,
+    "independent_query_key_permutation_max_error_after_inverse": 2.220446049250313e-16,
+    "wrong_tensor_axis_map_output_error": 0.46125630055563294,
+    "wrong_rope_ids_after_key_reordering_output_error": 0.18902927920177492,
+    "raster_block_vs_native_cube": {
+      "global_shape": [
+        8,
+        8,
+        8
+      ],
+      "tokens_per_block": 64,
+      "native_cube_shape": [
+        4,
+        4,
+        4
+      ],
+      "native_cube_distinct_times": 4,
+      "first_64_raster_tokens_distinct_times": 1,
+      "intersection_tokens": 16,
+      "cube_first_16_original_indices": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "block_pack_inverse_exact": true
+    }
+  },
+  "post_rope_pooling_counterexample": {
+    "passed": true,
+    "unrotated_key_content_residual": 0.0,
+    "phase_difference_radians": 3.141592653589793,
+    "exact_mass": 3.0861612696304874,
+    "pooled_post_rope_mass_with_count_correction": 2.0,
+    "exact_output": 0.7615941559557649,
+    "pooled_output": 0.0,
+    "interpretation": "Known phase may vary strongly even when the unrotated content envelope is constant."
+  },
+  "one_sided_mass_and_routing_bounds": {
+    "passed": true,
+    "scope": "Mass/routing primitive only; no Value approximation, tree router, sparse execution or complexity claim.",
+    "independent_seed": 20262223,
+    "arbitrary_original_query_count": 11,
+    "query_projected": false,
+    "key_chart": [
+      4,
+      4,
+      4
+    ],
+    "exact_structured_key_mass_max_error": 8.526512829121202e-14,
+    "perturbed_key_projected_mass_max_error": 5.684341886080802e-14,
+    "maximum_pre_rope_key_projection_residual": 0.15138825868607012,
+    "maximum_logit_error": 0.047334579707874525,
+    "maximum_epsilon_bound": 0.15138825868607014,
+    "maximum_log_mass_error": 0.0015674620644361426,
+    "minimum_lower_mass_bound_slack": 4.627675794287857,
+    "minimum_upper_mass_bound_slack": 5.366538484770601,
+    "all_11_mass_intervals_contain_true_mass": true
+  },
+  "all_passed": true
+}
