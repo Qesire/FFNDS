@@ -1,6 +1,8 @@
 # Wan 机制学习与开放研究树
 
-**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录在研究分支 research/wan-learning-tree 维护，仓库内路径为 research/learning_tree/。Wan 机制主线到 G20 前馈残差写回。
+**按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录在研究分支 research/wan-learning-tree 维护，仓库内路径为 research/learning_tree/。Wan 机制主线已从 G20 前馈残差写回继续贯通完整模型与采样闭环。
+
+2026-12-14 的后续讲解已补齐 [07：Wan 与 H3 完整楼层图](07_WAN_H3_COMPLETE_TOWERS.md)。[Wan 第七至十一讲](07A_WAN_WHOLE_MODEL.md)沿同一辆红车展开两个 40 层专家、输出头、采样器、24 层 UMT5 与视频 VAE；[H3 全模型](07B_H3_WHOLE_MODEL.md)继续贯通 27/64 层图文条件、两层 refiner、50 层联合主干及 36 层视频解码和七级音频解码。图中的层号绑定源码参数；逐层语义分工仍由真实观察建立。
 
 2026-12-14 的 H3 讨论现以 [05G：执行机制总复盘](05G_H3_EXECUTION_MECHANISM_REVIEW.md)收束：按请求准备、每步入口、主干层内计算和采样写回展开 12 个阶段，逐处记录输入输出、原 token/角色/位置不变量、干预边界与证据。它将 [05C 的联合分母与 RoPE](05C_H3_SPARSE_ROPE_TRANSFER.md)、[05D 的功能响应诊断](05D_H3_FUNCTIONAL_SPARSE_METHOD.md)、[05E 的原生行列重构](05E_H3_NATIVE_BORDER_COMPLETION.md)和 [05F 的布局与有条件张量积近似](05F_H3_NATIVE_GEOMETRY_AND_LAYOUT.md)按作用位点重新连接，原推导和合成 oracle 继续保留。
 
@@ -80,7 +82,7 @@
 | 05a | QKV、Q/K RMSNorm、3D RoPE、Self-Attention 与写回 | [第四讲](04_SELF_ATTENTION.md)，已到 G15 | R04/R05/R06/R10 |
 | 05b | LN3、文本 Cross-Attention 与残差 | [第五讲](05_CROSS_ATTENTION.md)，已到 G17 | R02a/b |
 | 06 | 逐行前馈、门控与残差 | [第六讲](06_FFN.md)到 G20，[附篇](06_FFN_LAB.md)区分量化与锚点缓存 | [跨模型干预](06C_FFN_INTERVENTIONS.md)与 FFNDS 的相邻关系 |
-| 07 | 跨层/跨步变化、闭环生成、历史完整研究谱系 | 待深入 | 将原证据按机制归位 |
+| 07 | 全层栈、跨层/跨步变化与闭环生成 | [完整楼层图](07_WAN_H3_COMPLETE_TOWERS.md)、[Wan 续讲](07A_WAN_WHOLE_MODEL.md)、[H3 续讲](07B_H3_WHOLE_MODEL.md)已贯通结构；真实层功能与历史研究谱系继续按证据归位 | 把干预接到具体参数、残差版本与采样状态 |
 
 [信息依赖分解](03_INFORMATION_DEPENDENCY.md) 是贯穿上述节点的分析方法，不取代学习顺序：对象与轴 → 真实执行 → 直接及传递依赖 → 数学交互与可利用性质 → 研究机会 → 文献与实际成本。固定信息、提前可知调度、在线动态状态和历史观测分别处理。学习与研究排序是两个独立入口。
 
