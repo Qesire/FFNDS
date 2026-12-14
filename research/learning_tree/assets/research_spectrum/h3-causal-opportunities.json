@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "timezone": "Asia/Shanghai",
+  "scope": "MiniMax-H3-Base FL2VA fixed source; Ref2VA marked extensions",
+  "evidence_status": {
+    "source_review": "completed_for_listed_sections",
+    "algebra": "derived_with_explicit_conditions",
+    "h3_weight_execution": false,
+    "gpu_timing": false,
+    "literature_novelty": "pending parent consolidated audit",
+    "toy_math_oracle": "passed: independent Float64 equations with adversarial counterexamples"
+  },
+  "source_pins": {
+    "MiniMax-AI/MiniMax-H3": "199b7d0e1fd95e7b3eafa8c15eca692534142427",
+    "huggingface/diffusers": "7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9",
+    "huggingface/transformers": "v4.57.1"
+  },
+  "critical_corrections": [
+    {
+      "claim": "Fixed context content does not imply fixed block0 QKV.",
+      "reason": "Context rows inherit video timestep; head preprojection consumes AdaLN(time,modality).",
+      "sources": [
+        "S1",
+        "S4"
+      ]
+    },
+    {
+      "claim": "H3 t=1 is clean; t=1−sigma.",
+      "reason": "The scheduler predicts data-ward velocity and scale_noise is t*x0+(1−t)*noise.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "claim": "Requested num_inference_steps includes terminal sigma zero.",
+      "reason": "self.timesteps=1−sigmas[:-1], with unique_consecutive on sigma grid.",
+      "sources": [
+        "S5"
+      ]
+    },
+    {
+      "claim": "Reference audio timestep is 1.0 in executed row plan.",
+      "reason": "A nearby preparation description says t=0; code argument and scheduler convention are authoritative.",
+      "sources": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "claim": "Keyframe row time is max(t_video,.999), not an unconditional constant.",
+      "reason": "Condition content is fixed, row modulation uses the actual schedule plan.",
+      "sources": [
+        "S4",
+        "S10"
+      ]
+    }
+  ],
+  "cost_facts": {
+    "adaln_in": 2688,
+    "adaln_out": 96768,
+    "adaln_weights_per_layer": 260112384,
+    "adaln_weights_50_layers": 13005619200,
+    "bf16_modulation_bytes_per_time_modality_layer": 64512,
+    "bf16_modulation_bytes_per_time_modality_50_layers": 3225600,
+    "attention_writeback_kernel_dimension_lower_bound": 1792,
+    "ffn_down_kernel_dimension_lower_bound": 8960,
+    "qwen_unused_language_block_fraction": 0.21875,
+    "main_block_count": 50
+  },
+  "causal_witness": {
+    "intervention": "audio row after block20 FFN writeback, fixed other row states",
+    "video_qkv_block21": "unchanged by row-local projections",
+    "audio_kv_block21": "may change",
+    "video_attention_block21": "may change by reading changed audio K/V",
+    "video_qkv_block22": "may change after block21 writeback/FFN",
+    "amplitude": "weight and input dependent; topology establishes earliest possible effect"
+  },
+  "last_layer_exact_cut": {
+    "both_modalities_queries": "generated video union generated audio",
+    "only_video_final_call_queries": "generated video",
+    "keys_values": "all valid original rows including context/reference/audio",
+    "dead_rows": "only their final Q/output/FFN/head; never remove source K/V by this proof",
+    "output_semantics": "fixed pipeline consumed output rows; preserve or explicitly extend generic transformer API",
+    "numeric_scope": "real-arithmetic identity; backend/dtype equality requires validation"
+  },
+  "lifetimes": [
+    {
+      "id": "qwen_readout",
+      "scope": "request",
+      "birth": "block49 pre-final-norm",
+      "readers": "context projection",
+      "invalidation": "presentation, preprocessor, Qwen weights, precision",
+      "opportunity_ids": [
+        "H3-C01",
+        "H3-C02"
+      ]
+    },
+    {
+      "id": "clean_reference_encoding",
+      "scope": "request_or_reusable_input",
+      "birth": "VAE encoder + seed42 + FP16 round trip + normalization",
+      "readers": "noise augmentation",
+      "invalidation": "pixels, encoder, posterior seed, cast convention",
+      "opportunity_ids": [
+        "H3-C02",
+        "H3-C13"
+      ]
+    },
+    {
+      "id": "noised_reference_rows",
+      "scope": "request",
+      "birth": "noise augmentation before target noise draw",
+      "readers": "every forward input projection",
+      "invalidation": "request noise, RNG consumption, layout",
+      "opportunity_ids": [
+        "H3-C02",
+        "H3-C03"
+      ]
+    },
+    {
+      "id": "refined_context_C0",
+      "scope": "request",
+      "birth": "context_embedder + two refiners",
+      "readers": "block0 on every forward",
+      "invalidation": "embeddings, refiner weights, LoRA, dtype/backend",
+      "opportunity_ids": [
+        "H3-C02"
+      ]
+    },
+    {
+      "id": "position_ids_and_rope",
+      "scope": "request",
+      "birth": "layout and rope construction",
+      "readers": "all blocks on all steps",
+      "invalidation": "prompt length, media geometry, reference order, original position IDs",
+      "opportunity_ids": [
+        "H3-C02",
+        "H3-C10"
+      ]
+    },
+    {
+      "id": "schedule_and_row_time_plan",
+      "scope": "request",
+      "birth": "set_timesteps and build_row_timesteps",
+      "readers": "all forwards and schedulers",
+      "invalidation": "steps, sigma grid, shifts, noise augmentation",
+      "opportunity_ids": [
+        "H3-C03",
+        "H3-C04",
+        "H3-C09"
+      ]
+    },
+    {
+      "id": "layer_modulations",
+      "scope": "time_layer_pair",
+      "birth": "each adaln projection",
+      "readers": "norm1,norm2, gates",
+      "invalidation": "actual (layer,t,modality), weights, cast",
+      "opportunity_ids": [
+        "H3-C04",
+        "H3-C13"
+      ]
+    },
+    {
+      "id": "target_latents",
+      "scope": "across_steps",
+      "birth": "initial noise then scheduler updates",
+      "readers": "next joint forward or codec",
+      "invalidation": "each scheduler write",
+      "opportunity_ids": [
+        "H3-C09",
+        "H3-C14"
+      ]
+    },
+    {
+      "id": "context_hidden_state",
+      "scope": "one_forward_and_layer",
+      "birth": "joint block writes",
+      "readers": "next block K/Q/V",
+      "invalidation": "target state, layer, step; resets next forward",
+      "opportunity_ids": [
+        "H3-C08",
+        "H3-C10"
+      ]
+    },
+    {
+      "id": "qkv",
+      "scope": "one_layer",
+      "birth": "normalization, modulation, projection, head RMS, RoPE",
+      "readers": "same layer attention",
+      "invalidation": "layer input, time, tags, positions, weights",
+      "opportunity_ids": [
+        "H3-C03",
+        "H3-C05",
+        "H3-C07"
+      ]
+    },
+    {
+      "id": "attention_partition_Z_U",
+      "scope": "one_query_and_layer",
+      "birth": "key partition scan",
+      "readers": "single joint softmax readout",
+      "invalidation": "query, key/value state and support",
+      "opportunity_ids": [
+        "H3-C07",
+        "H3-C10"
+      ]
+    },
+    {
+      "id": "swiglu_product",
+      "scope": "one_row_and_layer",
+      "birth": "gate activation times up projection",
+      "readers": "down projection",
+      "invalidation": "row state and layer weights",
+      "opportunity_ids": [
+        "H3-C07",
+        "H3-C13"
+      ]
+    },
+    {
+      "id": "velocity_pair",
+      "scope": "one_sampling_call",
+      "birth": "last block/norm/heads",
+      "readers": "paired scheduler",
+      "invalidation": "shared old state, time, geometry",
+      "opportunity_ids": [
+        "H3-C05",
+        "H3-C06",
+        "H3-C09"
+      ]
+    },
+    {
+      "id": "video_decoder_state",
+      "scope": "one_tile_chunk_and_layer",
+      "birth": "36-block ViT decoder",
+      "readers": "next decoder block/pixel head",
+      "invalidation": "voxel data, normalized coordinates, tile neighbors",
+      "opportunity_ids": [
+        "H3-C06",
+        "H3-C11"
+      ]
+    },
+    {
+      "id": "audio_decoder_state",
+      "scope": "one_channel_and_codec_stage",
+      "birth": "shared mono decoder",
+      "readers": "next convolution or output",
+      "invalidation": "latent sequence, filters, boundary padding",
+      "opportunity_ids": [
+        "H3-C12"
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "H3-C01",
+      "title": "在 Qwen 被读取的隐藏态处停止",
+      "site": "conditioner.language.blocks[0:50] → hidden_states[50]",
+      "status": "source_derived_exact_semantics",
+      "mechanism": "执行至原 block 49 输出；只收集被读取的状态，跳过后 14 block 与 final norm。",
+      "validity_conditions": "保留原 64 层模型的读出边界；eval 模式、权重、DeepStack 注入、位置和 dtype 一致。",
+      "available_at": "请求条件编码",
+      "invalidation": "输入条件、预处理、配置、权重、LoRA 与 dtype/backend 改变。",
+      "cost_scope": "14/64 为语言层次数比例，整体收益受一次性条件编码占比限制；可减少无用 hidden state 驻留。",
+      "decisive_test": "比较原端口与选定读出端口的张量和成片；计条件编码及整请求耗时。",
+      "negative_control": "只将 num_hidden_layers 改为 50 会引入 final norm。",
+      "sources": [
+        "S2",
+        "S3"
+      ],
+      "novelty_audit": "图裁剪/early exit 是成熟思想；H3 固定中间读出与可复现实装属于具体边界。",
+      "priority_role": "exact_execution_baseline",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C02",
+      "title": "缓存请求内固定的 refiner 与几何",
+      "site": "context_embedder → token_refiner; rope(position_ids); fixed reference input projections",
+      "status": "source_derived_exact_semantics",
+      "mechanism": "每个固定父节点的子图在采样循环前执行一次。",
+      "validity_conditions": "缓存数值必须位于原 cast 边界；请求内条件/权重/layout 不变。",
+      "available_at": "请求准备结束、进入去噪循环前",
+      "invalidation": "提示词/参考/RNG样本/布局/原坐标/权重/LoRA/dtype/backend 改变。",
+      "cost_scope": "C0 BF16 每行 10752 B；缓存 96 维 FP32 参考的 5376 维 BF16 投影使每行字节数增至 28 倍。",
+      "decisive_test": "按对象逐步比较静态值并测重复投影与缓存读取耗时。",
+      "negative_control": "用未计入请求噪声的参考缓存跨种子复用。",
+      "sources": [
+        "S1",
+        "S4",
+        "S10"
+      ],
+      "novelty_audit": "缓存与循环不变量外提已有广泛先例；需检验 H3 精度与生命周期契约。",
+      "priority_role": "exact_execution_baseline",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C03",
+      "title": "按时间与角色识别第 0 层可缓存的条件 QKV",
+      "site": "block[0].norm1/AdaLN/QKV/head RMSNorm/RoPE",
+      "status": "conditional_exact_semantics",
+      "mechanism": "固定参考内容仅在实际时间/模态调制也匹配时产生相同 QKV；上下文时间随视频 schedule 变化。",
+      "validity_conditions": "同一实际输入、调制、位置、权重、精度；默认参考视觉通常保持 t=.999。",
+      "available_at": "每步时间计划已知；固定参考可在首次匹配时建立",
+      "invalidation": "层输入/时间/模态/原坐标或权重改变；l>0 的条件行会读取变化目标。",
+      "cost_scope": "缓存 QKV BF16 每行 43008 B；只缓存 KV 为 28672 B，需与重复投影比较。",
+      "decisive_test": "核对第 0 层上下文与参考 QKV 的真实跨步变化，分别计缓存命中。",
+      "negative_control": "固定 C0 但改变上下文 t；期望朴素旧 KV 缓存出现误差。",
+      "sources": [
+        "S1",
+        "S4"
+      ],
+      "novelty_audit": "标准 KV cache 的有效域在非因果联合主干内变窄；不是任意层条件缓存。",
+      "priority_role": "exact_execution_baseline",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C04",
+      "title": "预计算已知 schedule 的调制控制路径",
+      "site": "time embedding → each layer adaln_proj.linear",
+      "status": "exact_precomputation_plus_approximation_hypothesis",
+      "mechanism": "对真实使用的 (t, modality) 批处理调制投影，或对已知时间表建立低秩基底。",
+      "validity_conditions": "完整 schedule 已知；保留 FP32 SiLU 后 cast 的顺序；只索引正确输出组。",
+      "available_at": "进入循环前",
+      "invalidation": "schedule/shift/步数、层权重、LoRA、dtype/cast 规则变化。",
+      "cost_scope": "每层 linear 权重 260112384 个，50 层 13005619200 个；每个有效配对缓存 50×6×5376×2=3225600 B；批处理与重算需实测。",
+      "decisive_test": "精确缓存、实际配对裁剪、低秩表三种分开比较；记录表误差与总循环时间。",
+      "negative_control": "把 SiLU 前移到 BF16，或漏掉上下文视觉 tag 对应组。",
+      "sources": [
+        "S1",
+        "S4",
+        "S5"
+      ],
+      "novelty_audit": "需查 DiT 时间调制预计算、控制分支压缩、loop invariant code motion；不据此宣称首次。",
+      "priority_role": "h3_specific_execution_and_research",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C05",
+      "title": "末层按目标读出裁剪 query/FFN/head",
+      "site": "DiT block[49], norm_out, proj_out, audio_proj_out",
+      "status": "source_derived_exact_semantics",
+      "mechanism": "全序列 K/V 保留，只有生成目标行计算 Q、注意力写回、FFN 和对应 head。",
+      "validity_conditions": "音画均请求时目标集合为 Vg∪Ag；以当前 pipeline 最终结果为目标，保持返回 API 或显式内部接口。",
+      "available_at": "最后 block 入口",
+      "invalidation": "剩余 downstream consumer 改变，或将该裁剪擅自前移。",
+      "cost_scope": "省去约 N_condition/N 的末层 query 行与其 FFN；仅作用一层，整请求收益有上界；head 原全行投影也可省去。",
+      "decisive_test": "完整末层与受限 query 的结果比较；同时比较先 gather 后 head 与原顺序。",
+      "negative_control": "从 keys/values 中删除条件行应产生差异。",
+      "sources": [
+        "S1",
+        "S6"
+      ],
+      "novelty_audit": "query pruning/output-sensitive execution 已有思想；H3 角色与反向 liveness 给出精确合法切口。",
+      "priority_role": "exact_execution_baseline",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C06",
+      "title": "按所请求的末端结果裁剪回路",
+      "site": "last denoiser call → schedulers → codec; final decoder block",
+      "status": "conditional_exact_semantics",
+      "mechanism": "仅视频请求的最后调用只需视频 query/head，但仍需旧音频 K/V；末次音频写回/解码可省；视频 decoder 最末层追加 token 只保留 KV。",
+      "validity_conditions": "任务明确仅需对应输出；音画任务仍保留两路目标；没有后续联合前向。",
+      "available_at": "最后一次联合预测及 decoder 末层",
+      "invalidation": "增加后续联合调用/请求音频/读取中间条件输出。",
+      "cost_scope": "收益包括末次少量主干行、末次音频调度与音频解码；不适合作为所有音画任务的加速主张。",
+      "decisive_test": "分别验证双模态与仅视频结果；decoder suffix 裁剪前后比较。",
+      "negative_control": "提前一步冻结音频更新将改变下一轮视频。",
+      "sources": [
+        "S1",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "novelty_audit": "常规死代码消除的任务化应用；不能当作通用多模态稀疏新算法。",
+      "priority_role": "conditional_execution_baseline",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C07",
+      "title": "在写回商空间设计 attention 与 FFN 近似",
+      "site": "attention 7168→5376 output projection; SwiGLU 14336→5376 down projection",
+      "status": "proved_error_freedom_plus_method_hypothesis",
+      "mechanism": "以 gated W_O δo 或 gated W_D δh 衡量近似，允许跨头/通道的补偿误差，再连接后缀功能读出。",
+      "validity_conditions": "同一层入口和门控固定；W_O kernel 至少 1792 维，FFN 下投影 kernel 至少 8960 维。",
+      "available_at": "固定层权重与当前时间门控可提前得到；下游度量需离线或低成本代理",
+      "invalidation": "权重、门控、未来读出或输入分布改变；局部线性度量不保证有限扰动。",
+      "cost_scope": "单纯先计算全 o 再投影无加速；各头 softmax 独立，构造须明确稀疏/摘要/恢复成本。",
+      "decisive_test": "同真实预算比较 raw attention-output 与 gated-writeback 误差目标，并测最终音画响应。",
+      "negative_control": "任意合并不同 softmax 头或仅看低秩却不构造省算算法。",
+      "sources": [
+        "S1"
+      ],
+      "novelty_audit": "需查 output-aware attention compression、跨头误差补偿与 FFN 输出空间方法；对接 FFNDS 不直接宣称新颖。",
+      "priority_role": "mechanistic_research_priority",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C08",
+      "title": "用动态条件的有限深度响应压缩中转状态",
+      "site": "coupled target/condition state across blocks",
+      "status": "conditional_linearization_and_unverified_reduction",
+      "mechanism": "对块 Jacobian 消去条件中间态，得到 B_l Φ_D C_j 的跨层记忆核；探索保留可激励且可观测方向的低阶状态。",
+      "validity_conditions": "沿指定输入轨迹的局部线性化；低维响应结构需要实测，不由条件行少自动成立。",
+      "available_at": "离线 teacher 轨迹与干预可构建响应标签；在线只允许已有低成本状态",
+      "invalidation": "目标/条件分布、层窗口、噪声时刻及训练适配变化。",
+      "cost_scope": "不可在线形成全 Jacobian；需 JVP/VJP/短窗口替换或学习代理；低阶状态读写也计费。",
+      "decisive_test": "同阶数比较状态 PCA、当前输出拟合、有限深度响应保留；测短事件扰动后的未来响应。",
+      "negative_control": "保持当前层输出但破坏条件扰动响应；响应秩随层快速增长。",
+      "sources": [
+        "S1",
+        "S6"
+      ],
+      "novelty_audit": "需查 finite-horizon model reduction/balanced truncation、动态上下文 token、跨层 memory；与先前边界核补全和块评分区分。",
+      "priority_role": "mechanistic_research_priority",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C09",
+      "title": "用双噪声时钟控制跨步缓存与多速率更新",
+      "site": "joint velocity → paired video/audio scheduler loop",
+      "status": "coupled_dynamics_hypothesis",
+      "mechanism": "保留对同一旧配对状态的读取；依据 Δt_V J_VA δA 与反向项控制刷新或同步点。",
+      "validity_conditions": "H3 t=1−σ，shift_V=12、shift_A=3；读者必须明确旧/新状态；默认 Euler 不含额外随机重噪。",
+      "available_at": "每步之前已有旧状态与预知时间计划",
+      "invalidation": "改用新配对状态/变更 sampler/变更 seed 或 stochastic_sampling/更新 schedule。",
+      "cost_scope": "减少刷新须计探针和同步开销；完整主干仍共同计算时，单独少一次 scheduler 几乎不节省主干。",
+      "decisive_test": "同总耗时比较同步缓存与受控异步，测两个方向的传递敏感性和声画同步。",
+      "negative_control": "先更新一模态再算另一模态会改变离散积分方法。",
+      "sources": [
+        "S5",
+        "S6"
+      ],
+      "novelty_audit": "需查 coupled ODE multirate integration 与 multimodal diffusion sampling；仅把音频设低频不足以构成方法。",
+      "priority_role": "mechanistic_research_priority",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C10",
+      "title": "按最早因果到达与剩余深度分配通信",
+      "site": "cross-modal attention → row FFN → next QKV",
+      "status": "source_derived_causality_plus_routing_hypothesis",
+      "mechanism": "层 20 音频 FFN 干预先改变音频 QKV21，再可能改变视频 attention21，随后改变视频 QKV22。",
+      "validity_conditions": "干预仅在指定音频行的指定边界；其他入口、layout 和参数固定。",
+      "available_at": "拓扑可预先得；实际传播强度需激活和干预",
+      "invalidation": "干预范围不同或张量边界混淆。",
+      "cost_scope": "剩余深度限制 relay 跳数；选择通信预算需计真实 kernel tile 并集。",
+      "decisive_test": "逐个切口核对首次变化位置并追到最终速度/视频/音频。",
+      "negative_control": "把同层两条边连通误当作新信息已完成两跳。",
+      "sources": [
+        "S1",
+        "S6"
+      ],
+      "novelty_audit": "与先前功能响应路由共享部分目标；本项补足跨层到达时间和任务截止位置。",
+      "priority_role": "mechanism_validation",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C11",
+      "title": "把 decoder 纳入误差目标与复用判定",
+      "site": "final latent → 36-layer ViT video decoder → tile/chunk blend",
+      "status": "decoder_sensitive_approximation_hypothesis",
+      "mechanism": "使用 decoder 读出敏感度选择潜变量误差方向；重叠区域只有父输入/坐标/邻居一致才可复用深层状态。",
+      "validity_conditions": "VAE decoder 的 voxel token、RoPE、tile/chunk 划分独立于 DiT tokenization。",
+      "available_at": "最终 latent 可直接 probe；采样中需代理/离线读出",
+      "invalidation": "tile extent/position normalization/邻居内容/decoder weights 变化。",
+      "cost_scope": "decoder JVP/VJP 或有限差分单独计费；不把一次高成本评估伪装在线路由。",
+      "decisive_test": "同最终 latent 分离 DiT 与 codec 误差，比较 latent 距离与像素/事件读出；审查重叠 tile 差异。",
+      "negative_control": "同一个 latent voxel 置于不同 tile 的深层结果并不一般相同。",
+      "sources": [
+        "S7",
+        "S8"
+      ],
+      "novelty_audit": "需查 decoder-aware diffusion compression、codec sensitivity、overlap cache；避免把视频局部性直接迁移到非因果 decoder。",
+      "priority_role": "whole_pipeline_research",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C12",
+      "title": "按声道独立与有限支撑安排音频解码",
+      "site": "audio latent unpatchify → shared mono BigVGAN",
+      "status": "source_derived_independence_and_pending_halo_derivation",
+      "mechanism": "左右作为两个 batch 项可独立调度；分块音频需要完整卷积/转置卷积/抗混叠 halo。",
+      "validity_conditions": "仅限 codec，主干 L/R 仍联合读取；保持声道身份及全局时间顺序。",
+      "available_at": "最后音频 latent 可用后",
+      "invalidation": "卷积padding/滤波器/decoder/config改变；错误裁剪halo。",
+      "cost_scope": "编排可能降低峰值显存；实际音频解码占比待测，准确 halo 未在本轮计算。",
+      "decisive_test": "完整与正确 halo 分块波形逐值比较；比较左右差分/边界点击声。",
+      "negative_control": "把一行 40Hz latent 当作只影响相互独立的 800 个样本。",
+      "sources": [
+        "S8",
+        "S9"
+      ],
+      "novelty_audit": "streaming convolution/vocoder 是成熟技术；H3 具体 halo 和总成本决定采用价值。",
+      "priority_role": "execution_followup",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C13",
+      "title": "按真实 cast 与影响路径制定精度预算",
+      "site": "FP32 projection/time modules → BF16 main stack → FP32 heads",
+      "status": "source_derived_precision_contract_plus_approximation_hypothesis",
+      "mechanism": "区分输入、控制、短寿命激活与读出误差；控制偏差跨层相关，不能按独立噪声处理。",
+      "validity_conditions": "原模型混合精度与 cast 顺序为基准；缓存保留数值身份。",
+      "available_at": "各对象产生时；量化统计需校准且注明来源",
+      "invalidation": "scale/group/layout/weights与后续算子变更。",
+      "cost_scope": "计 scale 生成、打包/解包、scratch 和 kernel 支持；原数值操作不擅自重排。",
+      "decisive_test": "单一边界干预→局部写回→后续 QKV→paired scheduler→decoder，记录质量和总延迟。",
+      "negative_control": "提前将 temb 转 BF16 再 SiLU，可能使多层发生相关偏移。",
+      "sources": [
+        "S1",
+        "S2",
+        "S5"
+      ],
+      "novelty_audit": "与 PTQ/QAT/FFNDS 相连；贡献需证明 H3 控制路径及跨模态依赖的具体效应。",
+      "priority_role": "cross_project_research",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    },
+    {
+      "id": "H3-C14",
+      "title": "用最小充分切口构造因果重放",
+      "site": "selected layer boundary plus paired scheduler state",
+      "status": "source_derived_replay_contract",
+      "mechanism": "保存选定 X_n,l、当前 V/A、固定条件、layout、schedule和 sampler 状态即可重放后缀；按用途逐层保存摘要或方向而非所有 attention 矩阵。",
+      "validity_conditions": "确定性基础采样器与相同后续参数；新随机 sampler 需包含 RNG；前缀条件干预需重新编码相关父图。",
+      "available_at": "被选择的切口刚完成时",
+      "invalidation": "任何遗漏的状态/父输入/权重不同；仅保存隐藏态不足以重放之后采样循环。",
+      "cost_scope": "存储由全50层激活降为选定切口与统计；重算时间和文件传输计入资产树。",
+      "decisive_test": "切口恢复的当前后缀、以后每次调用与最终输出和完整基线对齐。",
+      "negative_control": "只恢复 X_n,l 而遗漏 paired latents/scheduler indices 或更改 prompt。",
+      "sources": [
+        "S1",
+        "S5",
+        "S6"
+      ],
+      "novelty_audit": "checkpointing/causal intervention 已有基础；与 SeetheTruth 的源固定观测合同结合。",
+      "priority_role": "research_infrastructure",
+      "h3_execution": "not_executed",
+      "gpu_performance": "not_measured"
+    }
+  ],
+  "sources": {
+    "S1": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py",
+      "read_sections": [
+        "100-152",
+        "167-210",
+        "260-374",
+        "535-704"
+      ]
+    },
+    "S2": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/encoders.py",
+      "read_sections": [
+        "30-139"
+      ]
+    },
+    "S3": {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.1/src/transformers/models/qwen3_vl/modeling_qwen3_vl.py",
+      "read_sections": [
+        "817-874"
+      ]
+    },
+    "S4": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/before_denoise.py",
+      "read_sections": [
+        "959-986",
+        "1200-1273"
+      ]
+    },
+    "S5": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/schedulers/scheduling_minimax_h3.py",
+      "read_sections": [
+        "entire file"
+      ]
+    },
+    "S6": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/denoise.py",
+      "read_sections": [
+        "111-133",
+        "223-241"
+      ]
+    },
+    "S7": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3.py",
+      "read_sections": [
+        "369-502",
+        "778-853"
+      ]
+    },
+    "S8": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/decoders.py",
+      "read_sections": [
+        "104-126"
+      ]
+    },
+    "S9": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3_audio.py",
+      "read_sections": [
+        "389-486"
+      ]
+    },
+    "S10": {
+      "url": "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/modular_pipeline.py",
+      "read_sections": [
+        "260-300"
+      ]
+    },
+    "S11": {
+      "url": "https://github.com/MiniMax-AI/MiniMax-H3/blob/199b7d0e1fd95e7b3eafa8c15eca692534142427/FL2VA/transformer/config.json",
+      "read_sections": [
+        "configuration"
+      ]
+    }
+  },
+  "toy_oracle": {
+    "path": "causal-oracle-results.json",
+    "status": "passed",
+    "scope": "independent Float64 toy equations; no H3 checkpoint, GPU, or production kernel execution",
+    "h3_checkpoint_executed": false,
+    "positive_witnesses": {
+      "last_layer_query_selection_max_abs_error": 3.552713678800501e-15,
+      "head_gather_commutation_max_abs_error": 1.7763568394002505e-15,
+      "attention_null_error_norm": 1.0,
+      "attention_null_projected_writeback_norm": 1.6211865769695318e-16,
+      "ffn_null_error_norm": 1.0,
+      "ffn_null_projected_writeback_norm": 2.267451080505838e-16,
+      "fixed_content_and_modulation_key_error": 0.0,
+      "video_qkv21_max_abs_error_after_audio_only_intervention": 0.0,
+      "context_elimination_max_abs_error": 2.220446049250313e-16,
+      "modulation_pair_selection_max_abs_error": 4.440892098500626e-16
+    },
+    "adversarial_witnesses": {
+      "removing_condition_KV_max_abs_error": 14.56700185518555,
+      "fixed_content_new_modulation_key_difference": 0.8655988135204822,
+      "audio_KV21_change": 0.4574981470579774,
+      "video_state_after_block21_change": 0.7539492924644513,
+      "video_Q_block22_change": 0.14369793613749454,
+      "new_audio_before_video_evaluation_difference": 0.0344000000000001
+    }
+  }
+}

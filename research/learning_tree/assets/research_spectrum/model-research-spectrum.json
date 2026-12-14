@@ -1,0 +1,962 @@
+{
+  "version": 1,
+  "date": "2026-12-15",
+  "scope": "Wan2.2 I2V A14B 与 H3 FL2VA 固定源码；结构、数学推导与候选研究，未执行模型 GPU 实验。",
+  "stages": [
+    {
+      "id": "encode",
+      "name": "条件编码",
+      "question": "模型实际读取编码器的哪一层？"
+    },
+    {
+      "id": "entry",
+      "name": "入口与坐标",
+      "question": "固定内容怎样和本步时间、原位置组合？"
+    },
+    {
+      "id": "attention",
+      "name": "联合读取",
+      "question": "哪条边改变了谁的读出？"
+    },
+    {
+      "id": "write",
+      "name": "残差与 FFN",
+      "question": "读出的差异有多少真正写回？"
+    },
+    {
+      "id": "loop",
+      "name": "输出与采样",
+      "question": "本次改动怎样进入下一步？"
+    },
+    {
+      "id": "decode",
+      "name": "解码与执行",
+      "question": "最后的读者需要什么，总代价在哪里？"
+    }
+  ],
+  "lifetimes": [
+    {
+      "id": "qwen-readout",
+      "object": "H3 Qwen hidden_states[50]",
+      "born": "请求准备：语言 block 49 后",
+      "readers": "context_embedder → 两个 refiner",
+      "reuse": "相同预处理、图文 token、编码器权重与数值路径的请求内",
+      "expires": "图文内容、预处理、权重或 dtype 改变",
+      "trap": "端口继续跑到 block 63；单改层数会改变末端 norm 的位置。"
+    },
+    {
+      "id": "refiner",
+      "object": "H3 入口条件精炼状态",
+      "born": "context_embedder + refiner 0、1",
+      "readers": "主干入口条件行",
+      "reuse": "固定条件与参数时可跨去噪前向复用",
+      "expires": "条件、refiner 参数或精度路径改变",
+      "trap": "复用的是进入主干之前的状态。主干条件行的时间调制与联合读取仍然动态。"
+    },
+    {
+      "id": "wan-kv",
+      "object": "Wan 各层文本 K/V",
+      "born": "text embedding 与该专家、该层 K/V 投影",
+      "readers": "当前视频 Q 的 cross-attention",
+      "reuse": "同专家、层、CFG 分支和条件，可跨步",
+      "expires": "专家、文本、权重、LoRA、量化或 dtype 改变",
+      "trap": "K/V 固定，CA 输出仍随 Q 改变；存储所有层有显存成本。"
+    },
+    {
+      "id": "coords",
+      "object": "原 token 身份、模态、位置与角色",
+      "born": "预处理和序列装配",
+      "readers": "RoPE、时间索引、路由、输出 gather/unpatchify",
+      "reuse": "几何与布局语义不变的整个请求",
+      "expires": "帧数、分辨率、prompt 长度、参考段或位置规则改变",
+      "trap": "物理地址改变时携带这些元数据；重编号会改跨模态相位。"
+    },
+    {
+      "id": "time",
+      "object": "时间嵌入、模态调制与门控",
+      "born": "当前调度值进入时间网络",
+      "readers": "各层归一化输入与写回门控",
+      "reuse": "同权重及相同时间类；固定时间表可预计算",
+      "expires": "时间类、专家、权重或调度改变",
+      "trap": "H3 条件内容固定，不代表其所查时间调制固定。"
+    },
+    {
+      "id": "residual",
+      "object": "某一步、某层的残差状态",
+      "born": "入口投影或上一层写回",
+      "readers": "本层 norm/QKV、残差旁路、FFN",
+      "reuse": "同一版本的消费者；跨层或跨步复用需要另外论证",
+      "expires": "任意上游写回或干预改变",
+      "trap": "相同层号不等于相同状态；H3 条件行也读取音画。"
+    },
+    {
+      "id": "qkv",
+      "object": "注意力用 Q/K/V（Q/K 归一化与旋转，V 保留原路径）",
+      "born": "本层动态输入和原坐标",
+      "readers": "当前 attention 和可在线使用的路由器",
+      "reuse": "本层本次前向；相同输入、调制与位置才可精确重用",
+      "expires": "残差、时间调制、权重或位置改变",
+      "trap": "先计算完整 QKV 再路由，仅节省交互，省不到已付出的投影成本。"
+    },
+    {
+      "id": "partial-softmax",
+      "object": "tile 的 max、exp-sum、加权值和",
+      "born": "当前 query 对一个 key tile 的归约",
+      "readers": "同一 query 的后续 tile 与最终归一化",
+      "reuse": "当前 query 归约过程中，可合并并及时释放",
+      "expires": "当前 query、key/value 或支持集合改变",
+      "trap": "分区 softmax 必须带回对应分母统计；V=0 的 padding 仍占分母。"
+    },
+    {
+      "id": "head-state",
+      "object": "主干顶层状态与速度",
+      "born": "最后 block 和按行输出头",
+      "readers": "目标行 gather、各模态 scheduler",
+      "reuse": "当前采样更新；历史是否保留由 solver 决定",
+      "expires": "相应读者完成且不再进入 solver history",
+      "trap": "条件行输出通常被丢弃；这些行末层 K/V 仍可能被目标读取。"
+    },
+    {
+      "id": "sampler-state",
+      "object": "视频/audio latent 与 solver 历史",
+      "born": "初始化或上一次采样写回",
+      "readers": "下一次主干入口和采样器",
+      "reuse": "沿真实采样步延续",
+      "expires": "轨迹结束、切换求解器或重新初始化",
+      "trap": "多步 solver 仅恢复 latent 不足以恢复未来；H3 两模态有各自时间网格。"
+    },
+    {
+      "id": "decode-state",
+      "object": "VAE 时间 cache、tile 与混合边界",
+      "born": "最终 latent 解码",
+      "readers": "后续 causal chunk 或重叠 tile 混合",
+      "reuse": "只在该 decoder、该序列与边界语义内",
+      "expires": "视频结束、cache reset、tile/窗口或权重改变",
+      "trap": "H3 36 层 ViT decoder 的块内全局读取，与 Wan causal convolution 的缓存范围不同。"
+    },
+    {
+      "id": "observation",
+      "object": "探针、响应基与校准统计",
+      "born": "离线校准或当前在线探针",
+      "readers": "候选路由、恢复器和事后分析",
+      "reuse": "由来源、层/步/专家、几何和模型版本确定",
+      "expires": "这些身份改变或在线漂移越过验收范围",
+      "trap": "Dense 真值与最终视频只能事后评分；在线策略不能提前读取。"
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "S01",
+      "title": "只执行条件读出所依赖的编码前缀",
+      "stage": "encode",
+      "models": [
+        "H3"
+      ],
+      "kind": "exact",
+      "legacy": "07B",
+      "premise": "固定端口读取 Qwen hidden_states[50]，即语言 block 49 后的状态，却执行完整 64 层。",
+      "reads": "预处理后的图文序列、位置、DeepStack 注入与编码器参数。",
+      "writes": "与原端口完全同位置的 pre-final-norm 条件状态。",
+      "lifetime": "请求准备阶段；可与多个 seed 共享固定条件缓存。",
+      "action": "在真实读出边界终止编码；仅保留需要的 hidden state，避免保留完整 hidden_states 元组。",
+      "equivalence": "须保留 block 49 后的原始张量；直接把 num_hidden_layers 改为 50 可能使 final norm 提前，改变读出。有限精度另验。",
+      "discriminating": "逐元素比较原 hidden_states[50] 与前缀执行结果；测含编码的冷启动墙钟及峰值。",
+      "cost": "主要影响请求准备，不减少每步 50 层主干；长视频去噪占比大时收益被摊薄。",
+      "evidence": "固定源码推出的依赖剪枝，未测 H3 性能。",
+      "status": "工程对照",
+      "literature": [
+        "partial-evaluation"
+      ],
+      "related": [
+        "S02",
+        "S24"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/encoders.py"
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "缓存固定条件的入口计算",
+      "stage": "encode",
+      "models": [
+        "H3",
+        "Wan"
+      ],
+      "kind": "exact",
+      "legacy": "R01；05G",
+      "premise": "H3 context_embedder 与两个 refiner 只读固定条件；目标 latent 在主干入口前才加入。",
+      "reads": "prompt embeddings、固定 refiner 参数、有效 token 和 dtype。",
+      "writes": "5376 维 refined context；固定关键帧/参考媒体的输入投影。",
+      "lifetime": "从首次构造到条件或参数改变；可跨去噪前向。",
+      "action": "把固定入口路径提升到循环外，缓存精炼结果；原始条件编码已在请求外层的部分保持原计数。",
+      "equivalence": "主干时间调制仍按当前时间执行；第 0 层 Q/K/V 不能仅凭内容固定而跨步复用。",
+      "discriminating": "分别核对 refiner 出口、block 0 调制输入和主干输出，区分缓存边界是否越过动态时间读取。",
+      "cost": "缓存 N_c×5376；节省随调用次数增长，需计入 offload/搬运与构造成本。",
+      "evidence": "源码依赖已确认；原生数值/墙钟待测。",
+      "status": "工程对照",
+      "literature": [
+        "partial-evaluation"
+      ],
+      "related": [
+        "S01",
+        "S03",
+        "S04"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "按真实读者区分固定 K/V 与动态条件状态",
+      "stage": "entry",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "R02",
+      "premise": "Wan CA 的文字 K/V 不读取视频；H3 第一次 joint attention 后的条件状态已经读取目标音画。",
+      "reads": "专家、层、条件、动态 Q，以及 H3 各层条件残差。",
+      "writes": "Wan 精确 K/V 缓存；H3 候选为固定入口加动态条件增量。",
+      "lifetime": "Wan 可跨步；H3 主干条件增量只在当前前向内产生，下一步从固定入口重建。",
+      "action": "将 H3 条件拆成固定底座与本步收到的消息，观察消息的写回秩、变化及对后续音画的影响。 只在原条件行与原位置上恢复被读取状态，检查输入—输出降阶是否比隐藏态PCA更有效。",
+      "equivalence": "Wan K/V 缓存可严格成立；H3 动态消息压缩需要误差模型，不能直接套文本 KV cache。",
+      "discriminating": "固定目标 latent，分别冻结条件入口、block 1 后条件和完整条件轨迹，比较后续视频/音频响应。",
+      "cost": "只压条件行可能覆盖较小算量；若同时避免这些行的 Q/O/FFN，收益取决于条件长度和 kernel。",
+      "evidence": "生命周期分界为源码事实；动态消息低维是待测假说。",
+      "status": "观察优先",
+      "literature": [
+        "tgate",
+        "flashomni"
+      ],
+      "related": [
+        "S02",
+        "S09",
+        "S18"
+      ],
+      "sources": [
+        "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py",
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "按唯一时间类计算调制",
+      "stage": "entry",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "exact",
+      "legacy": "R03",
+      "premise": "相同时间类共享时间网络结果。H3每层AdaLN线性层2688→96768，50层约13.0B权重，只读取少量不同时间。",
+      "reads": "完整 timestep 表、模态标签、专家及每层参数。",
+      "writes": "按时间/模态类索引读取的 shift、scale、gate。",
+      "lifetime": "时间表固定可预计算；变化后按对应键失效。",
+      "action": "对固定schedule按实际(t,modality)配对批处理控制投影，再按行广播；每层每配对六组BF16向量64,512字节，50层3.23MB。",
+      "equivalence": "必须保留实际 token 时间类。H3 文本随视频时间，关键帧使用 max(t_video, noise_aug)。",
+      "discriminating": "构造一类、两类和逐行不同时间三种输入，核对各行调制；profile 实际 backend。",
+      "cost": "H3需比较少批量控制权重读取与预计算表容量，保留FP32 SiLU→BF16线性顺序；Wan unique-time优化已见固定LightX2V，不重复计收益。",
+      "evidence": "源码级等价机会；历史 R03 已记录。",
+      "status": "工程对照",
+      "literature": [
+        "teacache"
+      ],
+      "related": [
+        "S02",
+        "S05",
+        "S17"
+      ],
+      "sources": [
+        "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py",
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/before_denoise.py"
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "在入口紧凑坐标上折叠投影",
+      "stage": "entry",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "exact",
+      "legacy": "R04、R10",
+      "premise": "入口每个 patch 的源维数远小于残差宽度；线性 patch 投影后，norm 的标量统计可在紧凑坐标计算。",
+      "reads": "原 patch 坐标、固定条件、入口矩阵、norm 统计与当前调制。",
+      "writes": "与原入口对应的 Q/K/V；残差旁路按真实需求展开。",
+      "lifetime": "只对已证明的入口子空间和固定参数成立；后续非线性会生成新方向。",
+      "action": "Wan 延用 R10 的二次型 LN；H3 分模态检查 96/32 维输入经 RMSNorm 和调制的紧凑表达。",
+      "equivalence": "源维数界不意味着后续层维数仍小；折叠与原生 BF16/QDQ 的舍入顺序需分别验收。",
+      "discriminating": "先比较真实 block 0 各中间张量；再检查净节省是否覆盖预折叠和 residual 物化成本。",
+      "cost": "原 R10 首层 QKV 主 MAC 局部减量大，但全 Wan 主干覆盖约 0.3%；不作为整体主线。",
+      "evidence": "Wan 已有 FP64 合成代数验证；H3 是有条件推广。",
+      "status": "低优先候选",
+      "literature": [
+        "partial-evaluation",
+        "slicegpt"
+      ],
+      "related": [
+        "S04",
+        "S14"
+      ],
+      "sources": [
+        "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/03_INFORMATION_DEPENDENCY.md"
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "保持逻辑位置地改变执行布局",
+      "stage": "entry",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "exact",
+      "legacy": "05F",
+      "premise": "4³、每声道 64、文本 64 是候选分块；原编码、位置和角色由模型定义。",
+      "reads": "原 token 身份、t/h/w、模态、左右声道、时间索引、有效掩码。",
+      "writes": "硬件友好的物理排列及其逆置换。",
+      "lifetime": "布局计划可在固定几何请求内复用。",
+      "action": "将逻辑块到 kernel tile 的映射单独编译；重排携带原 RoPE 坐标，输出逆置换。",
+      "equivalence": "同时搬移 Q/K/V、对应关系、mask、gate 和读出索引；新增硬件 padding 排除于 softmax。原模型已有 padding 行及掩码语义保持原样。",
+      "discriminating": "检查 L/R 未对齐、非整块视频、不同 prefix 长度和重叠 tile 去重，比较原 token 的逐行输出。",
+      "cost": "计入 gather/scatter、额外 padding、访存和通信；理论非零块数量不等于已执行 tile。",
+      "evidence": "置换等变为代数事实；既有合成边界例已验证。",
+      "status": "共同基础",
+      "literature": [
+        "svg",
+        "flashomni",
+        "tasc"
+      ],
+      "related": [
+        "S07",
+        "S10",
+        "S24"
+      ],
+      "sources": [
+        "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/05F_H3_NATIVE_GEOMETRY_AND_LAYOUT.md"
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "让路由摘要识别 RoPE 相位分散",
+      "stage": "attention",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "05C、05D、05F",
+      "premise": "旋转后均值会因块内相位相消变小；均值 logit 也不能确定 exp-sum 或最终写回。",
+      "reads": "当前已旋转 Q/K、原坐标频率、块内离散程度与少量样本。",
+      "writes": "块重要性估计、候选支持和误差提示；保留逐 token 精算。",
+      "lifetime": "当前层/步；固定几何统计可预备，动态内容摘要需更新。",
+      "action": "比较中心相位对齐、多相位摘要和小样本估计；将遗漏的相位分散写入选择误差。",
+      "equivalence": "取消旋转求平均再旋回中心仅是代理；不能恢复块内所有相对相位，也不保证高 logit 召回。",
+      "discriminating": "用同内容不同位置及相位抵消反例检查漏选；在相同路由开销下比较真实输出和跨模态响应。",
+      "cost": "摘要阶数、采样行数和候选数计入 router 成本；路由若依赖完整 QKV，不能追溯省掉投影。",
+      "evidence": "池化反例已成立；新摘要的收益未测。",
+      "status": "拥挤候选",
+      "literature": [
+        "vsa",
+        "sla2",
+        "quasar"
+      ],
+      "related": [
+        "S06",
+        "S08",
+        "S09"
+      ],
+      "sources": [
+        "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/05G_H3_EXECUTION_MECHANISM_REVIEW.md"
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "在共同分母中保留遗漏区域贡献",
+      "stage": "attention",
+      "models": [
+        "H3",
+        "Wan"
+      ],
+      "kind": "hypothesis",
+      "legacy": "05D、05E",
+      "premise": "保留跨模态 logits 仍会因删除 VV 改变跨模态概率份额；输出为 sum(U_m)/sum(Z_m)。",
+      "reads": "当前 query、选中块及未选中区域的统计或模型化摘要。",
+      "writes": "带共同归一化的近似 attention 输出。",
+      "lifetime": "当前 query 的归约；摘要跨步复用另行论证。",
+      "action": "把已有分区质量与尾部恢复作为基线，再分析它对 H3 音画响应的误差。",
+      "equivalence": "精确 Z/U 合并是恒等式；低成本估计它们是近似，不能由恒等式推出免费计算。",
+      "discriminating": "分开消融质量误差、值内容误差、写回误差与同步误差。",
+      "cost": "当前代表 query 或尾部 K/V 统计必须计入；与 kernel online softmax 融合。",
+      "evidence": "已有多个直接文献近邻，单独提出分母恢复不足以构成新机制。",
+      "status": "必备对照",
+      "literature": [
+        "sla2",
+        "frame-attention",
+        "quasar"
+      ],
+      "related": [
+        "S07",
+        "S09",
+        "S11"
+      ],
+      "sources": [
+        "https://arxiv.org/html/2612.16349v1"
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "保持跨层音画通信的响应",
+      "stage": "attention",
+      "models": [
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "05D；07B",
+      "premise": "音频可直接改变视频，也可先改变条件行，再由后一层传给视频；局部边权无法完整描述这些路径。",
+      "reads": "层/步/原 token 身份、模态间有限干预、写回后缀响应及当前可用代理。",
+      "writes": "按源模态与目标读出分配的稀疏支持或轻量修正。",
+      "lifetime": "响应基绑定层、阶段、几何和输出任务；在线只用已产生的信息。",
+      "action": "从音画输出反向取依赖闭包，测视频←音频、音频←视频及条件中继的有限响应；以响应保持约束选择块。",
+      "equivalence": "依赖图中的零边可严格判定；近似 Jacobian 或有限响应只在声明的扰动范围支持功能稳定。",
+      "discriminating": "等预算比较块权重、局部输出 MSE、gW_O 写回误差和跨模态响应目标；观察真实音画同步及语义跟随。",
+      "cost": "局部probe需packed-query执行；后缀作用另由离线低秩响应基预测，计入存储/应用/刷新。其低秩性与有效性仍是未决环节。",
+      "evidence": "结构支持的主研究假说；创新性和效果均待验证。",
+      "status": "主研究候选",
+      "literature": [
+        "flashomni",
+        "diffract",
+        "allot",
+        "physics"
+      ],
+      "related": [
+        "S03",
+        "S08",
+        "S11",
+        "S12",
+        "S16",
+        "S22"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "按原媒体时间约束细粒度支持",
+      "stage": "attention",
+      "models": [
+        "H3",
+        "Wan"
+      ],
+      "kind": "hypothesis",
+      "legacy": "05F；05G",
+      "premise": "H3 音频 40 Hz latent、视频压缩时间及左右声道位置各有原定义；相同 64 行块覆盖的媒体跨度不同。",
+      "reads": "原媒体时间、VAE 感受野/分块映射、当前层支持集合。",
+      "writes": "带时间覆盖与邻接约束的支持，而非重编号后的相邻地址。",
+      "lifetime": "几何固定可预计算覆盖；内容驱动支持随层/步更新。",
+      "action": "比较单点 Top-k 与覆盖连续时间邻域的选择，观察边界跳变、跨声道差分及事件同步。",
+      "equivalence": "连续时间覆盖是待检验的稳定性约束；它不要求所有媒体时间边都保留，也不改变原 RoPE。",
+      "discriminating": "固定计算密度，只改变支持随媒体时间/采样步的跳变；检查短事件遗漏与长程对应。",
+      "cost": "halo、重叠块和强制配对增加执行域；去重后按真实 tile 数计费。",
+      "evidence": "原时间映射为源码事实；最优连续性约束为假说。",
+      "status": "主研究子问题",
+      "literature": [
+        "stripeattn",
+        "frame-attention"
+      ],
+      "related": [
+        "S06",
+        "S09",
+        "S21"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/before_denoise.py"
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "在输出投影后的空间衡量注意力误差",
+      "stage": "write",
+      "models": [
+        "H3",
+        "Wan"
+      ],
+      "kind": "hypothesis",
+      "legacy": "05D；07B",
+      "premise": "H3 7168 维多头输出经 W_O 写回 5376 维；ker(W_O) 至少有 1792 维。",
+      "reads": "实际多头输出误差、该层 W_O 和当前门控。",
+      "writes": "残差误差 g⊙W_O δo，以及其后续音画读出。",
+      "lifetime": "给定层参数与当前 gate；跨层/步需重新绑定。",
+      "action": "允许各头出现能在写回时抵消的误差；联合分配头与块预算，重建写回所需方向。",
+      "equivalence": "误差落入 ker(W_O) 时，在实数及其余条件相同时写回严格不变；核的维数不等于可删计算比例。",
+      "discriminating": "同样稀疏度下区分逐头 MSE、残差 MSE 和终局响应；测跨头误差的相关与抵消。",
+      "cost": "行空间投影本身不会消除每头 softmax；必须给出可执行廉价近似，且不物化巨大响应矩阵。",
+      "evidence": "核维数为严格线性代数；ReSS已有W_O Gram与删块集合恢复，跨头抵消也有公开讨论。H3因果响应构造仍待验证。",
+      "status": "主研究子问题",
+      "literature": [
+        "stem",
+        "oval",
+        "xsp",
+        "flashomni",
+        "ress"
+      ],
+      "related": [
+        "S08",
+        "S09",
+        "S12",
+        "S14"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "把 FFN 增量接到后续通信",
+      "stage": "write",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "R04、R06、R08；FFNDS",
+      "premise": "FFN 当层逐行写回，经下一层 K/V 可改变其他位置；H3 还可由此影响另一模态。H3 14336→5376 下投影具有非平凡核。",
+      "reads": "当前位置锚点、当前输入、门控、在线原生探针及下一读取边界。",
+      "writes": "FFN 残差增量与后续 Q/K/V 的变化。",
+      "lifetime": "同专家、同层、同 token 的有效锚点；更新后按状态版本记录。",
+      "action": "在既有 FFNDS 中增加下一层通信响应读出，检查局部修复是否保持共同运动和音画对应。",
+      "equivalence": "保持 FFN 原生输出是充分条件；只匹配局部 MSE 或少数探针不构成终局保证。",
+      "discriminating": "同64点预算比较输出拟合与后续通信响应拟合，保留完整视频和同步音轨；分清局部与跨层补偿。",
+      "cost": "探针、恢复、缓存读写、W2 写回与 norm/gate 全部计入；沿已有可复现资产比较。",
+      "evidence": "Wan 已有历史成片基线；本轮 H3/通信目标尚未运行。",
+      "status": "连接 FFNDS",
+      "literature": [
+        "chipmunk",
+        "icc",
+        "diffract"
+      ],
+      "related": [
+        "S09",
+        "S11",
+        "S13",
+        "S18"
+      ],
+      "sources": [
+        "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/agent_protocol/CURRENT_CONTEXT_PACKET.md"
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "联合检查量化与稀疏的误差方向",
+      "stage": "write",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "FFNDS 量化支线",
+      "premise": "量化可改变 Q/K 排名、门控及写回误差，稀疏也改变激活分布；两种误差一般相关。",
+      "reads": "实际 scale/group、当前激活、路由边界、量化误差与稀疏误差。",
+      "writes": "联合精度/稀疏方案和对应残差、同步误差。",
+      "lifetime": "分组、权重版本、校准分布与输入阶段共同绑定。",
+      "action": "按共同写回目标分配精度；先区分路由误选与已选边算术误差，再研究补偿。",
+      "equivalence": "改变 matmul 或归约顺序只支持实数等价；低精度验收须跟随真实 cast/QDQ 边界。",
+      "discriminating": "同样预算做 dense、quant-only、sparse-only、joint 四臂，估计非加性交互及末端响应。",
+      "cost": "保高精模块、低秩旁路、scale 读写、packing 和目标 GPU 算力均计入。",
+      "evidence": "已有相关量化方法；H3 联合构造是候选。",
+      "status": "组合研究",
+      "literature": [
+        "svdquant",
+        "sageattention"
+      ],
+      "related": [
+        "S07",
+        "S11",
+        "S12",
+        "S24"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2411.05007"
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "区分残差表示差异与可观察差异",
+      "stage": "write",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "06C；R08",
+      "premise": "Wan 标准 LN 残差栈对每行常量平移有精确不变结构；H3 的 RMSNorm 不具备同一个平移不变性。",
+      "reads": "具体 norm、残差边界、门控及最后输出头。",
+      "writes": "真正到达输出的扰动分量，而非仅看残差范数。",
+      "lifetime": "只在声明的标准算子、精度、条件和干预边界成立。",
+      "action": "为压缩目标建立算子实际读出的度量，识别无效方向与高敏感方向；连接写回商空间。",
+      "equivalence": "不能把 Wan 的 LN 平移结论搬到 H3 RMSNorm，或移到非均匀 gate 之前。",
+      "discriminating": "固定干预范数，比较常量方向、输出投影核方向和有效写回方向的后缀响应。",
+      "cost": "显式完整 Jacobian 只用于小型理论例；真实模型用有限方向或 VJP/JVP。",
+      "evidence": "已有合成数学例；真实方向谱与稳定范围待观测。",
+      "status": "解释与度量",
+      "literature": [
+        "slicegpt",
+        "balanced-reduction"
+      ],
+      "related": [
+        "S05",
+        "S11",
+        "S23"
+      ],
+      "sources": [
+        "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/06C_FFN_INTERVENTIONS.md"
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "按输出目标剪去末层无读者计算",
+      "stage": "loop",
+      "models": [
+        "H3"
+      ],
+      "kind": "exact",
+      "legacy": "07B",
+      "premise": "固定transformer返回目标与参考速度，pipeline的scheduler只消费生成目标。末层条件输出无后续读者，但其K/V仍供目标读取。",
+      "reads": "末层全部 K/V、被请求的目标 Q 与最终输出索引。",
+      "writes": "目标行的 attention、FFN 和速度。",
+      "lifetime": "末层消费者结束即释放；任务输出集合决定需要的依赖闭包。",
+      "action": "末层省去条件 Q/attention 输出/FFN；输出头先 gather 再投影。仅请求视频且处于最终一次去噪时，可进一步省掉末次音频输出、写回与解码。",
+      "equivalence": "早先音频仍会影响未来视频；删条件 K/V 或提前多层删条件状态会改变目标。保持运算的数学结果，kernel 数值另验。 裁剪保持该pipeline的目标结果；通用transformer API返回语义需通过明确内部接口处理。",
+      "discriminating": "比较末层 target 速度和最终音画，负例删除条件 K/V 应产生差异。",
+      "cost": "单末层覆盖有限，但可作为理解依赖边界的精确对照；目标行较少时更有价值。",
+      "evidence": "依赖图直接推出；尚未做真实 H3 kernel/速度验证。",
+      "status": "工程对照",
+      "literature": [
+        "partial-evaluation",
+        "flashomni"
+      ],
+      "related": [
+        "S01",
+        "S09",
+        "S20",
+        "S21"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "在联合采样状态中传播误差",
+      "stage": "loop",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "R07、R08；02",
+      "premise": "每次预测通过 scheduler 改变下一次 latent；多步 solver 还保留历史。H3 音画由同一旧成对状态预测，再各自更新。",
+      "reads": "双模态 latent、真实 sigma/time 网格、速度和 solver history。",
+      "writes": "完整下一状态及最终音画变化。",
+      "lifetime": "跨采样步；视频帧时间与该时间轴分开。",
+      "action": "以增广状态写线性化传播；研究同预算误差在早/晚步、两模态和 solver history 中的不同放大。",
+      "equivalence": "一阶传播是局部近似；固定步长大小不能单独判断重要性。H3 t=1−sigma 的约定需保持。",
+      "discriminating": "只恢复 latent 与同时恢复 solver history 两种干预对照；比较局部速度误差及真实后缀差异。",
+      "cost": "后缀复算只作校准和解释；在线预算使用可用代理，不能读取未来真值。",
+      "evidence": "状态方程为机制重建；最终误差估计及预算效果待测。",
+      "status": "主研究支撑",
+      "literature": [
+        "allot",
+        "taylorseer",
+        "align-steps"
+      ],
+      "related": [
+        "S09",
+        "S17",
+        "S19",
+        "S23"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/schedulers/scheduling_minimax_h3.py"
+      ]
+    },
+    {
+      "id": "S17",
+      "title": "按专家与 CFG 的真实分叉复用",
+      "stage": "loop",
+      "models": [
+        "Wan"
+      ],
+      "kind": "exact",
+      "legacy": "R01、R02、R09",
+      "premise": "同一步 Wan 两个 CFG 分支在第 0 层首次 CA 前有相同视频路径；跨专家则参数改变。",
+      "reads": "同 latent、同图像、时间、位置和专家；两份不同文本。",
+      "writes": "共享入口与首层 SA，随后分开的正负条件轨迹。",
+      "lifetime": "当前 CFG 配对；专家切换时所有参数相关缓存重新绑定。",
+      "action": "在首次文本 CA 前共享计算；研究切专家时保留哪些数据资产、重建哪些参数相关表示。",
+      "equivalence": "依赖首 SA 不读取文本的 Wan 结构；H3 第一次 joint attention 已读条件，边界不同。四步无显式 CFG 路径无此收益。",
+      "discriminating": "比较两路首 CA 前张量，改变负提示仍应相同；跨专家应触发失效。",
+      "cost": "首层 CA/FFN 与后续39层仍分别执行；只共享前缀的收益不能按半个模型计算。",
+      "evidence": "源码结构等价；部署现有优化需 profile 去重。",
+      "status": "工程对照",
+      "literature": [
+        "fastercache"
+      ],
+      "related": [
+        "S03",
+        "S04",
+        "S16"
+      ],
+      "sources": [
+        "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/image2video.py"
+      ]
+    },
+    {
+      "id": "S18",
+      "title": "让缓存保存后续实际需要的状态",
+      "stage": "loop",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "R04、R08；FFNDS",
+      "premise": "跨步 latent 延续，隐藏状态按前向重建；完整大激活缓存常受带宽和容量限制。",
+      "reads": "缓存消费者、可恢复坐标、锚点、当前真实观测及原位置身份。",
+      "writes": "紧凑状态、残差基或读出所需统计。",
+      "lifetime": "显式记录构建、命中、刷新、失效及专家分时槽。",
+      "action": "按下游读者选择缓存对象；比较原激活、写回量、solver 输入和可解码坐标。",
+      "equivalence": "压缩充分性必须面对所有声明消费者；只恢复若干 probe 不足以证明完整状态充分。",
+      "discriminating": "同峰值显存/带宽预算比较状态表示，并分别报告构建与命中延迟。",
+      "cost": "历史张量容量、读写流量、解码和重算成本共同决定收益。",
+      "evidence": "FFNDS 已有缓存基线；新状态表示为候选。",
+      "status": "连接 FFNDS",
+      "literature": [
+        "chipmunk",
+        "taylorseer",
+        "flashomni"
+      ],
+      "related": [
+        "S03",
+        "S12",
+        "S16",
+        "S24"
+      ],
+      "sources": [
+        "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/agent_protocol/CURRENT_CONTEXT_PACKET.md"
+      ]
+    },
+    {
+      "id": "S19",
+      "title": "联合比较调用次数与每次计算预算",
+      "stage": "loop",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "R05、R07",
+      "premise": "减少 NFE、降低每步算量和改变 token 域影响不同误差；固定四步中每个调用代价占比高。",
+      "reads": "真实调用表、阶段误差、质量约束和实测成本模型。",
+      "writes": "采样网格与层/步/模态预算。",
+      "lifetime": "绑定 checkpoint、guidance、solver 和输出规格。",
+      "action": "把少步蒸馏、缓存、稀疏及动态分辨率放在相同端到端预算下比较。",
+      "equivalence": "参数 num_inference_steps 不总等于实际 forward 次数；H3 sigma 网格含端点且可去重。",
+      "discriminating": "逐次记录实际模型调用与有效步长；匹配端到端延迟而非单一稀疏率。",
+      "cost": "校准、冷启动、求解器、编码解码和写出边界统一。",
+      "evidence": "已有强邻近方法；本研究需要 H3 双时间与通信约束才能形成具体差异。",
+      "status": "总预算对照",
+      "literature": [
+        "align-steps",
+        "tasc",
+        "allot"
+      ],
+      "related": [
+        "S16",
+        "S22",
+        "S24"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/schedulers/scheduling_minimax_h3.py"
+      ]
+    },
+    {
+      "id": "S20",
+      "title": "把视频解码器纳入压缩与误差目标",
+      "stage": "decode",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "R05；07A、07B",
+      "premise": "H3 终局还有 36 层 ViT decoder；Wan 为 causal CNN/空间注意力 VAE。最终 latent 误差经不同算子传播。",
+      "reads": "最终 latent、解码 tile/chunk、register token、原位置和混合边界。",
+      "writes": "RGB 像素及时间连续性。",
+      "lifetime": "生成末端；解码 cache 只在对应 chunk 范围有效。",
+      "action": "测 decoder 占比和敏感方向；比较解码器注意力稀疏、表示重设计与主干压缩的互补性。",
+      "equivalence": "H3 decoder 块内全局 attention 使局部 latent 改动影响整块；tile 重叠不自动提供完全等价。",
+      "discriminating": "分开测 tile 内影响、tile 接缝和整片；主干不变时单独干预 decoder。",
+      "cost": "按真实 tile 调用次数累计36层工作；主干加速而 decoder 耗时不变时，解码占比升高。",
+      "evidence": "decoder 结构已核；具体压缩方式与质量待测。",
+      "status": "独立高覆盖分支",
+      "literature": [
+        "ltx-video",
+        "grace"
+      ],
+      "related": [
+        "S15",
+        "S19",
+        "S24"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3.py",
+        "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/vae2_1.py"
+      ]
+    },
+    {
+      "id": "S21",
+      "title": "沿左右声道解码检查同步损失",
+      "stage": "decode",
+      "models": [
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "05F；07B",
+      "premise": "H3 两声道在主干中联合交互，音频 VAE 用同一 mono decoder 分别解码；视频末端也独立解码。",
+      "reads": "左右 latent、40 Hz 到 32 kHz 映射、最终媒体对齐。",
+      "writes": "双声道 waveform 与对应视频帧。",
+      "lifetime": "终局；目标音画缺失时可按输出依赖关闭对应最后读者。",
+      "action": "将共同/差分声道扰动与事件时间扰动分开，观察声像、瞬态及音画相对时序。",
+      "equivalence": "latent 的共同/差分只是干预坐标，不能假设非线性 VAE 把它原样变成 waveform mid/side。",
+      "discriminating": "保持单模态质量近似时，仍独立量化 L/R 差分、鸣笛起止与画面事件偏差；保留完整音画供审看。",
+      "cost": "音频解码与同步评估单列；按同一请求输出规格比较。",
+      "evidence": "结构为源码事实；跨模态损伤应通过原生配对验证。",
+      "status": "核心验收维度",
+      "literature": [
+        "fast-h3",
+        "frame-attention"
+      ],
+      "related": [
+        "S09",
+        "S10",
+        "S20"
+      ],
+      "sources": [
+        "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3_audio.py"
+      ]
+    },
+    {
+      "id": "S22",
+      "title": "训练模型适应受限通信图",
+      "stage": "loop",
+      "models": [
+        "H3",
+        "Wan"
+      ],
+      "kind": "trainable",
+      "legacy": "05D；训练式稀疏支线",
+      "premise": "训练可改变 Q/K、V、W_O、FFN 和门控对信息的分工；仅训练 router 的自由度较小。",
+      "reads": "固定几何下的教师输出、模态扰动对与 student 真实轨迹。",
+      "writes": "适配稀疏图的参数或轻量路由/修正器。",
+      "lifetime": "训练后绑定实际后端与稀疏机制；不能随意切 dense 当作同函数。",
+      "action": "区分冻结 backbone 的 router 校准、LoRA、完整稀疏微调与少步蒸馏；加双向条件响应约束。",
+      "equivalence": "训练可能改变近似的目标函数及生成分布；保持接口与位置不等于保持原权重函数。",
+      "discriminating": "同数据/训练预算下比较输出蒸馏与响应蒸馏；共同在 student 轨迹评测，检查音画同步和布局迁移。",
+      "cost": "训练数据、教师调用、额外参数与推理修正成本分别报告。",
+      "evidence": "Frame Attention/FastH3 等已有训练先例；响应约束的额外价值待测。",
+      "status": "主研究可训练分支",
+      "literature": [
+        "frame-attention",
+        "fast-h3",
+        "vsa",
+        "sla2"
+      ],
+      "related": [
+        "S09",
+        "S11",
+        "S19"
+      ],
+      "sources": [
+        "https://arxiv.org/html/2612.16349v1"
+      ]
+    },
+    {
+      "id": "S23",
+      "title": "用因果干预决定观测预算",
+      "stage": "decode",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "R06、R08；FFNmotion",
+      "premise": "显著注意力图、低秩统计和大激活均未直接给出因果作用；下游补偿可能改变排序。",
+      "reads": "同一生成记录中的输入、层边界、有限干预和真实后缀。",
+      "writes": "模态/头/FFN/层/采样步之间可比较的作用证据。",
+      "lifetime": "观察记录绑定输入、模型、原坐标及干预时刻；离线证据和在线信号分开。",
+      "action": "共同记录局部算子误差、下一读取点、速度、latent 与完整音画；探针按能区分解释的位置安排。",
+      "equivalence": "图上可达只证明存在可能路径；零干预效应需注明输入、幅度与补偿范围。",
+      "discriminating": "配对置换/替换、单边与联合干预，区分直接作用、中继作用和补偿；避免只画热力图。",
+      "cost": "保持分层采样的最小充分记录，及时释放大激活；昂贵完整后缀只用于决定性样本。",
+      "evidence": "解释性迁移的实验方法；H3 语义层功能仍待真实观察。",
+      "status": "共同观测基础",
+      "literature": [
+        "physics",
+        "diffract",
+        "balanced-reduction"
+      ],
+      "related": [
+        "S09",
+        "S12",
+        "S14",
+        "S16"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2606.15796",
+        "https://arxiv.org/abs/2609.23658"
+      ]
+    },
+    {
+      "id": "S24",
+      "title": "按整片临界路径核算收益",
+      "stage": "decode",
+      "models": [
+        "Wan",
+        "H3"
+      ],
+      "kind": "hypothesis",
+      "legacy": "全研究树",
+      "premise": "每个候选只覆盖部分计算，预计算、路由、重排、恢复和传输会消耗节省。",
+      "reads": "实际 kernel、tile、QKV/FFN/decoder 时间、峰值、缓存命中与通信。",
+      "writes": "可比较的端到端预算和研究排序。",
+      "lifetime": "绑定设备、版本、形状、batch、步数与计时边界。",
+      "action": "用 measured stage shares 与新增开销估计端到端上限，再安排真正的同预算对照。",
+      "equivalence": "MAC 减量、单 kernel 加速、整个 attention 和整片墙钟分别记录，组合方法不重复计算同一节省。",
+      "discriminating": "先隔离一个机制，再在同一完整音画请求中验证累计收益；冷启动与热重复分别计时。",
+      "cost": "T_total = 编码 + 各次主干/路由/重排/恢复 + sampler + 解码 + 搬运/写出。",
+      "evidence": "性能方法论与已有系统工作；本轮没有新的 GPU 测速。",
+      "status": "总验收基础",
+      "literature": [
+        "tasc",
+        "flashomni",
+        "svdquant"
+      ],
+      "related": [
+        "S01",
+        "S06",
+        "S13",
+        "S18",
+        "S20"
+      ],
+      "sources": [
+        "https://arxiv.org/html/2509.25401v1"
+      ]
+    }
+  ]
+}

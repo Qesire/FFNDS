@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "seed": 20261215,
+  "dtype": "float64",
+  "numpy_version": "2.3.5",
+  "absolute_tolerance": 1e-11,
+  "evidence_type": "executed_synthetic_cpu_algebra_witnesses",
+  "source_sha256": "a669d6663d88bbff0861d1fd10f12322c9bd35f82c1e0a7bc3adce4073606152",
+  "all_passed": true,
+  "witness_count": 3,
+  "witnesses": [
+    {
+      "id": "wide_projection_quotient",
+      "opportunities": [
+        "S11",
+        "S14"
+      ],
+      "object": "synthetic 6x8 full-row-rank linear projection and fixed gate",
+      "claim": "A kernel error leaves gated writeback unchanged; raw error norm need not rank writeback error.",
+      "shape": [
+        6,
+        8
+      ],
+      "rank": 6,
+      "nullity": 2,
+      "smallest_nonzero_singular_value": 0.37029647015882344,
+      "positive": {
+        "max_abs_writeback_difference": 7.549516567451064e-15,
+        "large_raw_error_norm": 10.0,
+        "large_projected_error_norm": 1.0667415598307248e-14
+      },
+      "negative_control": {
+        "small_raw_error_norm": 0.1,
+        "small_projected_error_norm": 0.3473783839026392
+      },
+      "ranking_reversed": true,
+      "passed": true,
+      "scope": "Dimension-ratio analogy only. No H3 singular values, sparsity-achievable error directions, or useful speedup are measured. Fixed gate is after W."
+    },
+    {
+      "id": "target_query_dependency_cut",
+      "opportunities": [
+        "S15"
+      ],
+      "object": "synthetic two-head bidirectional dense attention, fixed toy coordinates, row-local suffix",
+      "claim": "Computing target Q rows against all K/V preserves target outputs when no further token mixing reads omitted query outputs.",
+      "shape": {
+        "heads": 2,
+        "tokens": 9,
+        "head_dim": 4,
+        "target_tokens": 5
+      },
+      "positive": {
+        "max_abs_attention_difference": 0.0,
+        "max_abs_after_row_local_suffix": 0.0
+      },
+      "negative_control": {
+        "change": "delete condition K/V rows",
+        "max_abs_attention_difference": 1.6872141718543572,
+        "max_abs_after_row_local_suffix": 0.3957173016660213
+      },
+      "passed": true,
+      "scope": "No native H3 kernel or model weights. Toy rotary layout is explicitly not H3 RoPE. Early-layer condition outputs may have future readers; this test does not justify their deletion. Audio-velocity deletion is valid only at final sampling update for a video-only task."
+    },
+    {
+      "id": "multistep_state_is_more_than_latent",
+      "opportunities": [
+        "S16"
+      ],
+      "object": "synthetic Float64 Adams–Bashforth 2 update",
+      "claim": "A multistep integrator can require history in addition to latent/time for exact continuation.",
+      "positive": {
+        "max_abs_complete_state_replay_difference": 0.0,
+        "max_abs_predicted_history_effect_error": 2.7755575615628914e-17
+      },
+      "negative_control": {
+        "same_latent_and_current_prediction": true,
+        "different_previous_prediction": true,
+        "max_abs_next_state_difference": 0.030000000000000027,
+        "next_a": [
+          1.02606762020498,
+          -1.8308417469058078,
+          0.4655471641155552
+        ],
+        "next_b": [
+          1.00606762020498,
+          -1.8008417469058078,
+          0.4555471641155552
+        ]
+      },
+      "passed": true,
+      "scope": "AB2 is a simple independent state-dependence witness, not an implementation or numerical validation of Wan UniPC/DPM++ or H3. Current model evaluation held fixed."
+    }
+  ],
+  "not_claimed": [
+    "GPU execution",
+    "original H3/Wan weights",
+    "native-kernel parity",
+    "native scheduler parity",
+    "quality preservation",
+    "performance speedup",
+    "a percentage of removable model computation"
+  ]
+}

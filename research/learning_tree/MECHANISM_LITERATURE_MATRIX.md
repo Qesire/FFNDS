@@ -1,5 +1,7 @@
 # 机制位点—文献—效果矩阵（2026-12-12）
 
+> 2026-12-15续接：[整模型24项机会谱](08_FULL_STRUCTURE_RESEARCH_SPECTRUM.md)、[最新机制文献审计](08C_LITERATURE_AUDIT.md)、[本轮优先级](08E_RESEARCH_PRIORITY_AND_DISCRIMINATING_TESTS.md)。下文保留原阶段的编号、来源和结论；新材料逐项指出覆盖与修正。
+
 本文件是当前文献清查的主视图。保留[原清查台账（2026-12-11）](LITERATURE_AUDIT_20261211.md)作为历史资料；对已有 R01–R10 重新映射，并补足最大计算域 G14 的竞争文献。当前暂停学习在 G13/G14 入口；G14/G16/G19 的文献定位是竞争态势与作用边界索引，不代表这些节点已完成机制教学或新的模型实验。独立分支 research/wan-learning-tree。
 
 ## 1. 统一坐标、文献记录规则
@@ -134,3 +136,4 @@
 | [HunyuanVideo 原版 T2V](https://github.com/Tencent-Hunyuan/HunyuanVideo/blob/4eda9cb44c3be82a6b9c4261897cb6bd3cfb084e/hyvideo/modules/models.py#L161-L252) | 双流段已有联合读取，后段进一步共享参数 | 固定全局调制，在下一层入口仅恢复文字行，隔离中转作用 |
 
 这些是可达性与干预设计。两类模型的请求与采样配置各有边界，速度和成片质量需要各自的配对实验。
+

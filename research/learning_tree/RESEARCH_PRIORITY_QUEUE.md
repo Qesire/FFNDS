@@ -1,5 +1,7 @@
 # 研究机会优先队列（2026-12-12，机制位点与潜力修订）
 
+> 2026-12-15续接：[整模型24项机会谱](08_FULL_STRUCTURE_RESEARCH_SPECTRUM.md)、[最新机制文献审计](08C_LITERATURE_AUDIT.md)、[本轮优先级](08E_RESEARCH_PRIORITY_AND_DISCRIMINATING_TESTS.md)。下文保留原阶段的编号、来源和结论；新材料逐项指出覆盖与修正。
+
 > 本文保留 G13/G14 入口时的判断。后续进度见[第四讲 · 自注意力与门控写回](04_SELF_ATTENTION.md)。
 
 暂停机制解析在 G13/G14 入口；本队列不改变[学习主线](MECHANISM_REVIEW.md)，不批准新实验或改变部署。依据[机制位点—文献—效果矩阵](MECHANISM_LITERATURE_MATRIX.md)；[旧排序](https://github.com/Qesire/FFNDS/blob/d69639ec57b070bbfc4bacb229d9ccc5b222929a/research/learning_tree/RESEARCH_PRIORITY_QUEUE.md) 与[R01–R10原推导](RESEARCH_OPPORTUNITIES.md)保留。
@@ -62,3 +64,4 @@ E4 R01b/c：静态Patch及rank1 Mask作为R10/跨层紧凑表示基础，不物�
 ### 第五讲更新 · R02a/b
 
 [查询变化与填充重数](05_CROSS_ATTENTION.md)把 R02a 容量与 R02b 输出近似分开。按 64 个有效位置、448 个相同且可见的填充位置举例，折叠后缓存 50.78125 MiB/专家。四步共同复用的理论主 MAC 减量为 0.85362%，保持工程验证优先。R02b 先对照实际投影误差与无需新分数表的键直径界，检查有用覆盖率再决定是否扩展到 Q/O。文献与比较对象见[矩阵](MECHANISM_LITERATURE_MATRIX.md)。
+

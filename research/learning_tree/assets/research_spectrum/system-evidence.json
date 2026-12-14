@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-12-15",
+  "scope": "Wan/system lifecycle primary-source audit; eight direct records plus two foundations; no experiments reproduced",
+  "primaryWanRevision": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+  "existingResearchMapping": {
+    "W01": "R02",
+    "W02": "R03a: LightX2V upstream already avoids scalar expansion",
+    "W03": "R09 exact prefix refinement",
+    "W04": "R01",
+    "W05": "R04/R08",
+    "W06": "R09",
+    "W07": "R06/R07/R08",
+    "W08": "R07/R08 multi-step history refinement",
+    "W12": "R05"
+  },
+  "records": [
+    {
+      "id": "SYS-TEACACHE",
+      "title": "Timestep Embedding Tells: It’s Time to Cache for Video Diffusion Model",
+      "version": "arXiv:2411.19108v1, 2024-11-28",
+      "primaryUrl": "https://arxiv.org/html/2411.19108v1",
+      "site": "modulated input → transformer stack residual, across denoising steps",
+      "mechanism": "Estimate output change from timestep-modulated input change; calibrate polynomial rescaling; accumulate score to trigger residual refresh.",
+      "training": "Frozen denoiser; polynomial fit uses 70 T2V-CompBench prompts.",
+      "readingScope": "§3.3, §3.4, Table 1, implementation details. ",
+      "reportedSpeed": {
+        "type": "latency_ratio",
+        "model": "Open-Sora-Plan",
+        "steps": 150,
+        "shape": "65 frames, 512×512",
+        "gpu": "single A800 80GB",
+        "baselineSeconds": 99.65,
+        "methodSeconds": 22.62,
+        "reportedRatio": 4.41,
+        "setting": "TeaCache-slow",
+        "scopeNote": "Table 1 generation latency; do not transfer to four-step HHLL."
+      },
+      "quality": {
+        "baselineVBenchPercent": 80.39,
+        "methodVBenchPercent": 80.32,
+        "deltaPercentagePoints": -0.07,
+        "LPIPS": 0.2145,
+        "SSIM": 0.7414,
+        "PSNR": 21.02
+      },
+      "relation": "shared ingredient with R03c/R07/W07; already registered baseline",
+      "transferLimits": "Calibration and threshold depend on model/sampler/step schedule. Cached residual differs from caching entire unchanged velocity. No H3 sync evidence.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-TAYLORSEER",
+      "title": "From Reusing to Forecasting: Accelerating Diffusion Models with TaylorSeers",
+      "version": "arXiv:2503.06923v2, 2025-08-11",
+      "primaryUrl": "https://arxiv.org/html/2503.06923v2",
+      "site": "attention/MLP intermediate feature histories across denoising evaluations",
+      "mechanism": "Store feature values and finite differences, forecast using truncated Taylor expansions between full activations.",
+      "training": "Training-free feature prediction.",
+      "readingScope": "§3.2 equations 4–10; Tables 1–2; setup. ",
+      "reportedSpeed": {
+        "type": "latency_ratio_and_flops_ratio_separately",
+        "model": "HunyuanVideo",
+        "steps": 50,
+        "setting": "N=5,O=1",
+        "gpu": "H20 96GB for latency; paper also uses H100 80GB for inference",
+        "baselineSeconds": 318.24,
+        "methodSeconds": 68.42,
+        "latencyRatio": 4.65,
+        "baselineFLOPsT": 29773.0,
+        "methodFLOPsT": 5960.4,
+        "FLOPsRatio": 5.0,
+        "fluxNote": "FLUX N=6,O=1: 4.99× FLOPs, 3.53× latency."
+      },
+      "quality": {
+        "baselineVBenchPercent": 80.66,
+        "methodVBenchPercent": 79.93,
+        "PSNR": 16.796,
+        "SSIM": 0.7039,
+        "LPIPS": 0.2691
+      },
+      "relation": "shared ingredient with R04/R08/W05/W07",
+      "transferLimits": "Forecast smoothness depends on coordinate and history. Separate expert feature spaces and highly nonuniform four-step schedules need explicit adaptation. Headline 5× is not latency here.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-FASTERCACHE",
+      "title": "FasterCache: Training-Free Video Diffusion Model Acceleration with High Quality",
+      "version": "arXiv:2410.19355v1, 2024-10-25; ICLR 2025",
+      "primaryUrl": "https://arxiv.org/html/2410.19355v1",
+      "site": "attention output history and conditional/unconditional denoiser output difference",
+      "mechanism": "Dynamic feature reuse; cached CFG differences decomposed into Fourier low/high components with timestep-dependent enhancement.",
+      "training": "Training-free; manually set schedule/weights.",
+      "readingScope": "§2.4 equations 6–11, Table 1, source description of compared architectures.",
+      "reportedSpeed": {
+        "type": "latency_ratio",
+        "model": "Vchitect-2.0",
+        "steps": 100,
+        "shape": "40 frames, 480P",
+        "gpu": "single A100",
+        "baselineSeconds": 260.32,
+        "methodSeconds": 156.13,
+        "reportedRatio": 1.67
+      },
+      "quality": {
+        "baselineVBenchPercent": 80.8,
+        "methodVBenchPercent": 80.84,
+        "LPIPS": 0.0282,
+        "SSIM": 0.9224,
+        "PSNR": 31.45
+      },
+      "relation": "conditional overlap with R09/W06; approximate CFG reuse differs from exact first-CA split W03",
+      "transferLimits": "H3 FL2VA and FFNDS four-step no-explicit-CFG setup have no second branch to eliminate. Must distinguish media frequency from RoPE frequency.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-PAB",
+      "title": "Real-Time Video Generation with Pyramid Attention Broadcast",
+      "version": "arXiv:2408.12588v3, 2025-02-27; ICLR 2025",
+      "primaryUrl": "https://arxiv.org/html/2408.12588v3",
+      "site": "separate spatial, temporal and cross-attention outputs across denoising steps",
+      "mechanism": "Broadcast output over different intervals per attention type; distributed broadcast sequence parallel can eliminate associated communication.",
+      "training": "Training-free static range choices; includes MLP reuse.",
+      "readingScope": "§2.3–2.4; Tables 1–3; Figure 7 caption.",
+      "reportedSpeed": {
+        "type": "single_gpu_latency_ratio",
+        "model": "Open-Sora",
+        "shape": "2 seconds, 480P",
+        "gpu": "one H100 80GB",
+        "setting": "PAB246",
+        "baselineSeconds": 26.54,
+        "methodSeconds": 19.87,
+        "reportedRatio": 1.34,
+        "headlineCorrection": "10.5× compares 8-GPU broadcast sequence parallel to single-GPU baseline; not isolated same-hardware algorithm gain."
+      },
+      "quality": {
+        "baselineVBench": 79.22,
+        "methodVBench": 78.51,
+        "PSNR": 27.04,
+        "LPIPS": 0.0925,
+        "SSIM": 0.8847
+      },
+      "relation": "shared ingredient with output lifecycle caching R02b/W05",
+      "transferLimits": "Wan/H3 full joint/3D attention cannot be assigned independent spatial/temporal branches based only on RoPE axes.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-SENCACHE",
+      "title": "SenCache: Accelerating Diffusion Model Inference via Sensitivity-Aware Caching",
+      "version": "arXiv:2602.24208v2, 2026-09-20",
+      "primaryUrl": "https://arxiv.org/html/2602.24208v2",
+      "site": "entire denoiser output versus latent and diffusion-time input changes",
+      "mechanism": "First-order score combines latent displacement and timestep displacement using offline directional finite-difference sensitivity profiles; current sample drift triggers reuse.",
+      "training": "No denoiser training; sensitivity calibration from eight MixKit videos.",
+      "readingScope": "§4 sensitivity equations 8–11 and selected Algorithm 1; Table 1; implementation details.",
+      "reportedSpeed": {
+        "type": "NFE_and_cache_ratio",
+        "model": "Wan2.1",
+        "steps": 50,
+        "shape": "81 frames, 832×480",
+        "setting": "SenCache-fast",
+        "NFE": 21,
+        "cachePercent": 58,
+        "wallClockRatio": null,
+        "scopeNote": "Table 1 uses NFE, so 50/21 is not an asserted wall-clock speedup."
+      },
+      "quality": {
+        "LPIPS": 0.054,
+        "PSNR": 29.14,
+        "SSIM": 0.9219,
+        "matchedMagCacheFast": {
+          "NFE": 21,
+          "LPIPS": 0.0603,
+          "PSNR": 28.3684,
+          "SSIM": 0.9143
+        }
+      },
+      "relation": "direct neighbor of R07/R08/W05/W07; whole-denoiser sensitivity shares central ingredient",
+      "transferLimits": "A directional secant estimates response along a direction; it is not a verified operator-norm upper bound. No proof here of H3 cross-modal edge protection or future-decoder-weighted error.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-SVDQUANT",
+      "title": "SVDQuant: Absorbing Outliers by Low-Rank Components for 4-Bit Diffusion Models",
+      "version": "arXiv:2411.05007v3, 2025-03-03",
+      "primaryUrl": "https://arxiv.org/html/2411.05007v3",
+      "site": "weight/activation quantization of linear layers; low-rank side branch and kernel fusion",
+      "mechanism": "Move activation outliers into weights, absorb weight outliers in high-precision SVD branch, quantize residual to 4-bit; Nunchaku merges branch memory traffic.",
+      "training": "Post-training quantization with calibration; original denoiser not retrained.",
+      "readingScope": "Abstract, §4 mechanism, Table 1 and Appendix E.4 Table 4.",
+      "reportedSpeed": {
+        "type": "single_step_transformer_latency",
+        "model": "FLUX",
+        "gpu": "desktop RTX4090 per Table 4 caption",
+        "baselineBF16Milliseconds": 657,
+        "unfusedSVDQuantMilliseconds": 250,
+        "SVDQuantNunchakuMilliseconds": 218,
+        "unfusedOverheadReference": "naive INT4 212ms",
+        "scopeNote": "Appendix preceding sentence says laptop but table caption says desktop; preserve discrepancy. This is not full text encoder+VAE latency."
+      },
+      "quality": {
+        "model": "FLUX.1-dev 50 steps MJHQ",
+        "baselineBF16": {
+          "FID": 20.3,
+          "ImageReward": 0.953
+        },
+        "INTW4A4": {
+          "FID": 19.9,
+          "ImageReward": 0.935,
+          "LPIPS": 0.223,
+          "PSNR": 21.0
+        }
+      },
+      "relation": "shared compensation-and-fusion ingredient for FFNDS quantization/W09",
+      "transferLimits": "Original primary evaluations are images; static sparse+quantization composition must retest live activation scales. A100/Pro6000 speed cannot be inferred from RTX4090/NVFP4.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-UNIPC",
+      "title": "UniPC: A Unified Predictor-Corrector Framework for Fast Sampling of Diffusion Models",
+      "version": "arXiv:2302.04867v4, 2023-10-17; NeurIPS 2023",
+      "primaryUrl": "https://arxiv.org/html/2302.04867v4",
+      "site": "sampling integrator using model-output and sample history",
+      "mechanism": "Predictor-corrector family raises integration order by reusing model evaluations; state carries historical outputs.",
+      "training": "Pretrained denoiser, sampler changes only.",
+      "readingScope": "Abstract; appendix regularity/order conditions; actual Wan FlowUniPC source 691–737 checked locally.",
+      "reportedSpeed": {
+        "type": "NFE",
+        "NFE": 10,
+        "latencyRatio": null
+      },
+      "quality": {
+        "CIFAR10UnconditionalFID": 3.87,
+        "ImageNet256ConditionalFID": 7.51
+      },
+      "relation": "direct mathematical basis for W08 state completeness",
+      "transferLimits": "Original theorem requires differentiability of total time derivatives. Hard top-k switches and expert changes may break local assumptions; Wan uses a flow-adapted implementation, so paper quality is not Wan quality.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-GRACE",
+      "title": "GRACE: Generation-Aware Latent Compression for Efficient Video Generation",
+      "version": "arXiv:2610.10524v1, 2026-10-07",
+      "primaryUrl": "https://arxiv.org/html/2610.10524v1",
+      "site": "pretrained video autoencoder latent space, DiT interface and generation schedule",
+      "mechanism": "Freeze base latent, learn residual latent; align to pretrained DiT feature space; lightly adapt DiT and denoise base ahead of residual.",
+      "training": "Two-stage learning, reported total 38.5 H200 GPU days.",
+      "readingScope": "Introduction mechanism, Table 2, per-dimension Table D.1 and cost Table G.1.",
+      "reportedSpeed": {
+        "type": "end_to_end_latency_ratio",
+        "model": "Wan2.1-I2V-14B",
+        "shape": "480×832×81",
+        "samplingSteps": 50,
+        "NFE": 100,
+        "gpu": "single A100",
+        "baselineSeconds": 863.2,
+        "methodSeconds": 77.7,
+        "reportedRatio": 11.1,
+        "latentTokensBaseline": "32.8k",
+        "latentTokensMethod": "4.3k"
+      },
+      "quality": {
+        "VBenchI2VTotalBaseline": 87.92,
+        "VBenchI2VTotalMethod": 87.9,
+        "I2VScoreBaseline": 95.82,
+        "I2VScoreMethod": 95.48,
+        "qualityBaseline": 80.01,
+        "qualityMethod": 80.31,
+        "subjectConsistencyBaseline": 96.74,
+        "subjectConsistencyMethod": 95.17
+      },
+      "relation": "direct prior for R05/W12; structural latent adaptation already explored on Wan",
+      "transferLimits": "Learned compression and original temporal/spatial addresses change together. Cannot present as training-free retention of original latent geometry or as proven H3 audio-video preservation.",
+      "evidenceType": "author_reported_not_reproduced"
+    }
+  ],
+  "foundations": [
+    {
+      "id": "SYS-FLASHATTENTION",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "version": "arXiv:2205.14135v2, 2022-06-23",
+      "primaryUrl": "https://arxiv.org/html/2205.14135v2",
+      "site": "within attention, online softmax and QK/AV tile accumulation",
+      "mechanism": "IO-aware exact tiling avoids materializing dense attention matrix in HBM.",
+      "training": "No retraining for same dense attention computation.",
+      "readingScope": "Abstract and §3 topology; no new runtime benchmark.",
+      "reportedSpeed": {
+        "type": "original_paper_training_wallclock",
+        "GPT2Sequence1K": 3.0,
+        "BERTLargeSequence512PercentImprovement": 15,
+        "scopeNote": "Not Wan/H3 inference speed; already present in many baselines."
+      },
+      "quality": {
+        "scope": "Exact real-valued dense attention algorithm; floating-point order differences remain. Paper longer-context quality gains are a separate setting."
+      },
+      "relation": "exact-equivalence foundation for W09",
+      "transferLimits": "Deleting edges is an approximation; dense online accumulation alone cannot certify sparse choice.",
+      "evidenceType": "author_reported_not_reproduced"
+    },
+    {
+      "id": "SYS-DCAE",
+      "title": "Deep Compression Autoencoder for Efficient High-Resolution Diffusion Models",
+      "version": "arXiv:2410.10733v1, 2024-10-14",
+      "primaryUrl": "https://arxiv.org/html/2410.10733v1",
+      "site": "image autoencoder compression and latent diffusion training",
+      "mechanism": "Residual autoencoding plus high-resolution adaptation; increase compression, reduce token count.",
+      "training": "Autoencoder and corresponding diffusion model training.",
+      "readingScope": "Table 3, §4.1 efficiency profiling.",
+      "reportedSpeed": {
+        "type": "inference_throughput_ratio",
+        "model": "UViT-H",
+        "shape": "ImageNet512",
+        "gpu": "H100 TensorRT FP16",
+        "baselineImagesPerSecond": 351,
+        "methodImagesPerSecond": 6706,
+        "reportedRatio": 19.1,
+        "scopeNote": "Profiling assumes one sampling step; not practical full multi-step video latency."
+      },
+      "quality": {
+        "same500KIterationsFIDBaseline": 3.55,
+        "same500KIterationsFIDMethod": 3.01,
+        "fourTimesIterationsFID": 2.66
+      },
+      "relation": "foundational ingredient; GRACE is closer video adaptation prior",
+      "transferLimits": "Replacing Wan/H3 latent geometry requires learning/interface adaptation. 2.66 FID used fourfold training iterations.",
+      "evidenceType": "author_reported_not_reproduced"
+    }
+  ],
+  "unverifiedLeads": [
+    {
+      "title": "AlignCache",
+      "arxiv": "2610.16545",
+      "url": "https://arxiv.org/abs/2610.16545",
+      "status": "Existing R08/R09 entry preserved; this-turn primary abs and html unavailable; do not infer absence or coverage from failed access."
+    }
+  ],
+  "staticArithmetic": {
+    "NFor49x480x832BeforeSequencePadding": 20280,
+    "timeE0FP32Bytes": 2492006400,
+    "timeE0GiB": 2.32086181640625,
+    "timeEFP32Bytes": 415334400,
+    "oneExpertTwoCFGTextKVBfloat16Bytes": 838860800,
+    "oneExpertTwoCFGTextKVGiB": 0.78125,
+    "timeMLPMACPerUniqueTime": 184811520,
+    "evidence": "integer arithmetic from source shapes, not profiler data"
+  }
+}

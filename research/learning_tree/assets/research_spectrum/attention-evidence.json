@@ -1,0 +1,543 @@
+{
+  "auditDate": "2026-12-15 Asia/Shanghai",
+  "scope": "Primary-source mechanism audit for H3/Wan whole-model opportunity spectrum. Author-reported numbers; no reproduction. Main entries 14; auxiliary entries delimit novelty, not a leaderboard.",
+  "noveltyStatus": "No priority claim established. Per-modality mass, tail recovery, value-aware selection, W_O-projected residual scoring, multi-cell error propagation and latency-budget allocation all have close antecedents.",
+  "main": [
+    {
+      "id": "fasth3-preview-v1",
+      "title": "FastH3 Preview v1",
+      "paperVersion": "Official technical blog, 2026-08-27, mutable page; do not conflate v0.2 model card",
+      "urls": [
+        "https://haoailab.com/blogs/fasth3-preview/"
+      ],
+      "readScope": "Full official blog, deployment cautions and performance table",
+      "site": "Distilled H3 student: DiT calls, eligible VV attention, kernels and pipeline",
+      "mechanism": "DMD2/Data-Free VSA student; text/audio remain dense; teacher and critic dense. Four DiT calls versus base 49. Recommended checkpoint requires its VSA backend.",
+      "trainingMode": "Trained distillation plus sparse adaptation; not training-free replacement",
+      "reportedSpeed": [
+        {
+          "type": "Warm complete T2VA pipeline",
+          "value": "14.38x; 678.7 s to 47.2 s",
+          "baseline": "Base H3",
+          "conditions": "1 B200, 15 s, 345 frames, 1344x768, 24 FPS, step1300 sparse checkpoint; median of 3 after 1 warmup; excludes load/compile, includes encoding/decoding/mux/output"
+        },
+        {
+          "type": "Complete pipeline",
+          "value": "15.5 s",
+          "conditions": "4 B200, same 15 s target"
+        }
+      ],
+      "quality": "Official post supplies 15 qualitative samples; no quantitative quality benchmark verified.",
+      "conditions": "90% eligible VV sparsity, 64-token tiles. Speed mixes NFE, sparse attention and systems changes; dense-distilled checkpoint is separately trained.",
+      "relation": "Strong deployed H3 baseline. Demonstrates training can change the trajectory and tolerate sparse backend; does not establish exact replacement for base H3.",
+      "unverified": [
+        "Controlled audio/synchronization metric",
+        "Isolated speed attributable to sparsity alone"
+      ]
+    },
+    {
+      "id": "frame-attention",
+      "title": "Frame Attention",
+      "paperVersion": "arXiv:2612.16349v1, 2026-12-10",
+      "urls": [
+        "https://arxiv.org/html/2612.16349v1"
+      ],
+      "readScope": "Methods, calibration/template construction, adaptation protocol, H3 quality and Wan latency tables",
+      "site": "Attention region masses and conditional within-region patterns",
+      "mechanism": "Calibrate a per-head spatial template; aggregate current-frame values with it and reuse across query frames. Combine exact selected blocks with template approximation via learned query-dependent fusion.",
+      "trainingMode": "Trainable LoRA: Wan/LTX/H3 4K/5K/1K steps, rank256; compared dense model also adapted",
+      "reportedSpeed": [
+        {
+          "type": "Attention kernel",
+          "value": "5.3x inference, 4x training",
+          "conditions": "Wan, 32K tokens, H100"
+        },
+        {
+          "type": "Complete video pipeline",
+          "value": "1.74x, 56.7 s",
+          "conditions": "Wan, 81 frames, 480p, 50 steps; includes 10.3 s VAE"
+        }
+      ],
+      "quality": "H3 VBench total: dense 83.54, SLA 84.27, Frame 84.55. Frame fidelity to adapted dense: PSNR16.89, SSIM0.693, LPIPS0.508.",
+      "conditions": "Approximately 10% exact attention. Templates calibrated per resolution/aspect bucket; fixed after adaptation.",
+      "relation": "Region-mass/conditional-pattern factorization and transfer to H3 are already explored. H3 video score is not proof of audio or synchronization preservation.",
+      "unverified": [
+        "H3 latency in inspected tables",
+        "H3 audio quality/synchronization",
+        "Training-free use of calibrated template"
+      ]
+    },
+    {
+      "id": "quasar",
+      "title": "QUASAR: Query-Adaptive Sparse Attention with Recovery for Video Generation",
+      "paperVersion": "arXiv:2612.14231v1, 2026-12-09",
+      "urls": [
+        "https://arxiv.org/html/2612.14231v1"
+      ],
+      "readScope": "Methods, recovery bounds, appendix G including H3 replication and recorded-tensor ablations",
+      "site": "Selected exact attention plus complement recovery and shared normalization",
+      "mechanism": "Decouple selection from recovery; per-query K/V block summaries recover excluded contributions and their normalizer. Recovery granularity can be refined independently of exact selection.",
+      "trainingMode": "Training-free",
+      "reportedSpeed": [
+        {
+          "type": "End-to-end",
+          "value": "1.348x; 133.794 s to 99.291 s",
+          "conditions": "H3 seed42 replication, 96 prompts, BSA Q128/KV128, 79.79% sparsity, full-domain recovery"
+        },
+        {
+          "type": "End-to-end",
+          "value": "1.261x",
+          "conditions": "Same H3 replication, XAttention candidate domain"
+        }
+      ],
+      "quality": "H3 AVG5 dense0.835780, full-domain0.829590, candidate0.830013. At H3 step1/layer25, 80% sparsity, exact-only Rel-L2 0.187319; one-query-group recovery0.200627, per-query0.181331.",
+      "conditions": "H3 recorded tensors keep 419-token text/audio prefix exact. Coarse recovery can worsen attention error; better recovery is not automatic.",
+      "relation": "Per-query tail numerator/denominator recovery and normalization are strongly covered. The direct H3 replication must be included in comparisons.",
+      "unverified": [
+        "Audio/stereo/synchronization metric",
+        "Causal downstream stability beyond output approximation"
+      ]
+    },
+    {
+      "id": "vdn-h3",
+      "title": "VDN-H3",
+      "paperVersion": "arXiv:2609.20744v3, 2026-10-02",
+      "urls": [
+        "https://arxiv.org/html/2609.20744v3",
+        "https://github.com/OpenVDN/vdn-minimax-h3",
+        "https://docs.vllm.ai/projects/vllm-omni/en/latest/user_guide/diffusion/attention_backends/vdnh3_attn/"
+      ],
+      "readScope": "Full methods, stability appendix, training and speed sections; official deployment scope",
+      "site": "Distant VV interactions inside H3 attention",
+      "mechanism": "Retain chunk-aligned local softmax and first/last anchors, replace distant VV by bidirectional frame-wise delta-state updates. Exclude local/anchor writes from distant state, bridge window with decay; text/condition/audio remain dense.",
+      "trainingMode": "Layer alignment, assembled adaptation/LoRA, then few-step distillation",
+      "reportedSpeed": [
+        {
+          "type": "Same-NFE denoiser",
+          "value": "2.6x; 799.6 s to 307.9 s",
+          "conditions": "1 B200, 50 NFE"
+        },
+        {
+          "type": "Denoiser",
+          "value": "49.3 s at 8 NFE; 6.7 s on 8 B200",
+          "conditions": "Cumulative improvements combine architecture, NFE and GPU count"
+        }
+      ],
+      "quality": "Quantitative quality table not extracted in this audit; do not infer quality equivalence from gallery.",
+      "conditions": "Local window spans neighboring 5-latent-frame chunks (up to15). Stability proof bounds inherited state for fixed prepared features/gates, not full network or all new writes.",
+      "relation": "Direct trainable H3 competitor preserving nonvideo exact paths. Corrects competitor descriptions implying every modality is linearized.",
+      "unverified": [
+        "Matched audio/synchronization numerical quality",
+        "Whole-pipeline scope of headline cumulative119.3x"
+      ]
+    },
+    {
+      "id": "stripeattn",
+      "title": "StripeAttn",
+      "paperVersion": "arXiv:2612.12344v1, 2026-12-08",
+      "urls": [
+        "https://arxiv.org/html/2612.12344v1"
+      ],
+      "readScope": "Methods, performance, edge and temporal-layout ablations, cache refresh ablations",
+      "site": "Only VV sparse; nonvideo queries dense and video queries retain all nonvideo keys",
+      "mechanism": "Continuous same-spatial-coordinate temporal stripes, local windows and multimodal routing; zero-copy paged execution.",
+      "trainingMode": "Training-free",
+      "reportedSpeed": [
+        {
+          "type": "End-to-end",
+          "value": "1.767x; 216.60 s to 122.57 s",
+          "conditions": "Author H3 benchmark; match full configuration before reuse"
+        }
+      ],
+      "quality": "Dense→Stripe: DeSync0.595→0.639 (lower better), motion0.804→0.774, FVD496.24→490.60. No stripes: motion0.547/DeSync0.800; uniform distant frames0.779/0.698. Cutting A-query/V-key gives DeSync0.827, opposite0.819.",
+      "conditions": "Retaining cross-modal logits does not retain their original softmax mass when VV denominator changes. Reuse two steps:120.78s/motion0.754; two layers:121.55s/DeSync0.674.",
+      "relation": "Direct empirical evidence for continuous temporal coverage and bidirectional cross-modal edges. These are task-dependent observations, not RoPE invariance theorems.",
+      "unverified": [
+        "Transfer beyond evaluated H3 prompts/settings",
+        "General necessity of every temporal connection"
+      ]
+    },
+    {
+      "id": "sla2",
+      "title": "SLA2: Sparse-Linear Attention with Learnable Routing and QAT",
+      "paperVersion": "arXiv:2602.12675v1; predecessor SLA arXiv:2509.24006v1",
+      "urls": [
+        "https://arxiv.org/html/2602.12675v1",
+        "https://arxiv.org/html/2509.24006v1",
+        "https://github.com/thu-ml/SLA"
+      ],
+      "readScope": "SLA2 methods/training/quality; SLA mechanism and timing; repository header, not all SageSLA kernels",
+      "site": "Block router, sparse/linear fusion, quantization and adaptation",
+      "mechanism": "Learn pooled-Q/K router with soft training surrogate for hard TopK. Explicit sparse/linear branch weight alpha addresses lost retained mass. Train router/fusion, then adapt backbone with router fixed; QAT handles quantized forward.",
+      "trainingMode": "Trainable; router training and backbone adaptation are distinct interventions",
+      "reportedSpeed": [
+        {
+          "type": "Attention computation",
+          "value": "18.6x",
+          "conditions": "SLA2 abstract, up to97% sparsity; not whole generation"
+        },
+        {
+          "type": "End-to-end",
+          "value": "2.2x",
+          "conditions": "Original SLA Wan1.3B; must not attribute this number to SLA2"
+        }
+      ],
+      "quality": "SLA2 Wan1.3B480p at95% sparsity: image quality67.04 vs dense63.67, motion smoothness98.46 vs98.95; attention FLOPs2.87T vs52.75T.",
+      "conditions": "Learned alpha is not exact per-query recovery of every source-modality normalizer. Router-only fitting does not guarantee backbone learns new information paths.",
+      "relation": "Mass correction, trainable routing and compensation are established. A new H3 method needs mechanism beyond these ingredients.",
+      "unverified": [
+        "H3 stereo/audio transfer",
+        "SageSLA kernel details and attribution beyond repository inspection"
+      ]
+    },
+    {
+      "id": "token2tile",
+      "title": "Token2Tile",
+      "paperVersion": "arXiv:2611.17930v1, 2026-11-13",
+      "urls": [
+        "https://arxiv.org/html/2611.17930v1"
+      ],
+      "readScope": "Methods, H3 table, tail handling, reuse and realized-density discussion",
+      "site": "Q/K co-clustering, exact tile union, complement recovery",
+      "mechanism": "Joint second-moment rank32 projection preserves QK geometry; query clustering unions token-selected key clusters into tiles. Complement centroids recover numerator and denominator, excluding already executed union. Cache structures every4 calls; recompute current values/statistics.",
+      "trainingMode": "Training-free",
+      "reportedSpeed": [
+        {
+          "type": "H3 generation timing",
+          "value": "1.493x;109 s to73 s",
+          "conditions": "243frames,1344x768,8H200, nominal1.5% setting"
+        }
+      ],
+      "quality": "Matched H3 fidelity PSNR27.83,SSIM0.875,LPIPS0.085. Nominal2.5% budget can execute16.5% pair density; nominal1–5% spans roughly12–32%.",
+      "conditions": "Nominal token budget differs from union-tile actual work. Cached partition is not stale output reuse.",
+      "relation": "Semantic reordering and U/Z tail completion already have direct H3 evidence. Position IDs must travel with permuted tokens; reindexing physical coordinates is a different intervention.",
+      "unverified": [
+        "Audio and synchronization metrics",
+        "Full timing inclusions compared to FastH3 pipeline"
+      ]
+    },
+    {
+      "id": "tasc",
+      "title": "TASC",
+      "paperVersion": "arXiv:2612.09221, 2026-12-05",
+      "urls": [
+        "https://arxiv.org/abs/2612.09221"
+      ],
+      "readScope": "Primary abstract only; full HTML/PDF retrieval failed",
+      "site": "Runtime-to-density budget controller",
+      "mechanism": "Map user speed target through calibrated cost, adjust online, and allocate query-group budgets by concentration statistics.",
+      "trainingMode": "Training-free according to abstract",
+      "reportedSpeed": [
+        {
+          "type": "Requested-speed tracking",
+          "value": "1.48% mean absolute deviation",
+          "conditions": "Author reported benchmarks"
+        },
+        {
+          "type": "Exact-attention computation / per-iteration",
+          "value": "Up to74.4x computation reduction /41x per-iteration speed",
+          "conditions": "4K settings; not full pipeline speed"
+        }
+      ],
+      "quality": "No detailed numerical quality extracted from primary abstract.",
+      "conditions": "Evaluates Wan2.1/Wan2.2/Hunyuan T2V/I2V; detailed warmup/control implementation remains unverified.",
+      "relation": "Target-latency control and total runtime allocation cannot stand alone as novelty.",
+      "unverified": [
+        "Full derivation and algorithm",
+        "Quality tradeoff at headline points",
+        "H3 evaluation"
+      ]
+    },
+    {
+      "id": "mint-h3",
+      "title": "Hedra mINT H3 causal-head analysis and guided post-training",
+      "paperVersion": "Official research posts, 2026-11-18 and2026-12-11",
+      "urls": [
+        "https://www.hedra.com/blog/mechanistic-interpretability-framework-world-models",
+        "https://www.hedra.com/blog/mint-guided-post-training-minimax-h3-selective-motion"
+      ],
+      "readScope": "Both full official posts, calibration/held-out distinction and training caveats",
+      "site": "H3 heads, early denoising text-conditioned motion pathways",
+      "mechanism": "Causal masking/interventions localize three heads in blocks37–38. Boost selected prompt-clause logits for first2 steps; later train rank64 QKVO LoRA on only these heads via ReFL.",
+      "trainingMode": "First analysis/intervention training-free; second selective post-training",
+      "reportedSpeed": [
+        {
+          "type": "Proxy evaluation",
+          "value": ">3x savings",
+          "conditions": "Early-latent motion proxy, not generation acceleration"
+        },
+        {
+          "type": "Training budget",
+          "value": "35.7 H100 GPU-hours for selected checkpoint",
+          "conditions": "Excludes head search/evaluation; compares to922GPUh DiffNFT"
+        }
+      ],
+      "quality": "First post:39/256→199/256 selective-motion success (15.2%→77.7%). Second best checkpoint251/256 (98%), selected using same256-test set; only6/27 runs clean at step14.",
+      "conditions": "64 calibration clips then256 held out in first post. Second training512 prompts; proxy/backward estimator does not exactly differentiate whole remaining rollout.",
+      "relation": "Direct H3 causal-head evidence exists; no verified universal Wan→H3 head-role transfer. Strong source for intervention design, weak basis for universal sparse head maps.",
+      "unverified": [
+        "Unbiased second-post final generalization estimate",
+        "Sparse attention speed or stereo preservation"
+      ]
+    },
+    {
+      "id": "allot",
+      "title": "ALLOT",
+      "paperVersion": "arXiv:2610.29441v1, 2026-10-21",
+      "urls": [
+        "https://arxiv.org/html/2610.29441v1"
+      ],
+      "readScope": "Primary full HTML methods, trajectory error propagation and cell allocation",
+      "site": "Layer-by-denoising-step density allocation with fixed selector/executor",
+      "mechanism": "Probe local cells and trajectory windows; calibrate density against final video error and latency. First-order perturbations propagate through downstream Jacobians; multistep solvers need augmented state.",
+      "trainingMode": "Calibration-based training-free allocation",
+      "reportedSpeed": [
+        {
+          "type": "Matched-time quality gain",
+          "value": "Up to11.8 dB PSNR gain over XAttention on Hunyuan",
+          "conditions": "Allocation result at matched runtime, not an11.8x speedup"
+        }
+      ],
+      "quality": "Local attention-error rankings can disagree with final-generation rankings; cell rankings reported stable across calibration inputs (Spearman0.80–1.00).",
+      "conditions": "Finite calibration probes and first-order reasoning do not guarantee stability on arbitrary prompt or new solver.",
+      "relation": "Downstream-response-weighted allocation, cross-step propagation and final-error calibration are already covered. H3 causal source-specific response may still be distinct, pending implementation comparison.",
+      "unverified": [
+        "H3 native joint-stream experiments",
+        "Audio-specific downstream probes and stereo geometry"
+      ]
+    },
+    {
+      "id": "ress",
+      "title": "ReSS: Residual-Restoring Sparse Attention for 3D Vision Transformers",
+      "paperVersion": "arXiv:2609.35593; audited official repository commit19fafe1f5769a98fa06c8813a49f366e6822bbde",
+      "urls": [
+        "https://arxiv.org/abs/2609.35593",
+        "https://github.com/libary753/ReSS/blob/19fafe1f5769a98fa06c8813a49f366e6822bbde/README.md",
+        "https://github.com/libary753/ReSS/blob/19fafe1f5769a98fa06c8813a49f366e6822bbde/src/ress/scoring/projected.py",
+        "https://github.com/libary753/ReSS/blob/19fafe1f5769a98fa06c8813a49f366e6822bbde/src/ress/scoring/criterion.py"
+      ],
+      "readScope": "Primary author README, full projected.py, criterion.py. arXiv body inaccessible.",
+      "site": "Global attention in VGGT/Pi3/Depth-Anything3, block selector before sparse attention",
+      "mechanism": "Cache per-head M=(W_O^h)^T W_O^h; score projected removal drift. Restore/swap block sets at fixed head budget using J=g^T M g/K^2 with kept probability massK and always-retained sinks included.",
+      "trainingMode": "Inference-time only; HeSS offline Fisher head calibration; no backbone retraining",
+      "reportedSpeed": [],
+      "quality": "No paper-level numerical quality/timing verified. Repository comments contain diagnostics, not treated as reproduced results.",
+      "conditions": "Actual callable scoring remains per-head. Long docstring discusses cross-head ||sum_h W_O^h g_h||^2 and prior diagnostics, but current signature/executable body lacks cross_head option.",
+      "relation": "Decisive antecedent: W_O-aware writeback metric, cancellation-aware set selection and kept-mass normalization are not new. Even cross-head cancellation has public author discussion.",
+      "unverified": [
+        "Paper main results",
+        "Executable cross-head mode in audited commit",
+        "Gate-aware or diffusion-trajectory response",
+        "Transfer to H3"
+      ],
+      "codeEvidence": {
+        "readmeSha": "a5ef3846b50293e391677b4e4310a418f98e29c7",
+        "projectedSha": "043a1cbb50fe6c71651232c7b3c0d2025d41be20",
+        "criterionSha": "d0645fe70ae6d595029d4335338a43b1542ab7d8"
+      }
+    },
+    {
+      "id": "sta",
+      "title": "Sliding Tile Attention",
+      "paperVersion": "arXiv:2502.04507v3,2025-06-04",
+      "urls": [
+        "https://arxiv.org/html/2502.04507v3"
+      ],
+      "readScope": "Methods and training-free/fine-tuned controlled quality table",
+      "site": "Tile-aligned spatiotemporal local windows",
+      "mechanism": "Offline search per-step/layer/head window using16 calibration prompts; optional fine-tuning aligns intermediate attention, final prediction and diffusion objectives.",
+      "trainingMode": "Both training-free and trained versions",
+      "reportedSpeed": [
+        {
+          "type": "Generation inference",
+          "value": "1.89x training-free;3.53x fine-tuned",
+          "conditions": "Headline configurations differ; dense945s, TF501s, tuned268s"
+        }
+      ],
+      "quality": "At matched91% sparsity and268s: TF VBench80.58 vs fine-tuned82.62; dense82.71.",
+      "conditions": "Same-support matched table supports training recovery; headline speed points alone do not isolate training effect.",
+      "relation": "Precise evidence for what training changes under the same sparse execution. Local-window reach across layers is not proof that every dense causal dependency is preserved.",
+      "unverified": [
+        "H3 multimodal transfer",
+        "Audio/stereo effects"
+      ]
+    },
+    {
+      "id": "vsa",
+      "title": "Video Sparse Attention",
+      "paperVersion": "arXiv:2505.13389v2,2025-05-21",
+      "urls": [
+        "https://arxiv.org/html/2505.13389v2"
+      ],
+      "readScope": "Mechanism,4x4x4 pooling and training/timing tables",
+      "site": "Coarse/fine attention and trainable gate",
+      "mechanism": "Pool4x4x4 video tokens into64-token routing tiles, coarse attention selects TopK fine tiles, combine coarse output with exact selected attention.",
+      "trainingMode": "Trainable; Wan1.3B adaptation uses synthetic Wan14B videos",
+      "reportedSpeed": [
+        {
+          "type": "Attention",
+          "value": "Up to6x",
+          "conditions": "Author kernel benchmark"
+        },
+        {
+          "type": "DiT inference",
+          "value": "31 s to18 s",
+          "conditions": "Wan1.3B,body timing scope; avoid broadening to full pipeline"
+        }
+      ],
+      "quality": "VBench original80.18, dense adapted81.57, VSA adapted80.95;91.2% sparsity K32.",
+      "conditions": "4^3 is chosen routing/execution granularity, not a definition of H3's latent codec. Average-pooling ablation success does not prove exactness of post-RoPE pooling.",
+      "relation": "Strong trainable coarse/fine baseline. Geometry, execution grouping and positional coordinates must be separated.",
+      "unverified": [
+        "H3 stereo/audio transfer",
+        "Any exact invariance of pooled RoPE representations"
+      ]
+    },
+    {
+      "id": "svg2",
+      "title": "Sparse VideoGen2",
+      "paperVersion": "arXiv:2505.18875v1",
+      "urls": [
+        "https://arxiv.org/html/2505.18875v1"
+      ],
+      "readScope": "Online clustering/permutation mechanism and Wan matched quality/speed table",
+      "site": "Semantic token permutation and dynamic sparse packing",
+      "mechanism": "Online Q/K clustering and reorder turn semantic sparsity into compact blocks; adaptive top-p and packing reduce wasted sparse work.",
+      "trainingMode": "Training-free",
+      "reportedSpeed": [
+        {
+          "type": "End-to-end",
+          "value": "1.58x regular;1.84x Turbo",
+          "conditions": "Wan2.1-14B I2V720p"
+        }
+      ],
+      "quality": "Same I2V rows: regularPSNR26.562,SSIM0.861,LPIPS0.138,density31.28%;TurboPSNR24.510,density14.13%.",
+      "conditions": "Do not combine fastest Turbo speed with regular fidelity. Physical position information must be permuted consistently; reshuffling storage differs from reassignment of position IDs.",
+      "relation": "Reordering and semantic block packing are established; H3 opportunity needs modality-specific constraints and measurement.",
+      "unverified": [
+        "H3 joint attention or stereo evidence"
+      ]
+    }
+  ],
+  "additionalBoundaries": [
+    {
+      "id": "value-aware-2021",
+      "title": "Value-aware Approximate Attention",
+      "urls": [
+        "https://aclanthology.org/2021.emnlp-main.753/",
+        "https://aclanthology.org/2021.emnlp-main.753.pdf"
+      ],
+      "readScope": "Official ACL abstract and initial theoretical sections",
+      "mechanism": "Approximate PV rather than P. Value-ignorant selection can fail; Caratheodory gives d+1-support expressivity when arbitrary convex reweighting is allowed.",
+      "relation": "Output-oriented objective predates DiT. Existential support does not provide cheap selection or match hard-subset re-softmax constraints.",
+      "unverified": [
+        "H3 transfer",
+        "W_O-specific objective in original article"
+      ]
+    },
+    {
+      "id": "stem",
+      "title": "Stem: Rethinking Causal Information Flow in Sparse Attention",
+      "urls": [
+        "https://arxiv.org/html/2603.06274v1",
+        "https://proceedings.mlr.press/v306/niu26b.html"
+      ],
+      "readScope": "Primary methods and output-aware derivation",
+      "mechanism": "Causal-LLM position-dependent budget plus QK score+beta max(0,log||V||). Models are Llama3.1-8B/Qwen3-8B, not DiT.",
+      "relation": "Value-aware selection and recursive dependency budgeting already explored. Causal-mask reach asymmetry does not transfer directly to H3 bidirectional joint attention.",
+      "unverified": [
+        "H3 empirical applicability"
+      ]
+    },
+    {
+      "id": "glance-spark",
+      "title": "GlanceAttn and Spark-H3",
+      "urls": [
+        "https://arxiv.org/html/2612.08952v2",
+        "https://arxiv.org/html/2611.24256v1"
+      ],
+      "readScope": "Primary methods, exact/tail fusion and timing scope",
+      "mechanism": "Softmax-weighted virtual K/V summaries with log-mass bias, first-order moment matching; Spark global-anchor/semantic reblocking, Glance region-specific anchors and offline sensitivity allocation.",
+      "relation": "Mass-plus-value tail summaries, first-order local partition matching and static budget schedules are occupied. Glance evaluated video DiTs, Spark directly H3.",
+      "conditions": "Spark H3 timings are DiT-only;20steps,4densewarmup,10%density2.49x/PSNR24.81,20%2.26x/26.76. Glance abstractE2E versus body denoising timing should be kept distinct."
+    },
+    {
+      "id": "dsv",
+      "title": "DSV",
+      "urls": [
+        "https://arxiv.org/html/2502.07590v3"
+      ],
+      "readScope": "Primary learned-predictor, profiler, parallelism and training table",
+      "mechanism": "Train rank16 predictor separately while dense backbone evolves; profile prediction cost and sparsity to activate sparse heads; dynamic context-parallel load balance.",
+      "relation": "Routing lifecycle and communication-aware sparse execution established. Up3.02x is training throughput on custom2.7B/30B DiTs andup128H800, not H3 generation speed."
+    },
+    {
+      "id": "taca",
+      "title": "TACA",
+      "urls": [
+        "https://arxiv.org/html/2506.07986v1"
+      ],
+      "readScope": "Primary joint-softmax competition and temperature method",
+      "mechanism": "Time-adaptive cross-modal temperature with LoRA for FLUX/SD3.5 alignment.",
+      "relation": "Joint normalization and modality competition are established; no direct H3/audio conclusion."
+    },
+    {
+      "id": "flashomni-root",
+      "title": "FlashOmni",
+      "urls": [
+        "https://arxiv.org/html/2509.25401v1"
+      ],
+      "readScope": "Primary full text, especially Update-Dispatch and bidirectional text/vision contribution selection.",
+      "mechanism": "Selects whether to update queries using bidirectional text/vision contributions; reuses projected output contributions and can avoid corresponding query projection work.",
+      "relation": "Bidirectional conditional updates and output-projection cache/lifecycle are established neighbors. The reported video result does not establish H3 audio behavior.",
+      "unverified": []
+    },
+    {
+      "id": "xsp-root",
+      "title": "Exceeding Structural Pruning for Diffusion Transformers without Training",
+      "urls": [
+        "https://arxiv.org/abs/2611.40797"
+      ],
+      "readScope": "Search lead only; primary full text not obtained.",
+      "mechanism": "Candidate lead concerning whole-head selection and least-squares refitting; exact scoring, implementation and numerical claims require primary-source verification.",
+      "relation": "Retained as an unverified neighboring direction; excluded from confirmed novelty and quantitative conclusions.",
+      "unverified": [
+        "Primary text, exact mechanism, reported results and applicability"
+      ]
+    },
+    {
+      "id": "diffract-root",
+      "title": "DifFRACT",
+      "urls": [
+        "https://arxiv.org/html/2606.15796v2"
+      ],
+      "readScope": "Primary v2 full text; local replacement construction, frozen attention probabilities and LN denominators, and reconstruction-error treatment.",
+      "mechanism": "Timestep-conditioned transcoders trace FLUX cross-layer and cross-stream circuits. A fixed-input reconstruction-error term supports local replacement while attention probabilities and LN denominators remain frozen.",
+      "relation": "A primary interpretability neighbor for conditional relays. Fixed-point reconstruction differs from the original full Jacobian because routing changes through delta P are omitted; H3 audio transfer requires measurement.",
+      "unverified": []
+    }
+  ],
+  "gapAssessment": {
+    "notNovelAlone": [
+      "Cross-modal edge retention",
+      "Per-modality partition mass/numerator preservation",
+      "Tail moment recovery with shared softmax normalizer",
+      "Value norm or output-error routing",
+      "W_O-aware per-head residual drift",
+      "Set cancellation at fixed block budget",
+      "Downstream-Jacobian or trajectory-aware density allocation",
+      "Latency-target budget control",
+      "Static geometry plus dynamic TopP",
+      "Head localization followed by restricted LoRA"
+    ],
+    "candidateUnresolved": "A jointly implementable H3 method that selects feasible block supports using actual gated writeback and cross-modality causal response over the full layer/denoising state, while enforcing original position/codec geometry and counting selection, summary, movement, decoding and communication cost. This is a bounded gap hypothesis, not a priority claim.",
+    "requiredTests": [
+      "Matched QKV and exact block counts against probability-only, value-aware, ReSS-style projected drift and QUASAR recovery",
+      "Gate/WO/full-head metric versus downstream probe: measure ranking inversion rather than assume superiority",
+      "Source-modality perturbations and stereo/temporal tasks, not only global VBench",
+      "Frozen-model intervention versus router-only and backbone adaptation at equal executed density",
+      "Same checkpoint,NFE,scheduler,resolution,hardware,warmup,seed and timing scope"
+    ],
+    "mathematicalCaution": "If the actual H3 writeback map is 5376x7168, rank-nullity guarantees at least1792 null directions, but hard sparse attention errors form a constrained set; no25% free token/block saving follows. Cross-layer/step response may amplify or annihilate different errors, and augmented solver state must be included."
+  }
+}
