@@ -2,7 +2,7 @@
 
 更新：2026-12-14（北京时间）。对象为 MiniMax-H3-Base-FL2VA 的公开全注意力路径；源码固定于 Diffusers `7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9`。本篇记录源码核查、数学推导和公开研究证据；H3 上的候选恢复实验尚待实测。
 
-[联合读取与层间中转](05B_H3_SINGLE_STREAM.md) → 本篇 → [逐行 FFN 写回](06B_H3_FFN.md)。[SeetheTruth 的块稀疏说明](https://github.com/Qesire/SeetheTruth/blob/feat/research-portal-paper-detail/portal/src/notes/multimodal-block-attention.mdx)给出执行与阅读入口。
+[联合读取与层间中转](05B_H3_SINGLE_STREAM.md) → 本篇 → [功能稳定与响应指导稀疏方法](05D_H3_FUNCTIONAL_SPARSE_METHOD.md) → [逐行 FFN 写回](06B_H3_FFN.md)。[SeetheTruth 的块稀疏说明](https://github.com/Qesire/SeetheTruth/blob/feat/research-portal-paper-detail/portal/src/notes/multimodal-block-attention.mdx)给出执行与阅读入口。
 
 ## 1. 比较的对象与信息路径
 
