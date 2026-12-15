@@ -1,0 +1,42 @@
+{
+  "checked_date": "2026-12-16",
+  "scope": "local temporary fixtures; no Slurm, CUDA, checkpoint, author dependency install or model run",
+  "fixture_checks": [
+    "CPU inventory stays model_untested",
+    "case traversal refused",
+    "public output path refused",
+    "CUDA probe refuses missing allocation before CUDA use",
+    "matrix requires Dense first",
+    "matrix dry-run neither submits nor creates output",
+    "in-repository environment file refused before sourcing"
+  ],
+  "fixture_check_count": 7,
+  "syntax_checks": [
+    {
+      "file": "bootstrap.sh",
+      "check": "bash -n"
+    },
+    {
+      "file": "common.sh",
+      "check": "bash -n"
+    },
+    {
+      "file": "preflight_env.py",
+      "check": "ast.parse"
+    },
+    {
+      "file": "run.sbatch",
+      "check": "bash -n"
+    },
+    {
+      "file": "submit.sh",
+      "check": "bash -n"
+    }
+  ],
+  "dependency_error_path": {
+    "check": "mock ImportError is reported as blocked",
+    "passed": true,
+    "actual_author_stack_imported": false
+  },
+  "evidence_kind": "standalone shell/Python smoke checks, not unittest discovery"
+}
