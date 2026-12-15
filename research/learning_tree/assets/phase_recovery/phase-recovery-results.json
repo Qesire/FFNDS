@@ -1,0 +1,2657 @@
+{
+  "schema_version": 1,
+  "seed": 20261215,
+  "dtype": "float64",
+  "numpy_version": "2.3.5",
+  "scipy_version": "1.17.0",
+  "absolute_tolerance": 2e-11,
+  "evidence_type": "executed_independent_synthetic_cpu_algebra_witnesses",
+  "model_scope": "No H3/Wan checkpoint, GPU, production kernel, or real media quality/performance measurement.",
+  "source_sha256": "36986121ac33207c485017ad0b8f2928aa29494c9ac5a3849988a6af7650cb35",
+  "all_passed": true,
+  "witness_count": 8,
+  "witnesses": [
+    {
+      "id": "original_positions_follow_the_permutation",
+      "shape": {
+        "tokens": 8,
+        "qk_dim": 6,
+        "value_dim": 3
+      },
+      "permutation": [
+        6,
+        1,
+        7,
+        2,
+        0,
+        4,
+        3,
+        5
+      ],
+      "correct_permutation_max_abs_output_error": 2.220446049250313e-16,
+      "reassigned_raster_positions_max_abs_output_error": 0.4945533405676135,
+      "scope": "Synthetic 3-axis RoPE; no H3 frequency schedule or model activation is used.",
+      "consequence": "A storage permutation is lossless when original coordinates move with their rows. Reassigning coordinates changes logits and readout.",
+      "passed": true
+    },
+    {
+      "id": "transport_and_joint_phase_content_moment",
+      "positions": [
+        0.0,
+        1.0,
+        2.0,
+        3.0
+      ],
+      "frequency": 1.5707963267948966,
+      "anchor_position": 1.5,
+      "content_complex_as_real_imag": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          6.123233995736766e-17,
+          -1.0
+        ],
+        [
+          -1.0,
+          -1.2246467991473532e-16
+        ],
+        [
+          -1.8369701987210297e-16,
+          1.0
+        ]
+      ],
+      "post_rope_keys_as_real_imag": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "per_token_transport_roundtrip_max_abs_error": 1.0146536357569526e-17,
+      "joint_local_moment": [
+        -0.7071067811865475,
+        -0.7071067811865476
+      ],
+      "dense_post_rope_first_moment": [
+        1.0,
+        0.0
+      ],
+      "joint_moment_recovery": [
+        1.0,
+        0.0
+      ],
+      "joint_moment_max_abs_error": 0.0,
+      "content_mean_then_center_rotation": [
+        5.887846720064156e-17,
+        -1.9626155733547193e-17
+      ],
+      "geometry_mean_times_content_mean": [
+        3.268411497039467e-33,
+        -1.0894704990131561e-33
+      ],
+      "content_phase_covariance_magnitude": 1.0,
+      "dense_sum_of_logits": 2.8,
+      "joint_moment_sum_of_logits": 2.8,
+      "naive_sum_of_logits": 1.9626155733547187e-16,
+      "scope": "The joint first moment recovers the arithmetic sum of logits, not the exponential partition or attention readout.",
+      "cost": "A lossless per-token transport keeps N feature rows and relative offsets. A first-moment summary costs O(ND) to construct and O(D) memory per block, but preserves only that first moment.",
+      "passed": true
+    },
+    {
+      "id": "two_atom_cancellation_and_recovery",
+      "keys": [
+        [
+          -1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "values": [
+        [
+          -1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "q0": 0.0,
+      "key_first_moment": 0.0,
+      "key_second_moment": 1.0,
+      "key_value_cross_moment": 1.0,
+      "dense_formula": "Z=2 cosh(q); U=2 sinh(q); o=tanh(q)",
+      "taylor1_formula": "Z=2; U=2q; o=q; first derivative at q0 is exact but output can exceed the value range.",
+      "taylor2_formula": "Z=2+q^2; U=2q; o=2q/(2+q^2); positive per-token quadratic weights preserve the value range, but distant response can have the wrong sign.",
+      "series": [
+        {
+          "q": -3.0,
+          "dense": {
+            "Z": 20.135323991555534,
+            "U": -20.03574985481981,
+            "o": -0.9950547536867306,
+            "do_dq": 0.00986603716543999
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.9950547536867306,
+              "relative_partition_error": 0.9006720725805668,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": -6.0,
+              "o": -3.0,
+              "abs_output_error": 2.0049452463132695,
+              "relative_partition_error": 0.9006720725805668,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 11.0,
+              "U": -6.0,
+              "o": -0.5454545454545454,
+              "abs_output_error": 0.44960020823218516,
+              "relative_partition_error": 0.45369639919311744,
+              "do_dq": -0.11570247933884298
+            },
+            "two_point_positive_representatives": {
+              "Z": 20.13532399155553,
+              "U": -20.035749854819805,
+              "o": -0.9950547536867306,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 1.7644184321496182e-16,
+              "do_dq": 0.00986603716543999
+            }
+          }
+        },
+        {
+          "q": -2.0,
+          "dense": {
+            "Z": 7.524391382167264,
+            "U": -7.253720815694038,
+            "o": -0.9640275800758169,
+            "do_dq": 0.07065082485316443
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.9640275800758169,
+              "relative_partition_error": 0.7341977711659203,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": -4.0,
+              "o": -2.0,
+              "abs_output_error": 1.035972419924183,
+              "relative_partition_error": 0.7341977711659203,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 6.0,
+              "U": -4.0,
+              "o": -0.6666666666666666,
+              "abs_output_error": 0.2973609134091503,
+              "relative_partition_error": 0.202593313497761,
+              "do_dq": -0.1111111111111111
+            },
+            "two_point_positive_representatives": {
+              "Z": 7.524391382167263,
+              "U": -7.253720815694038,
+              "o": -0.964027580075817,
+              "abs_output_error": 1.1102230246251565e-16,
+              "relative_partition_error": 1.1803990177931197e-16,
+              "do_dq": 0.07065082485316443
+            }
+          }
+        },
+        {
+          "q": -1.0,
+          "dense": {
+            "Z": 3.0861612696304883,
+            "U": -2.350402387287603,
+            "o": -0.7615941559557647,
+            "do_dq": 0.41997434161402625
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.7615941559557647,
+              "relative_partition_error": 0.35194572633611476,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": -2.0,
+              "o": -1.0,
+              "abs_output_error": 0.23840584404423526,
+              "relative_partition_error": 0.35194572633611476,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 3.0,
+              "U": -2.0,
+              "o": -0.6666666666666666,
+              "abs_output_error": 0.09492748928909811,
+              "relative_partition_error": 0.02791858950417214,
+              "do_dq": 0.2222222222222222
+            },
+            "two_point_positive_representatives": {
+              "Z": 3.0861612696304874,
+              "U": -2.3504023872876028,
+              "o": -0.7615941559557649,
+              "abs_output_error": 1.1102230246251565e-16,
+              "relative_partition_error": 2.8779391033135104e-16,
+              "do_dq": 0.41997434161402625
+            }
+          }
+        },
+        {
+          "q": -0.5,
+          "dense": {
+            "Z": 2.2552519304127614,
+            "U": -1.0421906109874948,
+            "o": -0.4621171572600098,
+            "do_dq": 0.7864477329659274
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.4621171572600098,
+              "relative_partition_error": 0.11318111602992602,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": -1.0,
+              "o": -0.5,
+              "abs_output_error": 0.03788284273999021,
+              "relative_partition_error": 0.11318111602992602,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 2.25,
+              "U": -1.0,
+              "o": -0.4444444444444444,
+              "abs_output_error": 0.017672712815565372,
+              "relative_partition_error": 0.0023287555336667758,
+              "do_dq": 0.691358024691358
+            },
+            "two_point_positive_representatives": {
+              "Z": 2.2552519304127614,
+              "U": -1.0421906109874948,
+              "o": -0.4621171572600098,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 0.0,
+              "do_dq": 0.7864477329659274
+            }
+          }
+        },
+        {
+          "q": 0.0,
+          "dense": {
+            "Z": 2.0,
+            "U": 0.0,
+            "o": 0.0,
+            "do_dq": 1.0
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 0.0,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 0.0,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 0.0,
+              "do_dq": 1.0
+            },
+            "two_point_positive_representatives": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 0.0,
+              "do_dq": 1.0
+            }
+          }
+        },
+        {
+          "q": 0.5,
+          "dense": {
+            "Z": 2.2552519304127614,
+            "U": 1.0421906109874948,
+            "o": 0.4621171572600098,
+            "do_dq": 0.7864477329659274
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.4621171572600098,
+              "relative_partition_error": 0.11318111602992602,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": 1.0,
+              "o": 0.5,
+              "abs_output_error": 0.03788284273999021,
+              "relative_partition_error": 0.11318111602992602,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 2.25,
+              "U": 1.0,
+              "o": 0.4444444444444444,
+              "abs_output_error": 0.017672712815565372,
+              "relative_partition_error": 0.0023287555336667758,
+              "do_dq": 0.691358024691358
+            },
+            "two_point_positive_representatives": {
+              "Z": 2.2552519304127614,
+              "U": 1.0421906109874948,
+              "o": 0.4621171572600098,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 0.0,
+              "do_dq": 0.7864477329659274
+            }
+          }
+        },
+        {
+          "q": 1.0,
+          "dense": {
+            "Z": 3.0861612696304883,
+            "U": 2.350402387287603,
+            "o": 0.7615941559557647,
+            "do_dq": 0.41997434161402625
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.7615941559557647,
+              "relative_partition_error": 0.35194572633611476,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": 2.0,
+              "o": 1.0,
+              "abs_output_error": 0.23840584404423526,
+              "relative_partition_error": 0.35194572633611476,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 3.0,
+              "U": 2.0,
+              "o": 0.6666666666666666,
+              "abs_output_error": 0.09492748928909811,
+              "relative_partition_error": 0.02791858950417214,
+              "do_dq": 0.2222222222222222
+            },
+            "two_point_positive_representatives": {
+              "Z": 3.0861612696304874,
+              "U": 2.3504023872876028,
+              "o": 0.7615941559557649,
+              "abs_output_error": 1.1102230246251565e-16,
+              "relative_partition_error": 2.8779391033135104e-16,
+              "do_dq": 0.41997434161402625
+            }
+          }
+        },
+        {
+          "q": 2.0,
+          "dense": {
+            "Z": 7.524391382167264,
+            "U": 7.253720815694038,
+            "o": 0.9640275800758169,
+            "do_dq": 0.07065082485316443
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.9640275800758169,
+              "relative_partition_error": 0.7341977711659203,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": 4.0,
+              "o": 2.0,
+              "abs_output_error": 1.035972419924183,
+              "relative_partition_error": 0.7341977711659203,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 6.0,
+              "U": 4.0,
+              "o": 0.6666666666666666,
+              "abs_output_error": 0.2973609134091503,
+              "relative_partition_error": 0.202593313497761,
+              "do_dq": -0.1111111111111111
+            },
+            "two_point_positive_representatives": {
+              "Z": 7.524391382167263,
+              "U": 7.253720815694038,
+              "o": 0.964027580075817,
+              "abs_output_error": 1.1102230246251565e-16,
+              "relative_partition_error": 1.1803990177931197e-16,
+              "do_dq": 0.07065082485316443
+            }
+          }
+        },
+        {
+          "q": 3.0,
+          "dense": {
+            "Z": 20.135323991555534,
+            "U": 20.03574985481981,
+            "o": 0.9950547536867306,
+            "do_dq": 0.00986603716543999
+          },
+          "methods": {
+            "mean_pool": {
+              "Z": 2.0,
+              "U": 0.0,
+              "o": 0.0,
+              "abs_output_error": 0.9950547536867306,
+              "relative_partition_error": 0.9006720725805668,
+              "do_dq": 0.0
+            },
+            "taylor1": {
+              "Z": 2.0,
+              "U": 6.0,
+              "o": 3.0,
+              "abs_output_error": 2.0049452463132695,
+              "relative_partition_error": 0.9006720725805668,
+              "do_dq": 1.0
+            },
+            "taylor2": {
+              "Z": 11.0,
+              "U": 6.0,
+              "o": 0.5454545454545454,
+              "abs_output_error": 0.44960020823218516,
+              "relative_partition_error": 0.45369639919311744,
+              "do_dq": -0.11570247933884298
+            },
+            "two_point_positive_representatives": {
+              "Z": 20.13532399155553,
+              "U": 20.035749854819805,
+              "o": 0.9950547536867306,
+              "abs_output_error": 0.0,
+              "relative_partition_error": 1.7644184321496182e-16,
+              "do_dq": 0.00986603716543999
+            }
+          }
+        }
+      ],
+      "scope": "Two effective post-RoPE keys with opposite phases and paired values. This is an exact toy distribution, not a measured H3 block.",
+      "passed": true
+    },
+    {
+      "id": "query_anchor_central_moment_recovery",
+      "shape": {
+        "tokens": 12,
+        "key_dim": 3,
+        "value_dim": 2
+      },
+      "q0": [
+        0.3,
+        -0.2,
+        0.1
+      ],
+      "direction": [
+        0.6965260331469924,
+        -0.3980148760839957,
+        0.5970223141259935
+      ],
+      "stored_radius": 1.1769364129640594,
+      "first_response_jacobian": [
+        [
+          0.3753680585886858,
+          0.09734766621165145,
+          0.13393662650016877
+        ],
+        [
+          -0.004180583999160904,
+          -0.072262657500108,
+          -0.02681620981511643
+        ]
+      ],
+      "dense_central_finite_difference_jacobian": [
+        [
+          0.37536805858329186,
+          0.09734766621000145,
+          0.13393662650074134
+        ],
+        [
+          -0.0041805839977315795,
+          -0.07226265749914196,
+          -0.02681620981485888
+        ]
+      ],
+      "first_response_max_abs_error": 5.393963053990092e-12,
+      "constant_readout_baseline_response_error_frobenius": 0.41746286721592396,
+      "moment_vs_direct_positive_polynomial_max_abs_error": 5.551115123125783e-17,
+      "series": [
+        {
+          "query_displacement_norm": 0.0,
+          "q": [
+            0.3,
+            -0.2,
+            0.1
+          ],
+          "eta_from_stored_radius": 0.0,
+          "dense": {
+            "logZ": 2.4064511365922883,
+            "Z": 11.094518267863206,
+            "U": [
+              -2.227908140609438,
+              0.6084671449129284
+            ],
+            "o": [
+              -0.20081161586464547,
+              0.05484394456994469
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 2.4064511365922883,
+              "Z": 11.094518267863206,
+              "U": [
+                -2.227908140609438,
+                0.6084671449129284
+              ],
+              "o": [
+                -0.20081161586464547,
+                0.05484394456994469
+              ],
+              "abs_output_error_l2": 0.0,
+              "relative_partition_error": 0.0,
+              "numerator_error_l2": 0.0,
+              "partition_absolute_error_bound": 0.0,
+              "numerator_l2_error_bound": 0.0,
+              "output_l2_error_bound": 0.0
+            },
+            "taylor2": {
+              "logZ": 2.4064511365922883,
+              "Z": 11.094518267863206,
+              "U": [
+                -2.227908140609438,
+                0.6084671449129284
+              ],
+              "o": [
+                -0.20081161586464547,
+                0.05484394456994469
+              ],
+              "abs_output_error_l2": 0.0,
+              "relative_partition_error": 0.0,
+              "numerator_error_l2": 0.0,
+              "partition_absolute_error_bound": 0.0,
+              "numerator_l2_error_bound": 0.0,
+              "output_l2_error_bound": 0.0
+            }
+          }
+        },
+        {
+          "query_displacement_norm": 0.05,
+          "q": [
+            0.3348263016573496,
+            -0.2199007438041998,
+            0.12985111570629967
+          ],
+          "eta_from_stored_radius": 0.05884682064820297,
+          "dense": {
+            "logZ": 2.3988989573708426,
+            "Z": 11.011046072756296,
+            "U": [
+              -2.042963706968485,
+              0.6097228426775454
+            ],
+            "o": [
+              -0.18553765859024224,
+              0.0553737436614793
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 2.3984661552746918,
+              "Z": 11.006281500068091,
+              "U": [
+                -2.043625083189307,
+                0.6090429012550449
+              ],
+              "o": [
+                -0.18567806785394905,
+                0.055335937142010856
+              ],
+              "abs_output_error_l2": 0.0001454100899147216,
+              "relative_partition_error": 0.0004327084508340006,
+              "numerator_error_l2": 0.0009485456465035762,
+              "partition_absolute_error_bound": 0.02021219492761154,
+              "numerator_l2_error_bound": 0.019543570188315276,
+              "output_l2_error_bound": 0.0022606729745213777
+            },
+            "taylor2": {
+              "logZ": 2.398896533615095,
+              "Z": 11.011019384702431,
+              "U": [
+                -2.0430088792108445,
+                0.6097136732543504
+              ],
+              "o": [
+                -0.1855422107465535,
+                0.055373045124361815
+              ],
+              "abs_output_error_l2": 4.605440390087565e-06,
+              "relative_partition_error": 2.4237528104313284e-06,
+              "numerator_error_l2": 4.609348979540294e-05,
+              "partition_absolute_error_bound": 0.00039647446993722467,
+              "numerator_l2_error_bound": 0.00038335898989911844,
+              "output_l2_error_bound": 4.433990347145516e-05
+            }
+          }
+        },
+        {
+          "query_displacement_norm": 0.15,
+          "q": [
+            0.40447890497204886,
+            -0.25970223141259935,
+            0.18955334711889904
+          ],
+          "eta_from_stored_radius": 0.1765404619446089,
+          "dense": {
+            "logZ": 2.3864323996466785,
+            "Z": 10.874628327908663,
+            "U": [
+              -1.6767191386258828,
+              0.6162459115324034
+            ],
+            "o": [
+              -0.15418633980554058,
+              0.05666822745112759
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 2.3824961926394987,
+              "Z": 10.83190767351196,
+              "U": [
+                -1.6833972983410168,
+                0.6100521983828717
+              ],
+              "o": [
+                -0.15541097183255623,
+                0.056319922286143194
+              ],
+              "abs_output_error_l2": 0.0012732007263378579,
+              "relative_partition_error": 0.003928470298802285,
+              "numerator_error_l2": 0.009108232526649699,
+              "partition_absolute_error_bound": 0.20138819976559316,
+              "numerator_l2_error_bound": 0.19472622499996955,
+              "output_l2_error_bound": 0.025114863359516782
+            },
+            "taylor2": {
+              "logZ": 2.386362945802397,
+              "Z": 10.873873069394264,
+              "U": [
+                -1.6779393258709814,
+                0.6159935022917071
+              ],
+              "o": [
+                -0.15430926176559204,
+                0.056648950963524666
+              ],
+              "abs_output_error_l2": 0.00012442423894561954,
+              "relative_partition_error": 6.945143241914422e-05,
+              "numerator_error_l2": 0.0012460206009091554,
+              "partition_absolute_error_bound": 0.011851055272270332,
+              "numerator_l2_error_bound": 0.011459019238074826,
+              "output_l2_error_bound": 0.0014767259957248371
+            }
+          }
+        },
+        {
+          "query_displacement_norm": 0.4,
+          "q": [
+            0.5786104132587969,
+            -0.3592059504335983,
+            0.33880892565039744
+          ],
+          "eta_from_stored_radius": 0.4707745651856238,
+          "dense": {
+            "logZ": 2.3712415642033497,
+            "Z": 10.710682031770519,
+            "U": [
+              -0.7694231438500903,
+              0.6574038002199142
+            ],
+            "o": [
+              -0.07183698867801246,
+              0.06137833223597645
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 2.3425712860515167,
+              "Z": 10.407964038770507,
+              "U": [
+                -0.829964688691946,
+                0.6117789308075625
+              ],
+              "o": [
+                -0.07974323177907422,
+                0.058779885146474045
+              ],
+              "abs_output_error_l2": 0.008322295792029399,
+              "relative_partition_error": 0.028263185491089762,
+              "numerator_error_l2": 0.07580835943834009,
+              "partition_absolute_error_bound": 1.8467859635917776,
+              "numerator_l2_error_bound": 1.7856937968149917,
+              "output_l2_error_bound": 0.30287047715309523
+            },
+            "taylor2": {
+              "logZ": 2.369748752105757,
+              "Z": 10.694704924436646,
+              "U": [
+                -0.7926714896860629,
+                0.6523746337435988
+              ],
+              "o": [
+                -0.0741181262397305,
+                0.06099977870852413
+              ],
+              "abs_output_error_l2": 0.0023123346100051264,
+              "relative_partition_error": 0.0014916984078586944,
+              "numerator_error_l2": 0.023786090463871583,
+              "partition_absolute_error_bound": 0.2898066196669441,
+              "numerator_l2_error_bound": 0.2802197402500811,
+              "output_l2_error_bound": 0.04739085328886379
+            }
+          }
+        },
+        {
+          "query_displacement_norm": 0.8,
+          "q": [
+            0.8572208265175938,
+            -0.5184119008671966,
+            0.5776178513007948
+          ],
+          "eta_from_stored_radius": 0.9415491303712475,
+          "dense": {
+            "logZ": 2.3969429623617886,
+            "Z": 10.989529571538046,
+            "U": [
+              0.7329132591807099,
+              0.8084063198309798
+            ],
+            "o": [
+              0.06669195932452772,
+              0.07356150366296696
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 2.2786914355107455,
+              "Z": 9.763895359577749,
+              "U": [
+                0.4034944628392497,
+                0.6123507597489196
+              ],
+              "o": [
+                0.041325152306497,
+                0.0627158257230034
+              ],
+              "abs_output_error_l2": 0.027588106645209002,
+              "relative_partition_error": 0.11152745019537386,
+              "numerator_error_l2": 0.38334648299175345,
+              "partition_absolute_error_bound": 11.096568173905126,
+              "numerator_l2_error_bound": 10.72949077192416,
+              "output_l2_error_bound": 3.036364967652387
+            },
+            "taylor2": {
+              "logZ": 2.3832321258734246,
+              "Z": 10.839882168343687,
+              "U": [
+                0.5434361042057835,
+                0.7646849507739629
+              ],
+              "o": [
+                0.05013302688776546,
+                0.07054365895296492
+              ],
+              "abs_output_error_l2": 0.01683168530299163,
+              "relative_partition_error": 0.013617271077911622,
+              "numerator_error_l2": 0.19445603711279363,
+              "partition_absolute_error_bound": 3.482654704748545,
+              "numerator_l2_error_bound": 3.3674475685438394,
+              "output_l2_error_bound": 0.9634211140255032
+            }
+          }
+        },
+        {
+          "query_displacement_norm": 1.6,
+          "q": [
+            1.4144416530351878,
+            -0.8368238017343932,
+            1.0552357026015897
+          ],
+          "eta_from_stored_radius": 1.883098260742495,
+          "dense": {
+            "logZ": 2.636884058847556,
+            "Z": 13.969607247055274,
+            "U": [
+              4.568982071762051,
+              1.563730806001658
+            ],
+            "o": [
+              0.3270658931893143,
+              0.1119380651400407
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 2.1509317344292023,
+              "Z": 8.592860932856441,
+              "U": [
+                2.435748862424768,
+                0.6065503487552361
+              ],
+              "o": [
+                0.2834619204776395,
+                0.07058770687606211
+              ],
+              "abs_output_error_l2": 0.060092916094992926,
+              "relative_partition_error": 0.384888867604508,
+              "numerator_error_l2": 2.338135657560081,
+              "partition_absolute_error_bound": 100.15506924958406,
+              "numerator_l2_error_bound": 96.84191314229157,
+              "output_l2_error_bound": 96.47022575098704
+            },
+            "taylor2": {
+              "logZ": 2.51613182457376,
+              "Z": 12.38061353479074,
+              "U": [
+                2.928379731025268,
+                1.1428062059069022
+              ],
+              "o": [
+                0.23652945169447648,
+                0.09230610443460693
+              ],
+              "abs_output_error_l2": 0.09264049395209356,
+              "relative_partition_error": 0.11374648436157618,
+              "numerator_error_l2": 1.693739519346449,
+              "partition_absolute_error_bound": 62.86727890281197,
+              "numerator_l2_error_bound": 60.78761273507502,
+              "output_l2_error_bound": 58.716286068189376
+            }
+          }
+        },
+        {
+          "query_displacement_norm": 3.2,
+          "q": [
+            2.5288833060703753,
+            -1.4736476034687864,
+            2.0104714052031794
+          ],
+          "eta_from_stored_radius": 3.76619652148499,
+          "dense": {
+            "logZ": 3.705538730516104,
+            "Z": 40.67195263785208,
+            "U": [
+              24.947175616048646,
+              7.626754893684887
+            ],
+            "o": [
+              0.6133754097862297,
+              0.18751877888908908
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 1.8954123322661167,
+              "Z": 6.655292030595889,
+              "U": [
+                5.1095036673795375,
+                0.574561138837794
+              ],
+              "o": [
+                0.7677354568199245,
+                0.08633146918217953
+              ],
+              "abs_output_error_l2": 0.18456948763532527,
+              "relative_partition_error": 0.8363665474865345,
+              "numerator_error_l2": 21.05389904741916,
+              "partition_absolute_error_bound": 2039.7711457740509,
+              "numerator_l2_error_bound": 1972.2949782696453,
+              "output_l2_error_bound": 23039.635653160614
+            },
+            "taylor2": {
+              "logZ": 2.9118050462001297,
+              "Z": 18.38996335950442,
+              "U": [
+                6.635701900746065,
+                2.2359120487845985
+              ],
+              "o": [
+                0.36083279618480363,
+                0.12158327915476894
+              ],
+              "abs_output_error_l2": 0.26100816425900114,
+              "relative_partition_error": 0.547846558456368,
+              "numerator_error_l2": 19.088511104971754,
+              "partition_absolute_error_bound": 2560.726331279894,
+              "numerator_l2_error_bound": 2476.0168288338173,
+              "output_l2_error_bound": 22409.030725918485
+            }
+          }
+        },
+        {
+          "query_displacement_norm": 6.4,
+          "q": [
+            4.757766612140751,
+            -2.747295206937573,
+            3.9209428104063586
+          ],
+          "eta_from_stored_radius": 7.53239304296998,
+          "dense": {
+            "logZ": 6.684966918700807,
+            "Z": 800.2842032965472,
+            "U": [
+              564.5970712476488,
+              183.55188699363922
+            ],
+            "o": [
+              0.7054957088018844,
+              0.22935837823306834
+            ]
+          },
+          "methods": {
+            "taylor1": {
+              "logZ": 1.384373527939945,
+              "Z": 3.992324041757958,
+              "U": [
+                6.931802485825115,
+                0.4703716015011722
+              ],
+              "o": [
+                1.7362825295044946,
+                0.11781899379441438
+              ],
+              "abs_output_error_l2": 1.0368039853391524,
+              "relative_partition_error": 0.9950113671801685,
+              "numerator_error_l2": 586.9492254543649,
+              "partition_absolute_error_bound": 211513.68405091588,
+              "numerator_l2_error_bound": 204516.755594475,
+              "output_l2_error_bound": 267860684.7816702
+            },
+            "taylor2": {
+              "logZ": 3.470397894493926,
+              "Z": 32.14953202190707,
+              "U": [
+                10.593897475223896,
+                4.456763873446736
+              ],
+              "o": [
+                0.32951949247675166,
+                0.1386260885666965
+              ],
+              "abs_output_error_l2": 0.38676926407131346,
+              "relative_partition_error": 0.9598273564697691,
+              "numerator_error_l2": 582.2324103614952,
+              "partition_absolute_error_bound": 531068.0674126898,
+              "numerator_l2_error_bound": 513500.1956702051,
+              "output_l2_error_bound": 329021325.9703163
+            }
+          }
+        }
+      ],
+      "scope": "A fixed synthetic block; the Taylor approximation is local in effective query space, not necessarily local in physical token coordinates.",
+      "cost": {
+        "first_order_summary_scalars_excluding_anchor": 12,
+        "second_order_additional_dense_scalars": 27,
+        "first_order_application": "O(D*Dv) per query and block",
+        "second_order_application": "O(D^2*Dv) per query and block, without symmetry or low-rank compression",
+        "construction": "Exact anchor logits read every original key; value-weighted second moments cost O(N*D^2*Dv) in this direct construction.",
+        "warning": "These costs can exceed sparse exact attention at H3 dimensions. This oracle demonstrates recovery and its cost, not a speedup."
+      },
+      "passed": true
+    },
+    {
+      "id": "exact_sparse_plus_recovered_tail_shared_normalizer",
+      "shape": {
+        "kept_tokens": 2,
+        "tail_tokens": 31,
+        "key_dim": 1,
+        "value_dim": 1
+      },
+      "q": [
+        1.0
+      ],
+      "tail_anchor_q0": [
+        0.0
+      ],
+      "protected_source_token": {
+        "key": 2.0,
+        "value": 1.0,
+        "logit_is_identical_in_all_routes": 2.0
+      },
+      "dense": {
+        "logZ": 3.695814810094566,
+        "Z": 40.27837845023675,
+        "U": [
+          8.393497312972585
+        ],
+        "o": [
+          0.20838717038578422
+        ]
+      },
+      "exact_kept": {
+        "logZ": 2.1269280110429727,
+        "Z": 8.389056098930652,
+        "U": [
+          7.389056098930651
+        ],
+        "o": [
+          0.8807970779778823
+        ]
+      },
+      "exact_tail": {
+        "logZ": 3.4622712312291197,
+        "Z": 31.889322351306095,
+        "U": [
+          1.004441214041937
+        ],
+        "o": [
+          0.031497728392488024
+        ]
+      },
+      "quadratic_moment_tail": {
+        "logZ": 3.4620346170403025,
+        "Z": 31.881777777777778,
+        "U": [
+          0.987730350047392
+        ],
+        "o": [
+          0.030981031137349537
+        ]
+      },
+      "exact_block_merge_max_abs_error": 8.326672684688674e-17,
+      "shared_normalizer_recovered": {
+        "logZ": 3.6956274817934585,
+        "Z": 40.27083387670844,
+        "U": [
+          8.376786448978043
+        ],
+        "o": [
+          0.2080112489009807
+        ],
+        "abs_output_error": 0.00037592148480353194
+      },
+      "independently_normalized_half_average": {
+        "o": [
+          0.4558890545576159
+        ],
+        "abs_output_error": 0.2475018841718317
+      },
+      "omitted_tail": {
+        "logZ": 2.1269280110429727,
+        "Z": 8.389056098930652,
+        "U": [
+          7.389056098930651
+        ],
+        "o": [
+          0.8807970779778823
+        ],
+        "abs_output_error": 0.6724099075920981
+      },
+      "protected_source_attention_mass": {
+        "dense": 0.18344969145318754,
+        "tail_omitted": 0.8807970779778823,
+        "tail_recovered": 0.18348405999122558
+      },
+      "scope": "The protected source logit is unchanged. Its attention mass still changes when other sources are removed; restoring Z and U and merging once fixes that mechanism.",
+      "passed": true
+    },
+    {
+      "id": "positive_representatives_of_identical_effective_keys",
+      "original_tokens": 64,
+      "representatives": 2,
+      "keys": [
+        [
+          -1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "values": [
+        [
+          -1.0
+        ],
+        [
+          1.0
+        ]
+      ],
+      "weights": [
+        32.0,
+        32.0
+      ],
+      "original_values_vary_within_each_key_group": true,
+      "query_test_range": [
+        -4.0,
+        4.0
+      ],
+      "query_test_count": 33,
+      "max_abs_output_error": 4.440892098500626e-16,
+      "max_abs_first_response_error": 4.859394137080031e-16,
+      "identity": "For a group with identical effective keys, sum_j exp(q*k)*v_j = n*exp(q*k)*mean(v). Counts, one key and the group mean value preserve Z/U for every q.",
+      "scope": "Exact repeated-key toy structure only. This does not establish that real H3 geometric blocks have repeated keys or admit two representatives.",
+      "position_contract": "Representatives evaluate an attention-kernel sum; original model token coordinates and downstream state rows are not replaced or renumbered.",
+      "passed": true
+    },
+    {
+      "id": "original_token_positive_cubature_at_query_anchors",
+      "shape": {
+        "original_tokens": 64,
+        "key_dim": 2,
+        "value_dim": 2,
+        "anchors": 3
+      },
+      "feature_count_including_one_duplicate": 19,
+      "feature_matrix_rank_at_tolerance_1e_minus_10": 18,
+      "feature_definition": "[1] plus [exp(q_a*k), exp(q_a*k)*v, exp(q_a*k)*(k*d), exp(q_a*k)*(k*d)*v] for each anchor a",
+      "solver": "scipy.optimize.linprog(method='highs'), nonnegative original-token weights, equality constraints with row scaling",
+      "solver_primal_feasibility_tolerance": 1e-09,
+      "representative_count": 18,
+      "selected_original_token_ids": [
+        1,
+        2,
+        7,
+        11,
+        16,
+        20,
+        25,
+        29,
+        33,
+        38,
+        39,
+        42,
+        46,
+        47,
+        51,
+        55,
+        60,
+        63
+      ],
+      "selected_original_positions": [
+        1.0,
+        2.0,
+        7.0,
+        11.0,
+        16.0,
+        20.0,
+        25.0,
+        29.0,
+        33.0,
+        38.0,
+        39.0,
+        42.0,
+        46.0,
+        47.0,
+        51.0,
+        55.0,
+        60.0,
+        63.0
+      ],
+      "selected_original_rope_angles": [
+        0.19,
+        0.38,
+        1.33,
+        2.09,
+        3.04,
+        3.8,
+        4.75,
+        5.51,
+        6.2700000000000005,
+        7.22,
+        7.41,
+        7.98,
+        8.74,
+        8.93,
+        9.69,
+        10.45,
+        11.4,
+        11.97
+      ],
+      "selected_original_post_rope_keys": [
+        [
+          1.2021442766578296,
+          0.3048446385255818
+        ],
+        [
+          1.079478957993315,
+          0.5418834968756392
+        ],
+        [
+          0.013787930619820865,
+          0.8811379020786309
+        ],
+        [
+          -0.5290355001104372,
+          0.5718054484716397
+        ],
+        [
+          -1.0602581162548506,
+          0.06390200559776361
+        ],
+        [
+          -1.0421777925183142,
+          -0.6942895508711274
+        ],
+        [
+          -0.15444013534273354,
+          -1.0324860564078708
+        ],
+        [
+          0.42573417631619503,
+          -0.6708951574278638
+        ],
+        [
+          0.8254886053552256,
+          -0.10203765545648387
+        ],
+        [
+          0.6376791015289628,
+          0.9915542309737876
+        ],
+        [
+          0.43105596897323406,
+          1.1483448252206103
+        ],
+        [
+          -0.32670621690390866,
+          1.193114704473125
+        ],
+        [
+          -0.8755947986661362,
+          0.46034488877928476
+        ],
+        [
+          -0.8774448535393201,
+          0.2588732091274619
+        ],
+        [
+          -0.6974156282406533,
+          -0.29860075305165046
+        ],
+        [
+          -0.5108436817061119,
+          -0.7934052610935535
+        ],
+        [
+          0.3366073144342292,
+          -1.2071893925586734
+        ],
+        [
+          0.8762410120614609,
+          -0.8356540876862792
+        ]
+      ],
+      "selected_original_values": [
+        [
+          0.3038137111342392,
+          0.9103716854385995
+        ],
+        [
+          0.45897065395668835,
+          0.694822634113414
+        ],
+        [
+          1.0247087477992147,
+          -0.990918029212037
+        ],
+        [
+          0.5785688939329139,
+          -0.7862331267183622
+        ],
+        [
+          -0.4771280293572416,
+          0.7383391126178253
+        ],
+        [
+          -0.9999701759258727,
+          0.2768480468104723
+        ],
+        [
+          -0.4628798932312777,
+          -1.06109737187779
+        ],
+        [
+          0.3603568551089068,
+          -0.2527857768773584
+        ],
+        [
+          0.9522024812159514,
+          1.0310132041569782
+        ],
+        [
+          0.6052056305631699,
+          0.24940975921097225
+        ],
+        [
+          0.3558548807194913,
+          -0.10624339442144101
+        ],
+        [
+          -0.23557167251873906,
+          -0.7867802669328665
+        ],
+        [
+          -0.8827905243151097,
+          -0.06784379769875343
+        ],
+        [
+          -1.020226633711741,
+          0.2904332290064977
+        ],
+        [
+          -0.7340563733111691,
+          1.1244869361623564
+        ],
+        [
+          0.10534593802846581,
+          0.116509786328504
+        ],
+        [
+          0.9624341562275219,
+          -1.040577974109183
+        ],
+        [
+          1.0117227710381989,
+          -0.3698174434631899
+        ]
+      ],
+      "positive_weights": [
+        0.5839987693196446,
+        3.7178518207239466,
+        3.3352173002681127,
+        4.756795987215566,
+        5.255672279835207,
+        5.655816339330668,
+        4.909013595237745,
+        5.024688846126994,
+        5.36829043956422,
+        4.577032895444101,
+        1.0089138999919793,
+        3.8880238939761775,
+        3.3394420097105244,
+        0.9342242956930822,
+        2.4495459548788774,
+        4.078664825979448,
+        3.8295733335179793,
+        1.287233513185729
+      ],
+      "sum_of_weights": 64.0,
+      "scaled_feature_match_max_abs_error": 4.796163466380676e-14,
+      "query_response_direction": [
+        0.6,
+        0.8
+      ],
+      "anchor_records": [
+        {
+          "q": [
+            0.0,
+            0.0
+          ],
+          "dense": {
+            "logZ": 4.1588830833596715,
+            "Z": 63.99999999999998,
+            "U": [
+              6.4720109333139,
+              -2.6392460206087125
+            ],
+            "o": [
+              0.10112517083302971,
+              -0.04123821907201115
+            ]
+          },
+          "recovered": {
+            "logZ": 4.1588830833596715,
+            "Z": 63.99999999999998,
+            "U": [
+              6.472010933313909,
+              -2.639246020608718
+            ],
+            "o": [
+              0.10112517083302985,
+              -0.04123821907201123
+            ]
+          },
+          "relative_partition_error": 0.0,
+          "abs_output_error_l2": 1.6184142622847344e-16,
+          "directional_response_dense": [
+            0.29345197366489273,
+            0.05003822041682616
+          ],
+          "directional_response_recovered": [
+            0.2934519736648919,
+            0.050038220416826415
+          ],
+          "directional_response_error_l2": 8.713493744337331e-16
+        },
+        {
+          "q": [
+            1.1,
+            -0.7
+          ],
+          "dense": {
+            "logZ": 4.454696809726103,
+            "Z": 86.03006341212095,
+            "U": [
+              37.49459199182896,
+              -4.855080262475716
+            ],
+            "o": [
+              0.43583127228691865,
+              -0.056434693523562764
+            ]
+          },
+          "recovered": {
+            "logZ": 4.4546968097261015,
+            "Z": 86.0300634121208,
+            "U": [
+              37.4945919918288,
+              -4.855080262475573
+            ],
+            "o": [
+              0.43583127228691754,
+              -0.0564346935235612
+            ]
+          },
+          "relative_partition_error": 1.817032275315025e-15,
+          "abs_output_error_l2": 1.9157505709963723e-15,
+          "directional_response_dense": [
+            0.1647613339689052,
+            0.34086620766923686
+          ],
+          "directional_response_recovered": [
+            0.16476133396890658,
+            0.34086620766923764
+          ],
+          "directional_response_error_l2": 1.5905664321074656e-15
+        },
+        {
+          "q": [
+            -0.8,
+            1.3
+          ],
+          "dense": {
+            "logZ": 4.708647883526455,
+            "Z": 110.90210591896255,
+            "U": [
+              -1.4801250877207497,
+              -21.73003456512337
+            ],
+            "o": [
+              -0.013346230673043254,
+              -0.19593888127788806
+            ]
+          },
+          "recovered": {
+            "logZ": 4.708647883526454,
+            "Z": 110.90210591896245,
+            "U": [
+              -1.4801250877206358,
+              -21.7300345651234
+            ],
+            "o": [
+              -0.013346230673042239,
+              -0.19593888127788853
+            ]
+          },
+          "relative_partition_error": 8.969710915958826e-16,
+          "abs_output_error_l2": 1.1191440480783371e-15,
+          "directional_response_dense": [
+            0.2672076631559776,
+            -0.18120637562032627
+          ],
+          "directional_response_recovered": [
+            0.2672076631559773,
+            -0.1812063756203264
+          ],
+          "directional_response_error_l2": 3.1031676915590914e-16
+        }
+      ],
+      "series": [
+        {
+          "query_displacement_norm": 0.0,
+          "q": [
+            0.0,
+            0.0
+          ],
+          "dense": {
+            "logZ": 4.1588830833596715,
+            "Z": 63.99999999999998,
+            "U": [
+              6.4720109333139,
+              -2.6392460206087125
+            ],
+            "o": [
+              0.10112517083302971,
+              -0.04123821907201115
+            ]
+          },
+          "recovered": {
+            "logZ": 4.1588830833596715,
+            "Z": 63.99999999999998,
+            "U": [
+              6.472010933313909,
+              -2.639246020608718
+            ],
+            "o": [
+              0.10112517083302985,
+              -0.04123821907201123
+            ]
+          },
+          "relative_partition_error": 0.0,
+          "abs_output_error_l2": 1.6184142622847344e-16,
+          "directional_response_error_l2": 8.713493744337331e-16
+        },
+        {
+          "query_displacement_norm": 0.05,
+          "q": [
+            0.03,
+            0.04000000000000001
+          ],
+          "dense": {
+            "logZ": 4.155181317393957,
+            "Z": 63.763524935902424,
+            "U": [
+              7.384538578008643,
+              -2.4686281892515014
+            ],
+            "o": [
+              0.11581132921104767,
+              -0.03871536574762864
+            ]
+          },
+          "recovered": {
+            "logZ": 4.155190584453222,
+            "Z": 63.76411583900491,
+            "U": [
+              7.382330822705478,
+              -2.4664326822359017
+            ],
+            "o": [
+              0.11577563219640316,
+              -0.038680575270004285
+            ]
+          },
+          "relative_partition_error": 9.2671022042495e-06,
+          "abs_output_error_l2": 4.984630565910724e-05,
+          "directional_response_error_l2": 0.0019898411516323673
+        },
+        {
+          "query_displacement_norm": 0.2,
+          "q": [
+            0.12,
+            0.16000000000000003
+          ],
+          "dense": {
+            "logZ": 4.153070586310403,
+            "Z": 63.62907922111294,
+            "U": [
+              10.166967918031503,
+              -1.965790090890694
+            ],
+            "o": [
+              0.15978492919410303,
+              -0.030894523619609756
+            ]
+          },
+          "recovered": {
+            "logZ": 4.1532310731249025,
+            "Z": 63.63929166880632,
+            "U": [
+              10.132374241929515,
+              -1.9316563916759328
+            ],
+            "o": [
+              0.15921569797886417,
+              -0.030353203830877345
+            ]
+          },
+          "relative_partition_error": 0.0001604996931968047,
+          "abs_output_error_l2": 0.0007855261231019687,
+          "directional_response_error_l2": 0.007759652357201926
+        },
+        {
+          "query_displacement_norm": 0.5,
+          "q": [
+            0.3,
+            0.4
+          ],
+          "dense": {
+            "logZ": 4.18950757735257,
+            "Z": 65.99028784618604,
+            "U": [
+              16.13806074553862,
+              -0.9359295468960127
+            ],
+            "o": [
+              0.24455205867800037,
+              -0.014182837769665913
+            ]
+          },
+          "recovered": {
+            "logZ": 4.190660815099655,
+            "Z": 66.06643423607753,
+            "U": [
+              15.929188262242029,
+              -0.7281811345555079
+            ],
+            "o": [
+              0.2411086423299568,
+              -0.011021953023126274
+            ]
+          },
+          "relative_partition_error": 0.001153902981435352,
+          "abs_output_error_l2": 0.004674217424005935,
+          "directional_response_error_l2": 0.01774000271417261
+        },
+        {
+          "query_displacement_norm": 1.0,
+          "q": [
+            0.6,
+            0.8
+          ],
+          "dense": {
+            "logZ": 4.364086423778523,
+            "Z": 78.5775805314046,
+            "U": [
+              28.550033398062276,
+              1.2331951752901074
+            ],
+            "o": [
+              0.3633356130970699,
+              0.015693982519571777
+            ]
+          },
+          "recovered": {
+            "logZ": 4.369562830331484,
+            "Z": 79.00908377349894,
+            "U": [
+              27.750218436143637,
+              2.1094310130418497
+            ],
+            "o": [
+              0.3512282020089892,
+              0.026698588469765177
+            ]
+          },
+          "relative_partition_error": 0.005491429478690561,
+          "abs_output_error_l2": 0.01636125775650552,
+          "directional_response_error_l2": 0.027453124387820473
+        },
+        {
+          "query_displacement_norm": 2.0,
+          "q": [
+            1.2,
+            1.6
+          ],
+          "dense": {
+            "logZ": 5.031047382613018,
+            "Z": 153.09327598791057,
+            "U": [
+              75.20709762529948,
+              10.92240582960928
+            ],
+            "o": [
+              0.49125016850013986,
+              0.07134477826754324
+            ]
+          },
+          "recovered": {
+            "logZ": 5.056515985443589,
+            "Z": 157.042424005762,
+            "U": [
+              72.38225163674201,
+              16.350718388234615
+            ],
+            "o": [
+              0.4609089046797078,
+              0.10411656908476334
+            ]
+          },
+          "relative_partition_error": 0.025795698683482894,
+          "abs_output_error_l2": 0.04466074969801438,
+          "directional_response_error_l2": 0.027131361190735764
+        },
+        {
+          "query_displacement_norm": 4.0,
+          "q": [
+            2.4,
+            3.2
+          ],
+          "dense": {
+            "logZ": 6.910924398433341,
+            "Z": 1003.1741464192033,
+            "U": [
+              536.8151499173465,
+              133.93607674333396
+            ],
+            "o": [
+              0.535116611441284,
+              0.13351228918868605
+            ]
+          },
+          "recovered": {
+            "logZ": 7.0085633694152225,
+            "Z": 1106.0643570625991,
+            "U": [
+              553.7427552764839,
+              235.56341153417304
+            ],
+            "o": [
+              0.500642437070363,
+              0.21297441693154662
+            ]
+          },
+          "relative_partition_error": 0.1025646554096903,
+          "abs_output_error_l2": 0.08661811845093008,
+          "directional_response_error_l2": 0.021666133697278735
+        },
+        {
+          "query_displacement_norm": 6.0,
+          "q": [
+            3.5999999999999996,
+            4.800000000000001
+          ],
+          "dense": {
+            "logZ": 9.00390375917019,
+            "Z": 8134.778238993879,
+            "U": [
+              4328.061077697047,
+              1251.1324878943633
+            ],
+            "o": [
+              0.5320441382102565,
+              0.1538004418973694
+            ]
+          },
+          "recovered": {
+            "logZ": 9.190440222300232,
+            "Z": 9802.965513484136,
+            "U": [
+              5035.064530001974,
+              2596.763710453538
+            ],
+            "o": [
+              0.5136266697129723,
+              0.26489573046866766
+            ]
+          },
+          "relative_partition_error": 0.20506856185628244,
+          "abs_output_error_l2": 0.11261157262283697,
+          "directional_response_error_l2": 0.013695002317287857
+        }
+      ],
+      "minimum_log_partition_hessian_eigenvalue_over_series": 0.01673705046213684,
+      "preserved_family_structure": "Fixed positive weights on actual exponential key atoms keep logZ convex in q; its Hessian is the weighted key covariance. This does not by itself match the dense covariance or a full-model response away from anchors.",
+      "position_contract": "The selected tokens retain their original positions and actual post-RoPE keys. Quadrature weights are not new position IDs or attention probabilities.",
+      "response_scope": "Exact anchor matching includes one directional query derivative with fixed K/V, not a full-model or cross-modal Jacobian.",
+      "cost": {
+        "post_build_exact_kernel_interactions_per_query": 18,
+        "original_exact_kernel_interactions_per_query": 64,
+        "construction": "Read all N keys/values, construct anchor and directional features, then solve a nonnegative LP. Dynamic K/V changes require rebuild or a separately validated reuse rule.",
+        "warning": "This proves a constructive compression for this finite query-feature set. LP/feature construction cost is not amortized or benchmarked on GPU."
+      },
+      "passed": true
+    },
+    {
+      "id": "single_plane_prototype_bessel_and_positive_fejer_recovery",
+      "shape": {
+        "tokens": 64,
+        "rotary_planes": 1,
+        "key_dim": 2,
+        "value_dim": 2
+      },
+      "shared_pre_rope_key_prototype": [
+        1.0,
+        0.0
+      ],
+      "original_positions": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0,
+        21.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+        32.0,
+        33.0,
+        34.0,
+        35.0,
+        36.0,
+        37.0,
+        38.0,
+        39.0,
+        40.0,
+        41.0,
+        42.0,
+        43.0,
+        44.0,
+        45.0,
+        46.0,
+        47.0,
+        48.0,
+        49.0,
+        50.0,
+        51.0,
+        52.0,
+        53.0,
+        54.0,
+        55.0,
+        56.0,
+        57.0,
+        58.0,
+        59.0,
+        60.0,
+        61.0,
+        62.0,
+        63.0
+      ],
+      "frequency": 0.17,
+      "q": [
+        2.388251395647168,
+        1.8155592172081185
+      ],
+      "query_norm_times_prototype_norm": 3.0,
+      "query_angle_minus_prototype_angle": 0.65,
+      "dense": {
+        "logZ": 5.827469152189467,
+        "Z": 339.4983721661507,
+        "U": [
+          171.52794309723387,
+          -32.6217287121644
+        ],
+        "o": [
+          0.5052393683151093,
+          -0.096088026885146
+        ]
+      },
+      "cached_geometry_moments_real_imag": [
+        [
+          64.0,
+          0.0
+        ],
+        [
+          -5.271372613231857,
+          7.041545617538436
+        ],
+        [
+          1.6540092542569624,
+          5.633560143115649
+        ],
+        [
+          2.1340467671906893,
+          0.7960496153976664
+        ],
+        [
+          -0.5779347292965078,
+          0.37137519490669013
+        ],
+        [
+          -0.1522638124934561,
+          2.1270546728960036
+        ],
+        [
+          1.4558845088678893,
+          1.2617226370805918
+        ],
+        [
+          0.6480835563997007,
+          -0.1409224525796029
+        ],
+        [
+          -0.29472009443271086,
+          0.6451759380730391
+        ]
+      ],
+      "cached_value_moments_real": [
+        [
+          5.603107380616958,
+          2.1340467671906893
+        ],
+        [
+          4.006592594425192,
+          0.5380372624802284
+        ],
+        [
+          0.4639006298123835,
+          -2.7118182128626533
+        ],
+        [
+          -2.3213165563388,
+          32.727942254433955
+        ],
+        [
+          -2.6462892238837887,
+          -2.3116445284160805
+        ],
+        [
+          6.041870429435035,
+          0.6796445799121292
+        ],
+        [
+          -0.3771246243076461,
+          1.4008573358799656
+        ],
+        [
+          -0.27592704160626524,
+          0.2628149524700532
+        ],
+        [
+          -0.23988459238885285,
+          -0.010570579084851804
+        ]
+      ],
+      "cached_value_moments_imag": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -3.6136749459938824,
+          -2.631092474104478
+        ],
+        [
+          32.19527015785052,
+          -2.4572454723212265
+        ],
+        [
+          -3.058392820873462,
+          0.6308613185402959
+        ],
+        [
+          -0.4827851733173252,
+          3.450311582479423
+        ],
+        [
+          0.7588625745207551,
+          3.1393680405943445
+        ],
+        [
+          0.5494385906950952,
+          1.009559886408776
+        ],
+        [
+          0.22764113150703094,
+          0.26509244307964813
+        ],
+        [
+          0.3093889948477291,
+          0.9979840683137907
+        ]
+      ],
+      "methods": {
+        "fourier_truncation": [
+          {
+            "M": 0,
+            "Z": 312.3707254953616,
+            "U": [
+              27.34760496112085,
+              10.415839639193543
+            ],
+            "o": [
+              0.08754855282213997,
+              0.03334448073735452
+            ],
+            "relative_partition_error": 0.07990508613547284,
+            "abs_output_error_l2": 0.437285251725496,
+            "minimum_approximate_per_token_kernel": 4.880792585865025,
+            "maximum_kernel_absolute_error": 15.177649188044521,
+            "uniform_kernel_absolute_error_bound": 15.204744337322643
+          },
+          {
+            "M": 1,
+            "Z": 312.88461104060076,
+            "U": [
+              35.27519151505917,
+              1.2125625828880437
+            ],
+            "o": [
+              0.11274185520898554,
+              0.003875430558426213
+            ],
+            "relative_partition_error": 0.07839142484172255,
+            "abs_output_error_l2": 0.40502714800191436,
+            "minimum_approximate_per_token_kernel": -3.0180224060241487,
+            "maximum_kernel_absolute_error": 7.274466519590479,
+            "uniform_kernel_absolute_error_bound": 7.298003902517422
+          },
+          {
+            "M": 2,
+            "Z": 339.24658668433074,
+            "U": [
+              175.1344541953371,
+              -12.676802877588077
+            ],
+            "o": [
+              0.5162452949255459,
+              -0.03736751783263734
+            ],
+            "relative_partition_error": 0.0007416397322127819,
+            "abs_output_error_l2": 0.0597430213827529,
+            "minimum_approximate_per_token_kernel": -1.3458852126468903,
+            "maximum_kernel_absolute_error": 2.7921219779794484,
+            "uniform_kernel_absolute_error_bound": 2.807579020657519
+          },
+          {
+            "M": 4,
+            "Z": 339.59698408964283,
+            "U": [
+              172.6453438889725,
+              -32.35825636615319
+            ],
+            "o": [
+              0.5083830304081841,
+              -0.09528428661666688
+            ],
+            "relative_partition_error": 0.00029046361213141264,
+            "abs_output_error_l2": 0.003244781930208937,
+            "minimum_approximate_per_token_kernel": -0.06211431532428058,
+            "maximum_kernel_absolute_error": 0.23365764260931243,
+            "uniform_kernel_absolute_error_bound": 0.23666139778963036
+          },
+          {
+            "M": 8,
+            "Z": 339.4983039784907,
+            "U": [
+              171.52796784201786,
+              -32.62183944288988
+            ],
+            "o": [
+              0.5052395426779075,
+              -0.09608837234414189
+            ],
+            "relative_partition_error": 2.008482679449544e-07,
+            "abs_output_error_l2": 3.869680907151447e-07,
+            "minimum_approximate_per_token_kernel": 0.05014955690384802,
+            "maximum_kernel_absolute_error": 0.00029796146939631285,
+            "uniform_kernel_absolute_error_bound": 0.0003096208880055684
+          }
+        ],
+        "fejer_positive_filter": [
+          {
+            "M": 0,
+            "Z": 312.3707254953616,
+            "U": [
+              27.34760496112085,
+              10.415839639193543
+            ],
+            "o": [
+              0.08754855282213997,
+              0.03334448073735452
+            ],
+            "relative_partition_error": 0.07990508613547284,
+            "abs_output_error_l2": 0.437285251725496,
+            "minimum_approximate_per_token_kernel": 4.880792585865025,
+            "maximum_kernel_absolute_error": 15.177649188044521,
+            "uniform_kernel_absolute_error_bound": 15.204744337322643
+          },
+          {
+            "M": 1,
+            "Z": 312.62766826798116,
+            "U": [
+              31.31139823809001,
+              5.814201111040793
+            ],
+            "o": [
+              0.10015555696513147,
+              0.01859784562016731
+            ],
+            "relative_partition_error": 0.07914825548859779,
+            "abs_output_error_l2": 0.4210056336560467,
+            "minimum_approximate_per_token_kernel": 0.9313850899204383,
+            "maximum_kernel_absolute_error": 11.2260578538175,
+            "uniform_kernel_absolute_error_bound": 11.251374119920033
+          },
+          {
+            "M": 2,
+            "Z": 321.50064107343104,
+            "U": [
+              79.25241689050571,
+              -0.34946688516883206
+            ],
+            "o": [
+              0.24650780361089356,
+              -0.0010869865888976985
+            ],
+            "relative_partition_error": 0.05301271690313606,
+            "abs_output_error_l2": 0.2756215162712468,
+            "minimum_approximate_per_token_kernel": 1.0641507329988524,
+            "maximum_kernel_absolute_error": 8.414745895204815,
+            "uniform_kernel_absolute_error_bound": 8.436775753499195
+          },
+          {
+            "M": 4,
+            "Z": 328.64971746396947,
+            "U": [
+              116.34658739270199,
+              -13.642773251379438
+            ],
+            "o": [
+              0.3540139583581334,
+              -0.04151159281880449
+            ],
+            "relative_partition_error": 0.03195495351851617,
+            "abs_output_error_l2": 0.16077223570023885,
+            "minimum_approximate_per_token_kernel": 0.6125106983894885,
+            "maximum_kernel_absolute_error": 5.271655761114751,
+            "uniform_kernel_absolute_error_bound": 5.2870120839905415
+          },
+          {
+            "M": 8,
+            "Z": 333.4809014616461,
+            "U": [
+              140.87271415348013,
+              -22.068582513610025
+            ],
+            "o": [
+              0.42243113034670143,
+              -0.06617645093582113
+            ],
+            "relative_partition_error": 0.017724593688359866,
+            "abs_output_error_l2": 0.08804491269349238,
+            "minimum_approximate_per_token_kernel": 0.35930943500223633,
+            "maximum_kernel_absolute_error": 2.936041659861232,
+            "uniform_kernel_absolute_error_bound": 2.9447151968721212
+          }
+        ]
+      },
+      "harmonic_moment_vs_direct_kernel_sum_max_abs_error": 5.684341886080802e-14,
+      "fourier_identity": "exp(a*cos(theta)) = I_0(a) + 2*sum_{m>=1} I_m(a)*cos(m*theta)",
+      "fejer_construction": "Multiply harmonic m by 1-m/(M+1). This is convolution with a positive normalized Fejer kernel, preserving positivity of exp(a*cos(theta)) at every position.",
+      "cost": "For maximum harmonic M, O(N*M*Dv) direct moment construction and O(M*Dv) readout per query after construction, plus Bessel coefficient evaluation. These counts are not hardware timing.",
+      "scope": "Exact infinite-series representation assumes a shared content key prototype in one rotary plane. Finite M is approximate. Multiple planes, arbitrary content, and dynamic K/V require additional structure or rebuilding; no H3 speedup is established.",
+      "passed": true
+    }
+  ],
+  "interactive_series": [
+    {
+      "q": -3.0,
+      "dense": {
+        "Z": 20.135323991555534,
+        "U": -20.03574985481981,
+        "o": -0.9950547536867306,
+        "do_dq": 0.00986603716543999
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.9950547536867306,
+          "relative_partition_error": 0.9006720725805668,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": -6.0,
+          "o": -3.0,
+          "abs_output_error": 2.0049452463132695,
+          "relative_partition_error": 0.9006720725805668,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 11.0,
+          "U": -6.0,
+          "o": -0.5454545454545454,
+          "abs_output_error": 0.44960020823218516,
+          "relative_partition_error": 0.45369639919311744,
+          "do_dq": -0.11570247933884298
+        },
+        "two_point_positive_representatives": {
+          "Z": 20.13532399155553,
+          "U": -20.035749854819805,
+          "o": -0.9950547536867306,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 1.7644184321496182e-16,
+          "do_dq": 0.00986603716543999
+        }
+      }
+    },
+    {
+      "q": -2.0,
+      "dense": {
+        "Z": 7.524391382167264,
+        "U": -7.253720815694038,
+        "o": -0.9640275800758169,
+        "do_dq": 0.07065082485316443
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.9640275800758169,
+          "relative_partition_error": 0.7341977711659203,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": -4.0,
+          "o": -2.0,
+          "abs_output_error": 1.035972419924183,
+          "relative_partition_error": 0.7341977711659203,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 6.0,
+          "U": -4.0,
+          "o": -0.6666666666666666,
+          "abs_output_error": 0.2973609134091503,
+          "relative_partition_error": 0.202593313497761,
+          "do_dq": -0.1111111111111111
+        },
+        "two_point_positive_representatives": {
+          "Z": 7.524391382167263,
+          "U": -7.253720815694038,
+          "o": -0.964027580075817,
+          "abs_output_error": 1.1102230246251565e-16,
+          "relative_partition_error": 1.1803990177931197e-16,
+          "do_dq": 0.07065082485316443
+        }
+      }
+    },
+    {
+      "q": -1.0,
+      "dense": {
+        "Z": 3.0861612696304883,
+        "U": -2.350402387287603,
+        "o": -0.7615941559557647,
+        "do_dq": 0.41997434161402625
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.7615941559557647,
+          "relative_partition_error": 0.35194572633611476,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": -2.0,
+          "o": -1.0,
+          "abs_output_error": 0.23840584404423526,
+          "relative_partition_error": 0.35194572633611476,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 3.0,
+          "U": -2.0,
+          "o": -0.6666666666666666,
+          "abs_output_error": 0.09492748928909811,
+          "relative_partition_error": 0.02791858950417214,
+          "do_dq": 0.2222222222222222
+        },
+        "two_point_positive_representatives": {
+          "Z": 3.0861612696304874,
+          "U": -2.3504023872876028,
+          "o": -0.7615941559557649,
+          "abs_output_error": 1.1102230246251565e-16,
+          "relative_partition_error": 2.8779391033135104e-16,
+          "do_dq": 0.41997434161402625
+        }
+      }
+    },
+    {
+      "q": -0.5,
+      "dense": {
+        "Z": 2.2552519304127614,
+        "U": -1.0421906109874948,
+        "o": -0.4621171572600098,
+        "do_dq": 0.7864477329659274
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.4621171572600098,
+          "relative_partition_error": 0.11318111602992602,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": -1.0,
+          "o": -0.5,
+          "abs_output_error": 0.03788284273999021,
+          "relative_partition_error": 0.11318111602992602,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 2.25,
+          "U": -1.0,
+          "o": -0.4444444444444444,
+          "abs_output_error": 0.017672712815565372,
+          "relative_partition_error": 0.0023287555336667758,
+          "do_dq": 0.691358024691358
+        },
+        "two_point_positive_representatives": {
+          "Z": 2.2552519304127614,
+          "U": -1.0421906109874948,
+          "o": -0.4621171572600098,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 0.0,
+          "do_dq": 0.7864477329659274
+        }
+      }
+    },
+    {
+      "q": 0.0,
+      "dense": {
+        "Z": 2.0,
+        "U": 0.0,
+        "o": 0.0,
+        "do_dq": 1.0
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 0.0,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 0.0,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 0.0,
+          "do_dq": 1.0
+        },
+        "two_point_positive_representatives": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 0.0,
+          "do_dq": 1.0
+        }
+      }
+    },
+    {
+      "q": 0.5,
+      "dense": {
+        "Z": 2.2552519304127614,
+        "U": 1.0421906109874948,
+        "o": 0.4621171572600098,
+        "do_dq": 0.7864477329659274
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.4621171572600098,
+          "relative_partition_error": 0.11318111602992602,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": 1.0,
+          "o": 0.5,
+          "abs_output_error": 0.03788284273999021,
+          "relative_partition_error": 0.11318111602992602,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 2.25,
+          "U": 1.0,
+          "o": 0.4444444444444444,
+          "abs_output_error": 0.017672712815565372,
+          "relative_partition_error": 0.0023287555336667758,
+          "do_dq": 0.691358024691358
+        },
+        "two_point_positive_representatives": {
+          "Z": 2.2552519304127614,
+          "U": 1.0421906109874948,
+          "o": 0.4621171572600098,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 0.0,
+          "do_dq": 0.7864477329659274
+        }
+      }
+    },
+    {
+      "q": 1.0,
+      "dense": {
+        "Z": 3.0861612696304883,
+        "U": 2.350402387287603,
+        "o": 0.7615941559557647,
+        "do_dq": 0.41997434161402625
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.7615941559557647,
+          "relative_partition_error": 0.35194572633611476,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": 2.0,
+          "o": 1.0,
+          "abs_output_error": 0.23840584404423526,
+          "relative_partition_error": 0.35194572633611476,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 3.0,
+          "U": 2.0,
+          "o": 0.6666666666666666,
+          "abs_output_error": 0.09492748928909811,
+          "relative_partition_error": 0.02791858950417214,
+          "do_dq": 0.2222222222222222
+        },
+        "two_point_positive_representatives": {
+          "Z": 3.0861612696304874,
+          "U": 2.3504023872876028,
+          "o": 0.7615941559557649,
+          "abs_output_error": 1.1102230246251565e-16,
+          "relative_partition_error": 2.8779391033135104e-16,
+          "do_dq": 0.41997434161402625
+        }
+      }
+    },
+    {
+      "q": 2.0,
+      "dense": {
+        "Z": 7.524391382167264,
+        "U": 7.253720815694038,
+        "o": 0.9640275800758169,
+        "do_dq": 0.07065082485316443
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.9640275800758169,
+          "relative_partition_error": 0.7341977711659203,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": 4.0,
+          "o": 2.0,
+          "abs_output_error": 1.035972419924183,
+          "relative_partition_error": 0.7341977711659203,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 6.0,
+          "U": 4.0,
+          "o": 0.6666666666666666,
+          "abs_output_error": 0.2973609134091503,
+          "relative_partition_error": 0.202593313497761,
+          "do_dq": -0.1111111111111111
+        },
+        "two_point_positive_representatives": {
+          "Z": 7.524391382167263,
+          "U": 7.253720815694038,
+          "o": 0.964027580075817,
+          "abs_output_error": 1.1102230246251565e-16,
+          "relative_partition_error": 1.1803990177931197e-16,
+          "do_dq": 0.07065082485316443
+        }
+      }
+    },
+    {
+      "q": 3.0,
+      "dense": {
+        "Z": 20.135323991555534,
+        "U": 20.03574985481981,
+        "o": 0.9950547536867306,
+        "do_dq": 0.00986603716543999
+      },
+      "methods": {
+        "mean_pool": {
+          "Z": 2.0,
+          "U": 0.0,
+          "o": 0.0,
+          "abs_output_error": 0.9950547536867306,
+          "relative_partition_error": 0.9006720725805668,
+          "do_dq": 0.0
+        },
+        "taylor1": {
+          "Z": 2.0,
+          "U": 6.0,
+          "o": 3.0,
+          "abs_output_error": 2.0049452463132695,
+          "relative_partition_error": 0.9006720725805668,
+          "do_dq": 1.0
+        },
+        "taylor2": {
+          "Z": 11.0,
+          "U": 6.0,
+          "o": 0.5454545454545454,
+          "abs_output_error": 0.44960020823218516,
+          "relative_partition_error": 0.45369639919311744,
+          "do_dq": -0.11570247933884298
+        },
+        "two_point_positive_representatives": {
+          "Z": 20.13532399155553,
+          "U": 20.035749854819805,
+          "o": 0.9950547536867306,
+          "abs_output_error": 0.0,
+          "relative_partition_error": 1.7644184321496182e-16,
+          "do_dq": 0.00986603716543999
+        }
+      }
+    }
+  ],
+  "interactive_series_contract": {
+    "read_only_precomputed": true,
+    "query_grid": [
+      -3.0,
+      -2.0,
+      -1.0,
+      -0.5,
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "description": "Exact two-atom toy and four executed recovery formulas; selecting a row does not run or simulate H3.",
+    "methods": [
+      "mean_pool",
+      "taylor1",
+      "taylor2",
+      "two_point_positive_representatives"
+    ]
+  }
+}

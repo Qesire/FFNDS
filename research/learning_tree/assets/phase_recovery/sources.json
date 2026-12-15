@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-15",
+  "scope": "Primary-source mechanisms for phase-preserving block response summaries; no H3/Wan model or GPU experiments.",
+  "mechanism_ids": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08"
+  ],
+  "sources": [
+    {
+      "id": "roformer",
+      "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+      "version": "arXiv:2104.09864v5",
+      "date": "2023-11-08",
+      "url": "https://arxiv.org/html/2104.09864v5",
+      "read_scope": [
+        "Sections 3.2–3.3",
+        "Equations 11–19"
+      ],
+      "mechanisms": [
+        "P01",
+        "P03"
+      ],
+      "source_fact": "RoPE represents relative position by products of rotary operators. Equation 19 rotates the numerator feature maps while retaining an unrotated denominator; this variant is not original softmax attention.",
+      "transfer_class": "exact structural identity plus separately identified changed-operator variant"
+    },
+    {
+      "id": "dymu",
+      "title": "DyMU: Dynamic Merging and Virtual Unmerging for Efficient VLMs",
+      "version": "arXiv:2504.17040v2",
+      "date": "2025-05-10",
+      "url": "https://arxiv.org/html/2504.17040v2",
+      "read_scope": [
+        "Sections 3.1–3.2",
+        "Equations 6–11",
+        "Overall Efficiency",
+        "Training and threshold statements"
+      ],
+      "mechanisms": [
+        "P01"
+      ],
+      "source_fact": "Unique content and a replication map reconstruct native-position attention; repeated outputs are averaged before the next layer. Initial merging and subsequent re-merging are approximations. Threshold finding is inference-only; no additional fine-tuning.",
+      "implementation": {
+        "commit": "3770d6add8fd9b972ae611f3f3b16a552dea13cc",
+        "readme_url": "https://github.com/MikeWangWZHL/dymu/blob/3770d6add8fd9b972ae611f3f3b16a552dea13cc/README.md",
+        "default_url": "https://github.com/MikeWangWZHL/dymu/blob/3770d6add8fd9b972ae611f3f3b16a552dea13cc/LLaVA/llava/model/language_model/llava_llama.py",
+        "exact_url": "https://github.com/MikeWangWZHL/dymu/blob/3770d6add8fd9b972ae611f3f3b16a552dea13cc/LLaVA/llava/model/language_model/llava_llama_w_exact_vtu_attn.py",
+        "read_scope": "Default CustomLlamaAttention.forward and exact vtu_atten_kernal/forward.",
+        "observed": "Default expands QKV then runs full attention. Exact decomposition materializes N×N×D/2 intermediates, full softmax and AV. Neither implementation removes quadratic attention interactions."
+      },
+      "transfer_class": "position recovery and tokenwise compute reuse; no verified sparse-attention speedup"
+    },
+    {
+      "id": "race",
+      "title": "RACE: RoPE-Aligned Attention Compression Based on Query-Key Activation Energies",
+      "version": "arXiv:2610.28385v1",
+      "date": "2026-10-20",
+      "url": "https://arxiv.org/html/2610.28385v1",
+      "read_scope": [
+        "Sections 3.1–3.4",
+        "Theorem 1",
+        "Appendix A.3",
+        "Section 4 implementation and recovery details"
+      ],
+      "mechanisms": [
+        "P02"
+      ],
+      "source_fact": "A coordinate selector commutes with native RoPE precisely when it retains complete nondegenerate rotary pairs. Original frequencies, coordinate pairing, scaling and shared Q/K selection are retained. Reported quality results use about 1M tokens of KL recovery.",
+      "transfer_caveat": "The rotation theorem does not preserve a Q/K normalization whose statistics change after dimensions are removed.",
+      "transfer_class": "exact retained-coordinate implementation; approximate pruning with reported recovery training"
+    },
+    {
+      "id": "performer",
+      "title": "Rethinking Attention with Performers",
+      "version": "arXiv:2009.14794v4",
+      "date": "2022-11-19",
+      "url": "https://arxiv.org/html/2009.14794v4",
+      "read_scope": [
+        "Sections 2.2–2.4",
+        "Equations 3–8",
+        "Appendix B algorithm and complexity",
+        "Section 4.3 backwards compatibility"
+      ],
+      "mechanisms": [
+        "P03"
+      ],
+      "source_fact": "Positive random features estimate the exponential dot-product kernel; orthogonal features reduce variance, and associativity enables value/normalizer summaries. Kernel unbiasedness does not make the normalized attention ratio unbiased.",
+      "transfer_class": "apply feature map after original norm/RoPE; block-local or double-centered use is a proposed adaptation"
+    },
+    {
+      "id": "taylorshift",
+      "title": "TaylorShift: Shifting the Complexity of Self-Attention from Squared to Linear (and Back) using Taylor-Softmax",
+      "version": "arXiv:2403.02920v2",
+      "date": "2024-07-17",
+      "url": "https://arxiv.org/html/2403.02920v2",
+      "read_scope": [
+        "Sections 3.1–3.3",
+        "Equations 1–3",
+        "Normalization and transition costs"
+      ],
+      "mechanisms": [
+        "P04"
+      ],
+      "source_fact": "Tensor-product reassociation evaluates a second-order polynomial attention kernel exactly in an alternative order. It approximates the exponential kernel and introduces normalization choices; full tensor features cost O(d²) storage dimensions and O(Nd³) computation.",
+      "transfer_class": "local centered mixed moments and controlled Taylor remainder are derived adaptations"
+    },
+    {
+      "id": "tchakaloff",
+      "title": "The proof of Tchakaloff's Theorem",
+      "authors": [
+        "Christian Bayer",
+        "Josef Teichmann"
+      ],
+      "version": "arXiv:math/0502473v2",
+      "date": "2005-05-04",
+      "url": "https://arxiv.org/pdf/math/0502473",
+      "read_scope": [
+        "Definition 1",
+        "Corollary 2, pages 3–4",
+        "Theorem 2"
+      ],
+      "mechanisms": [
+        "P05"
+      ],
+      "source_fact": "Finite integrable observation maps of a positive measure admit positive-weight support representations; polynomial cubature is a special case.",
+      "transfer_class": "attention response and directional-derivative matching on original positioned atoms; finite-observation guarantee only"
+    },
+    {
+      "id": "attention_coresets",
+      "title": "Nearly Optimal Attention Coresets",
+      "authors": [
+        "Edo Liberty",
+        "Alexandr Andoni",
+        "Eldar Kleiner"
+      ],
+      "version": "arXiv:2605.05602v1",
+      "date": "2026-05-07",
+      "url": "https://arxiv.org/html/2605.05602v1",
+      "read_scope": [
+        "Sections 1–3",
+        "Section 4 halving/discrepancy",
+        "Section 5 simultaneous balancing",
+        "Section 6 worst-case lower bounds"
+      ],
+      "mechanisms": [
+        "P06"
+      ],
+      "source_fact": "Bounded-query attention coresets can be constructed/exist via simultaneous balancing of numerator, denominator and centered keys. Size bounds and worst-case lower bounds depend exponentially on normalized query radius.",
+      "transfer_class": "theory motivates restricted query domains and shared subsets; no measured H3 compression ratio"
+    },
+    {
+      "id": "fgt",
+      "title": "The Fast Gauss Transform",
+      "authors": [
+        "Leslie Greengard",
+        "John Strain"
+      ],
+      "version": "Yale technical report, primary author/institution source",
+      "url": "https://engineering.yale.edu/application/files/8217/3713/8235/tr718.pdf",
+      "doi_url": "https://doi.org/10.1137/0912004",
+      "read_scope": [
+        "Scanned PDF pages 6,7,9: Hermite and Taylor expansions",
+        "Scanned PDF page 14: Section 4 algorithm"
+      ],
+      "mechanisms": [
+        "P07"
+      ],
+      "source_fact": "Gaussian sums can be evaluated through source expansions, target local expansions and direct interactions, with constants depending on precision and dimension.",
+      "transfer_class": "exact exponential-inner-product/Gaussian identity; high-dimensional attention applicability remains conditional"
+    },
+    {
+      "id": "fmmformer",
+      "title": "FMMformer: Efficient and Flexible Transformer via Decomposed Near-field and Far-field Attention",
+      "venue": "NeurIPS 2021",
+      "url": "https://proceedings.neurips.cc/paper/2021/file/f621585df244e9596dc70a39b579efb1-Paper.pdf",
+      "read_scope": [
+        "Sections 1.2, 2–3",
+        "Equations 2–3",
+        "Discussion of analytic-kernel assumptions and trainable mappings"
+      ],
+      "mechanisms": [
+        "P07"
+      ],
+      "source_fact": "Uses banded near-field plus low-rank far-field attention. Classic analytic separation hypotheses are not asserted for arbitrary ML features; practical mappings are trainable.",
+      "transfer_class": "hybrid exact/summary design precedent, not a frozen H3 approximation theorem"
+    },
+    {
+      "id": "nystromformer",
+      "title": "Nyströmformer: A Nyström-Based Algorithm for Approximating Self-Attention",
+      "version": "arXiv:2102.03902v3",
+      "date": "2021-03-31",
+      "url": "https://arxiv.org/html/2102.03902v3",
+      "read_scope": [
+        "Algorithm 1",
+        "Equations 14–17",
+        "Landmark selection",
+        "Complexity analysis",
+        "Training setting"
+      ],
+      "mechanisms": [
+        "P08"
+      ],
+      "source_fact": "Approximates attention with query/key landmarks and a small pseudoinverse. Original landmarks use segment means and the model is trained/fine-tuned.",
+      "transfer_class": "actual positioned row/column probes and a joint unnormalized-kernel CUR summary are proposed adaptations; positivity and conditioning require checks"
+    },
+    {
+      "id": "dlmf-bessel",
+      "title": "NIST DLMF 10.35 Generating Function and Associated Series",
+      "url": "https://dlmf.nist.gov/10.35",
+      "read_scope": [
+        "Equations 10.35.1–2"
+      ],
+      "source_fact": "The exponential cosine admits a modified-Bessel Fourier expansion. The block Z/U harmonic recovery is the present mathematical derivation."
+    },
+    {
+      "id": "deim",
+      "title": "Nonlinear Model Reduction via Discrete Empirical Interpolation",
+      "url": "https://doi.org/10.1137/090766498",
+      "read_scope": [
+        "Publisher abstract and reference metadata; full proof not obtained"
+      ],
+      "source_fact": "DEIM targets the nonlinear evaluation cost left after low-dimensional state reduction. The row-block pseudoinverse construction and H3 interpretation are derived here, not a reported H3 experiment."
+    }
+  ],
+  "unverified_leads": [
+    {
+      "title": "Query-Oblivious Coresets for Softmax Attention: Improved Bounds and Efficient Constructions",
+      "url": "https://arxiv.org/abs/2609.06327",
+      "scope": "Search results only; v3 primary full text inaccessible; version-dependent numerical details not used."
+    }
+  ],
+  "central_derived_identity": "exp(x^T y)=exp(x^T b) exp(a^T(y-b)) exp((x-a)^T(y-b))",
+  "artifact_claims": "All H3 adaptations, cost arguments and local approximation suggestions are analysis, not reported H3 results."
+}

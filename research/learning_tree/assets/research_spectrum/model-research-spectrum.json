@@ -173,7 +173,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/encoders.py"
-      ]
+      ],
+      "consequence": "把模型配置直接截短会让 final norm 提前落在原中间读出处，改变条件。",
+      "recovery": "在原 block 49 输出处提前返回 hidden_states[50] 的同一张量；只保存该读出，不执行后十四层或提前施加 final norm。对照原完整条件编码器逐元素核验。",
+      "structure": "依赖闭包与提前返回：输出仅依赖其祖先节点。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S02",
@@ -205,7 +209,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
-      ]
+      ],
+      "consequence": "把固定条件入口与受当前时间调制的状态混为一体，会跨调用复用错误的条件 K/V。",
+      "recovery": "缓存编码、投影和 refiner 之后的 C0，以条件、权重、原布局和数值路径为键；本次 AdaLN 与 joint block 从 C0 正常执行。",
+      "structure": "部分求值：先固定参数化函数中与动态输入无关的子图。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S03",
@@ -239,7 +247,11 @@
       "sources": [
         "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py",
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
-      ]
+      ],
+      "consequence": "直接缓存 H3 深层条件会漏掉当前媒体写入的消息；只压低维状态而仍计算全部非线性也未必省算。",
+      "recovery": "以完整条件状态为教师，构造能接收媒体又影响音画的低维基；用 DEIM 式 U(PᵀU)†PᵀF 只观测选定条件 query 的更新，再恢复原条件行。全部原位置 K/V 继续提供媒体读取；P 选择整行观测且 PᵀU 满列秩，控制条件数并测真实后缀响应。",
+      "structure": "输入—输出降阶与离散经验插值；这是待实现的 H3 迁移，稀疏观测必须在原算子中可单独求值。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S04",
@@ -272,7 +284,11 @@
       "sources": [
         "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/model.py",
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/before_denoise.py"
-      ]
+      ],
+      "consequence": "同一步逐 token 重复求控制向量，会以小 batch 反复读取大调制权重。",
+      "recovery": "枚举 schedule 中实际时间—模态配对，保留原 FP32 SiLU→线性 dtype 顺序，批量生成每层六组向量；用原索引 gather 回 token，不修改时间定义。",
+      "structure": "等价类商与公共子表达式消除：相同控制输入只求一次。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S05",
@@ -304,7 +320,11 @@
       ],
       "sources": [
         "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/03_INFORMATION_DEPENDENCY.md"
-      ]
+      ],
+      "consequence": "入口源维数较小，却先展开到残差宽度再做 norm 与 QKV，会重复执行可在源坐标完成的线性运算；直接在源坐标做普通 norm 又会改变原统计。",
+      "recovery": "令入口 h=Az+b。把原 RMSNorm 的平方范数写成 z 的二次型；LayerNorm 沿 h 的 D 维输出特征轴中心化，即使用 C A 与 C b，其中 C=I−11ᵀ/D，再计算同样的二次型及原均值。原 epsilon、逐通道参数与当前调制全部保留，将下游线性投影折叠到 A、b 上，以原 norm 分母恢复 Q/K/V。每个原 token 仍使用原位置；残差在需要时按 Az+b 展开。",
+      "structure": "仿射子空间上的部分求值、二次型统计与线性算子复合；紧凑表示保持原 norm 的度量。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S06",
@@ -338,7 +358,11 @@
       ],
       "sources": [
         "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/05F_H3_NATIVE_GEOMETRY_AND_LAYOUT.md"
-      ]
+      ],
+      "consequence": "重排后重新编号会改变相对旋转；把新增硬件 padding 当真 token 会改变分母。",
+      "recovery": "建立 perm、inverse_perm 与原 token metadata 的同一索引表，Q/K/V、mask 和时间调制一起 gather；新增槽位 mask 后执行，inverse scatter 回原输出。按共享 kernel tile 打包逻辑块。",
+      "structure": "排列等变性与共轭 mask；原位置是数据，物理地址是实现。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S07",
@@ -372,7 +396,11 @@
       ],
       "sources": [
         "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/05G_H3_EXECUTION_MECHANISM_REVIEW.md"
-      ]
+      ],
+      "consequence": "相位相消后的均值可以正确地为零，但 exp(logit) 仍有很大的质量，普通池化会漏选该块。",
+      "recovery": "先保留实际旋转后的 Q/K。在内容原型内可保存位置谐波与 value 加权谐波，经 Bessel 系数恢复 Z/U；更一般时使用 query 锚点的联合矩或正权原 token 求积。恢复式和实测小例见第九讲。",
+      "structure": "群表示、标记经验测度、傅里叶—Bessel 展开与正权求积。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S08",
@@ -406,7 +434,11 @@
       ],
       "sources": [
         "https://arxiv.org/html/2612.16349v1"
-      ]
+      ],
+      "consequence": "把每个模态各自归一化再求和，会把来源质量错误地变成近似等权；删视频也会改变音频权重。",
+      "recovery": "所有精确块和近似尾块都返回未归一化 Z、U 以及统一的 log-scale，执行一次 sum(U)/sum(Z)。局部展开中的 exp(xᵀb) 必须随块传出；用在线 log-sum-exp 归并。",
+      "structure": "可加的分母/分子统计与结合归约；输出比值不具有同一可加性。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S09",
@@ -443,7 +475,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
-      ]
+      ],
+      "consequence": "匹配未扰动输出仍可能改变声音扰动对画面的作用，或漏掉经条件状态传递的路径。",
+      "recovery": "为视频、音频、条件 query 各选原生锚点；在正权求积特征中同时加入 Z/U、选定 query 方向导数及可获得的模态扰动导数。先匹配局部通信响应，完整后缀的校准与读出单独验证。",
+      "structure": "有限观测的矩匹配与 Hermite 型响应插值；导数特征必须来自实际干预，不能用未来输出当在线输入。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S10",
@@ -476,7 +512,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/modular_pipelines/minimax_h3/before_denoise.py"
-      ]
+      ],
+      "consequence": "按展平相邻分组可能跨声道接缝或切开瞬态事件，导致跨块查询的时间响应突变。",
+      "recovery": "按源定义的媒体时间给 query 锚点和代表 token 建索引。位置相位导数沿原位置生成器计算，音画事件响应另由实际内容的受控扰动测量。在公共锚点匹配这些明确的响应；支持切换时，在同一原 query 上用连续、非负、和为一的系数混合各近似的 Z/U，并在导数中计入混合系数的导数。",
+      "structure": "分片单位与带导数的连续插值；分别保存相位变化、内容变化与支持切换三种作用，连续性之外另测幅值和同步。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S11",
@@ -513,7 +553,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
-      ]
+      ],
+      "consequence": "原 attention 输出范数会把投影核方向算成损伤，也可能低估被写回放大的方向。",
+      "recovery": "把实际块恢复误差 δU−oδZ 经当前 gate 与 W_O 投影后计分；对候选删块集合做固定预算交换，并以同一 joint normalizer 重新估计。ReSS 作为直接基线。",
+      "structure": "观测诱导半范数与商空间；保持的是实际写回，删块能否达到核方向要另测。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S12",
@@ -548,7 +592,11 @@
       ],
       "sources": [
         "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/agent_protocol/CURRENT_CONTEXT_PACKET.md"
-      ]
+      ],
+      "consequence": "FFN 的局部点误差与下一层注意力路由误差可能排序不同。",
+      "recovery": "沿真实邻层传播 δr：先通过下一层 norm 与 Q/K/V 的 JVP，再计算 δo=Σaδv+Σa(v−o)δlogit。用少量实际后缀探针校正读出；Wan 与 H3 分别记录跨位置和跨模态通路。",
+      "structure": "切线传播与混合 key–value 协方差；一阶模型的有效半径通过有限干预核验。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S13",
@@ -582,7 +630,11 @@
       ],
       "sources": [
         "https://arxiv.org/abs/2411.05007"
-      ]
+      ],
+      "consequence": "量化后仍使用浮点评分，可能选错块；稀疏和量化误差还包含交叉项。",
+      "recovery": "路由读取实际量化/解码后的 Q/K/V，保留 δqᵀδk 项作联合对照；对同一块集合比较先量化、先筛块与联合评分，误差统一落在 δU−oδZ 和写回上。",
+      "structure": "双线性扰动展开及联合校准；误差交叉项保留为可观测对象。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S14",
@@ -615,7 +667,11 @@
       ],
       "sources": [
         "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/learning_tree/06C_FFN_INTERVENTIONS.md"
-      ]
+      ],
+      "consequence": "只按激活能量选基，可能保留大而不可读的方向，删掉小但影响输出的方向。",
+      "recovery": "在明确的读出 H 下做加权低秩拟合或 Petrov–Galerkin 投影；用真实 JVP/VJP 近似可达、可观测子空间，记录基的存储和在线应用成本。",
+      "structure": "输入—输出平衡与观测度量；有限窗口的近似不直接给出整网稳定性。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S15",
@@ -648,7 +704,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/transformers/transformer_minimax_h3.py"
-      ]
+      ],
+      "consequence": "省去末层条件 K/V 会改变目标读出；只省无读者 Query 则有精确边界。",
+      "recovery": "最后 joint block 保留全部原 K/V，仅算 pipeline 消费的目标 Q；后续逐行 FFN/head 只算目标。仅视频任务在最终去噪调用再跳过音频输出与解码。",
+      "structure": "行独立归一化与反向活跃性分析。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S16",
@@ -683,7 +743,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/schedulers/scheduling_minimax_h3.py"
-      ]
+      ],
+      "consequence": "恢复相同 latent 却丢失多步 solver history，会产生不同的下一状态。",
+      "recovery": "把音画 latent、实际 solver 历史及近似缓存合成状态 s；在共同初态上重放，再用真实 transition 的方向导数传播误差。快照同时恢复这些状态。",
+      "structure": "状态增广与变分方程；只有充分状态上的转移才可重放。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S17",
@@ -714,7 +778,11 @@
       ],
       "sources": [
         "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/image2video.py"
-      ]
+      ],
+      "consequence": "把条件分叉后的激活或不同专家的结果复用，会混用不同函数。",
+      "recovery": "Wan CFG 在第一次文字 CA 前共享入口与首层 SA，然后分别执行 CA/FFN；缓存键带专家、层和分支。H3 从首个 joint attention 按其自身依赖处理。",
+      "structure": "分叉前公共子图与函数身份。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S18",
@@ -749,7 +817,11 @@
       ],
       "sources": [
         "https://github.com/Qesire/FFNDS/blob/76edab7ed88e6a39c06799851443acd8c1e5dbbe/research/agent_protocol/CURRENT_CONTEXT_PACKET.md"
-      ]
+      ],
+      "consequence": "只保存归一化输出会丢掉跨块合并所需质量；缓存失效可能使摘要对应旧 K/V。",
+      "recovery": "按消费者保存可加的 Z/U 特征或联合矩；固定特征映射下，token 改变可用减旧加新更新。参数、原位置、K/V 或锚点改变时刷新相应摘要；不把动态权重摘要当纯几何常量。",
+      "structure": "充分统计、增量维护与带版本的状态。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S19",
@@ -783,7 +855,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/schedulers/scheduling_minimax_h3.py"
-      ]
+      ],
+      "consequence": "更少采样调用可能要求更精确的单次预测，独立最大化两种压缩会累积不同误差。",
+      "recovery": "把实际 solver、NFE、每层块预算及摘要刷新策略作为联合动作，固定终局任务评价建立成本—功能曲线；用成对执行区分减少调用与减少单次工作。",
+      "structure": "受成本约束的离散决策与闭环误差分配。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S20",
@@ -817,7 +893,11 @@
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3.py",
         "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/wan/modules/vae2_1.py"
-      ]
+      ],
+      "consequence": "同样的 latent 误差经 decoder 后可能产生不同纹理或运动损伤；主干省算后解码占比会上升。",
+      "recovery": "用 decoder 的 JVP/VJP 构造局部读出权重，再为 latent/decoder 候选做加权逼近；独立按输出活跃性检查末层 register/辅助 token。可训练表示更换单列路线。",
+      "structure": "复合映射的拉回度量与终端依赖裁剪。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S21",
@@ -849,7 +929,11 @@
       ],
       "sources": [
         "https://github.com/huggingface/diffusers/blob/7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3_audio.py"
-      ]
+      ],
+      "consequence": "合并左右声道或仅匹配音频能量，可能改变解码后的声像与音画时序。",
+      "recovery": "为原 L/R 及其对应媒体时间分别建摘要，联合保留声道差异响应；经实际音频 decoder 检查两声道、延迟和事件同步。latent 的和差方向只作为探针，关系由解码核验。",
+      "structure": "成对观测与原声道标记；读出定义来自实际 decoder。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S22",
@@ -884,7 +968,11 @@
       ],
       "sources": [
         "https://arxiv.org/html/2612.16349v1"
-      ]
+      ],
+      "consequence": "冻结模型只能在既有通信中近似；只优化局部重建损失可能改变任务响应。",
+      "recovery": "先冻结骨干拟合正权代表点/补偿；需要适配时用真实扰动对加入输出与响应蒸馏，训练 Q/K、V、W_O 或 FFN 使信息进入保留路径。仍保留原位置接口。",
+      "structure": "函数与方向响应的联合蒸馏、非负参数化；统计拟合、router 训练和骨干适配分别报告。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S23",
@@ -920,7 +1008,11 @@
       "sources": [
         "https://arxiv.org/abs/2606.15796",
         "https://arxiv.org/abs/2609.23658"
-      ]
+      ],
+      "consequence": "只比较随机输入的平均误差，可能看不到丢相位、错分母和响应消失的具体区别。",
+      "recovery": "先用均值相同而相位—内容相关不同的成对样本，再用相同输出而导数不同的对照。对候选记录 Z、U、输出和指定方向响应，优先测试会导致预测分离的样本。",
+      "structure": "可辨识性与构造性反例。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     },
     {
       "id": "S24",
@@ -956,7 +1048,11 @@
       ],
       "sources": [
         "https://arxiv.org/html/2509.25401v1"
-      ]
+      ],
+      "consequence": "摘要、解码、packing 或回退可能吞掉稀疏计算节省。",
+      "recovery": "分别计量构建、每次查询、复用次数、精确 tile、尾恢复与搬运。先用 C_build/H+C_query<C_dense 写出盈亏条件，再以匹配硬件与质量的整片计时核验。",
+      "structure": "摊销分析、IO 模型与临界路径。",
+      "constructionLink": "../wan-h3-phase-recovery/"
     }
   ]
 }

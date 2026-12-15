@@ -1,5 +1,8 @@
 # Wan 机制学习与开放研究树
 
+更新：第九讲把限制继续落实为 [相位与功能恢复构造](09_CONSTRUCTIVE_PHASE_RECOVERY.md)、[构造性文献谱](09A_CONSTRUCTION_LITERATURE.md) 和 [24项完整解法表](09B_FULL_SPECTRUM_SOLUTIONS.md)。包含原token正权求积、局部联合矩、谐波恢复与已执行CPU见证。
+
+
 **按真实计算流程学习模型，按信息依赖分析每个算子，研究机会从机制节点独立生长。** 本目录在研究分支 research/wan-learning-tree 维护，仓库内路径为 research/learning_tree/。Wan 机制主线已从 G20 前馈残差写回继续贯通完整模型与采样闭环。
 
 2026-12-14 的后续讲解已补齐 [07：Wan 与 H3 完整楼层图](07_WAN_H3_COMPLETE_TOWERS.md)。[Wan 第七至十一讲](07A_WAN_WHOLE_MODEL.md)沿同一辆红车展开两个 40 层专家、输出头、采样器、24 层 UMT5 与视频 VAE；[H3 全模型](07B_H3_WHOLE_MODEL.md)继续贯通 27/64 层图文条件、两层 refiner、50 层联合主干及 36 层视频解码和七级音频解码。图中的层号绑定源码参数；逐层语义分工仍由真实观察建立。
