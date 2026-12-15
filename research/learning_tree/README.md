@@ -1,5 +1,7 @@
 # Wan 机制学习与开放研究树
 
+更新：第十讲从 H3 原计算图导出 [真实接收者前视与稀疏方法](10_H3_CAUSAL_RECEIVER_SPARSITY.md)、[正权能量与细粒度块训练](10A_RECEIVER_ENERGY_AND_BLOCK_TRAINING.md)，并以 [针对性查新](10B_RECEIVER_METHOD_LITERATURE_BOUNDARY.md)划定机制边界。已独立复算双层增量恢复与穿过完整FFN的块门梯度；真实H3训练、成片与GPU收益仍待测量。
+
 更新：第九讲把限制继续落实为 [相位与功能恢复构造](09_CONSTRUCTIVE_PHASE_RECOVERY.md)、[构造性文献谱](09A_CONSTRUCTION_LITERATURE.md) 和 [24项完整解法表](09B_FULL_SPECTRUM_SOLUTIONS.md)。包含原token正权求积、局部联合矩、谐波恢复与已执行CPU见证。
 
 
@@ -105,5 +107,6 @@
 - [算子与张量分析 skill](../../.agents/skills/operator-tensor-analysis/SKILL.md)
 
 第四至六讲的实验采用合成张量，运动场景用来提出问题。部署配置和现有实验证据保持原样。文献查证范围与访问限制见清查台账。
+
 
 

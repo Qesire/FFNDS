@@ -1,0 +1,1358 @@
+{
+  "schema_version": 1,
+  "seed": 20261216,
+  "dtype": "float64",
+  "numpy_version": "2.3.5",
+  "scope": "Independent synthetic H3-like two-block algebra; no H3/Wan checkpoint, GPU timing, decoder or media quality.",
+  "source_model": "diffusers 7e46c94ca85d119eb3a05764df4a0d5cf12bbbf9 transformer_minimax_h3.py",
+  "shape": {
+    "protected_tokens": 7,
+    "video_tokens": 12,
+    "residual_dim": 12,
+    "heads": 2,
+    "head_dim": 8,
+    "rotary_dim": 6,
+    "pass_through_dim": 2,
+    "ffn_dim": 32
+  },
+  "all_passed": true,
+  "checks": {
+    "receiver_frontier": {
+      "protected_state_max_abs_error": 0.0,
+      "protected_next_query_max_abs_error": 0.0,
+      "video_state_error_norm": 3.4767614756650493,
+      "protected_next_output_error_norm_before_repair": 1.0391325878722977
+    },
+    "missing_edge_row_completion": {
+      "original_video_row_ids": [
+        7,
+        11,
+        16
+      ],
+      "repaired_state_max_abs_error": 4.440892098500626e-16,
+      "missing_qk_pairs_over_all_heads": 54,
+      "scope": "Only requested query rows; original K/V, RoPE positions, row modulation, WO and FFN retained."
+    },
+    "finite_next_receiver_update": {
+      "attention_output_max_abs_error": 3.3306690738754696e-16,
+      "centered_formula_max_abs_error": 3.3306690738754696e-16,
+      "whole_protected_block_state_max_abs_error": 4.440892098500626e-16,
+      "receiver_query_invariance_max_abs_error": 0.0,
+      "minimum_positive_denominator_ratio": 0.9152442574667425
+    },
+    "all_row_additive_dense_target": {
+      "attention_output_max_abs_error": 6.661338147750939e-16,
+      "partition_ratio_max_abs_error": 4.440892098500626e-16,
+      "scope": "Dense current VV at fixed current block input; no dense-prefix or final-model claim."
+    },
+    "source_direction_response": {
+      "step": 1e-05,
+      "full_response_norm": 0.47700155201220273,
+      "next_receiver_query_branch_norm": 0.4095566116613153,
+      "source_kv_branch_norm": 0.23578132105504362,
+      "full_minus_fixed_query_response_norm": 0.40955661163611506,
+      "q_plus_kv_branch_fd_error": 3.8857805645040044e-11,
+      "recomputed_receiver_reconstruction_fd_error": 2.7755575615628914e-11
+    },
+    "row_sampling_components": {
+      "proposal": [
+        0.0844585323247358,
+        0.06478469286414447,
+        0.08183073907432738,
+        0.07559072430916484,
+        0.10743189126775912,
+        0.07770223839713988,
+        0.05967308692651778,
+        0.07135855188535145,
+        0.10198045080355883,
+        0.0691909397029061,
+        0.1075417036033154,
+        0.09845644884107897
+      ],
+      "uniform_mixture_weight": 0.2,
+      "minimum_probability": 0.05967308692651778,
+      "group_balance": [
+        "context",
+        "reference",
+        "audio_L",
+        "audio_R"
+      ],
+      "one_draw_exact_expectation_Z_error": 1.1102230246251565e-16,
+      "one_draw_exact_expectation_U_error": 5.551115123125783e-17,
+      "one_draw_ratio_bias": -0.0033742277436112356,
+      "one_draw_minimum_denominator_ratio": 0.6398691196572008,
+      "raw_positive_minimum_denominator_ratio": 0.6006918274300115,
+      "raw_positive_exact_expectation_Z_error": 1.1102230246251565e-16,
+      "raw_positive_exact_expectation_U_error": 1.1102230246251565e-16,
+      "raw_positive_one_draw_ratio_bias": -0.17254306994974278,
+      "replicates": 50000,
+      "draws_per_replicate": 6,
+      "monte_carlo_Z_component_mean_error": 1.9967171901558167e-05,
+      "monte_carlo_U_component_mean_error": -0.00016437678715680581,
+      "monte_carlo_nonpositive_denominator_count": 0,
+      "monte_carlo_ratio_mean_error_given_positive_denominator": -0.0003119873482113067,
+      "monte_carlo_ratio_rmse_given_positive_denominator": 0.05189872381034752
+    },
+    "negative_denominator_counterexample": {
+      "source_Z": 1.0,
+      "provisional_video_Z_atoms": [
+        8.0,
+        1.0
+      ],
+      "dense_video_Z_atoms": [
+        0.1,
+        1.0
+      ],
+      "proposal": [
+        0.5,
+        0.5
+      ],
+      "true_Z": 2.1,
+      "cv_Z_possible_outcomes": [
+        -5.800000000000001,
+        10.0
+      ],
+      "cv_U_possible_outcomes": [
+        -7.800000000000001,
+        8.0
+      ],
+      "cv_Z_exact_expectation": 2.0999999999999996,
+      "cv_U_exact_expectation": 0.09999999999999964,
+      "cv_ratio_expectation": 1.0724137931034483,
+      "true_output": 0.047619047619047616,
+      "positive_Z_possible_outcomes": [
+        1.2,
+        3.0
+      ],
+      "positive_ratio_expectation": 0.08333333333333334
+    },
+    "positive_receiver_energy": {
+      "trial_output": -0.10158983020524737,
+      "dense_receiver_output": -0.35158983020524737,
+      "target_gradient": 0.24108341856591478,
+      "positive_sample_minimum_loss": 0.3136591685891654,
+      "positive_sample_minimum_curvature": 0.6006918274300115,
+      "positive_loss_exact_expectation_error": 0.0,
+      "positive_gradient_exact_expectation_error": 1.1102230246251565e-16,
+      "control_variate_gradient_exact_expectation_error": 5.551115123125783e-17,
+      "gradient_at_dense_output": 0.0,
+      "scope": "Fixed local input and detached target/proposal; headwise receiver output is the optimization variable. No unbiased full-model or normalized-ratio loss claim."
+    },
+    "exposure_only_routing_counterexample": {
+      "source_Z": 1.0,
+      "provisional_video_Z_atoms": [
+        0.001,
+        1.0
+      ],
+      "dense_video_Z_atoms": [
+        100.0,
+        1.0
+      ],
+      "first_source_provisional_probability": 0.0004997501249375313,
+      "first_source_dense_probability": 0.9803921568627451,
+      "scope": "Allowed bounded logit values in a 128-dimensional RMS-normalized head; no actual H3 activation claim."
+    },
+    "cancellation_and_nonmonotone_repair": {
+      "fixed_video_probabilities": [
+        0.5,
+        0.5
+      ],
+      "dense_values": [
+        1.0,
+        -1.0
+      ],
+      "provisional_values": [
+        0.0,
+        0.0
+      ],
+      "dense_output": 0.0,
+      "provisional_output": 0.0,
+      "after_repairing_only_first_row": 0.5,
+      "changed_reader_probabilities": [
+        0.9,
+        0.1
+      ],
+      "later_readout_of_the_previously_cancelling_difference": 0.8,
+      "scope": "Current finite readout change is not automatically a dense-error decrease or permanent unobservability."
+    }
+  },
+  "records_contract": {
+    "read_only_precomputed": true,
+    "sets_chosen_before_evaluation": true,
+    "monotone_curve_claimed": false,
+    "shared_base": "Same provisional first-block output and fixed dense current-block target for every set.",
+    "dense_target_scope": "At the same current input, replace all current VV by dense; then evaluate the next protected rows. This is not the full original dense-prefix trajectory.",
+    "record_ids": [
+      "none",
+      "single_first",
+      "single_fifth",
+      "pair_first_fifth",
+      "three_spread_rows",
+      "six_alternating",
+      "six_first",
+      "all"
+    ],
+    "effect_vs_benefit": "receiver effect is a finite change from the provisional state; dense_error_change needs the oracle dense target and is not generally online-known."
+  },
+  "records": [
+    {
+      "id": "none",
+      "original_video_row_ids": [],
+      "completed_fraction": 0.0,
+      "completed_rows": 0,
+      "missing_qk_pairs_over_all_heads": 0,
+      "current_video_state_dense_error_norm": 3.4767614756650493,
+      "next_protected_attention_dense_error_norm": 1.0391325878722977,
+      "next_protected_block_dense_error_norm": 0.6871076895693901,
+      "next_protected_attention_change_norm": 0.0,
+      "next_protected_block_change_norm": 0.0,
+      "ledger_attention_recompute_max_abs_error": 0.0,
+      "ledger_block_recompute_max_abs_error": 0.0,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.6337959076122691,
+          "block_dense_error_norm": 0.3595244635671454,
+          "attention_change_norm": 0.0,
+          "block_change_norm": 0.0
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3973569067827292,
+          "block_dense_error_norm": 0.2428707292044556,
+          "attention_change_norm": 0.0,
+          "block_change_norm": 0.0
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5236467181424056,
+          "block_dense_error_norm": 0.3894971244899521,
+          "attention_change_norm": 0.0,
+          "block_change_norm": 0.0
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.49598476376081174,
+          "block_dense_error_norm": 0.36354495742878423,
+          "attention_change_norm": 0.0,
+          "block_change_norm": 0.0
+        }
+      }
+    },
+    {
+      "id": "single_first",
+      "original_video_row_ids": [
+        7
+      ],
+      "completed_fraction": 0.08333333333333333,
+      "completed_rows": 1,
+      "missing_qk_pairs_over_all_heads": 18,
+      "current_video_state_dense_error_norm": 3.2885234829581127,
+      "next_protected_attention_dense_error_norm": 0.9213213488357945,
+      "next_protected_block_dense_error_norm": 0.6326018201531315,
+      "next_protected_attention_change_norm": 0.22284416253389927,
+      "next_protected_block_change_norm": 0.14907007443608858,
+      "ledger_attention_recompute_max_abs_error": 3.3306690738754696e-16,
+      "ledger_block_recompute_max_abs_error": 4.440892098500626e-16,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.5527210093677094,
+          "block_dense_error_norm": 0.3232422345652055,
+          "attention_change_norm": 0.13427079731508548,
+          "block_change_norm": 0.0881399245497889
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3924904407668405,
+          "block_dense_error_norm": 0.2558570077662191,
+          "attention_change_norm": 0.076406723309673,
+          "block_change_norm": 0.04956858219658661
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.4232943747026201,
+          "block_dense_error_norm": 0.3360611529221831,
+          "attention_change_norm": 0.14591150222882776,
+          "block_change_norm": 0.1004197114920773
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.45837281755784504,
+          "block_dense_error_norm": 0.34249031187447854,
+          "attention_change_norm": 0.06710230930610372,
+          "block_change_norm": 0.04372731406805936
+        }
+      }
+    },
+    {
+      "id": "single_fifth",
+      "original_video_row_ids": [
+        11
+      ],
+      "completed_fraction": 0.08333333333333333,
+      "completed_rows": 1,
+      "missing_qk_pairs_over_all_heads": 18,
+      "current_video_state_dense_error_norm": 3.33135913883297,
+      "next_protected_attention_dense_error_norm": 0.9731636260685543,
+      "next_protected_block_dense_error_norm": 0.6488914085362811,
+      "next_protected_attention_change_norm": 0.1768341776736304,
+      "next_protected_block_change_norm": 0.09759378219145046,
+      "ledger_attention_recompute_max_abs_error": 2.220446049250313e-16,
+      "ledger_block_recompute_max_abs_error": 4.440892098500626e-16,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.594246854026598,
+          "block_dense_error_norm": 0.3393111491750424,
+          "attention_change_norm": 0.08697932384762928,
+          "block_change_norm": 0.04318295805692414
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3870572060290137,
+          "block_dense_error_norm": 0.2505386924587406,
+          "attention_change_norm": 0.0894069392130299,
+          "block_change_norm": 0.057584849429340085
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.4593347493159037,
+          "block_dense_error_norm": 0.34590006759222786,
+          "attention_change_norm": 0.104313456780927,
+          "block_change_norm": 0.0523137250865972
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.48282131986305016,
+          "block_dense_error_norm": 0.35144204492130376,
+          "attention_change_norm": 0.06949838538764458,
+          "block_change_norm": 0.040087875219951045
+        }
+      }
+    },
+    {
+      "id": "pair_first_fifth",
+      "original_video_row_ids": [
+        7,
+        11
+      ],
+      "completed_fraction": 0.16666666666666666,
+      "completed_rows": 2,
+      "missing_qk_pairs_over_all_heads": 36,
+      "current_video_state_dense_error_norm": 3.1344010673786302,
+      "next_protected_attention_dense_error_norm": 0.8707616022690383,
+      "next_protected_block_dense_error_norm": 0.5970008576002352,
+      "next_protected_attention_change_norm": 0.3524882367958644,
+      "next_protected_block_change_norm": 0.19826127248672631,
+      "ledger_attention_recompute_max_abs_error": 3.3306690738754696e-16,
+      "ledger_block_recompute_max_abs_error": 4.440892098500626e-16,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.5186902253317475,
+          "block_dense_error_norm": 0.3046041850380719,
+          "attention_change_norm": 0.19555337446173418,
+          "block_change_norm": 0.110765192231023
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.39050756112029056,
+          "block_dense_error_norm": 0.26125470558993363,
+          "attention_change_norm": 0.14265535809899874,
+          "block_change_norm": 0.06690711754540957
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.36812745774658867,
+          "block_dense_error_norm": 0.29283539968702427,
+          "attention_change_norm": 0.22859810216179918,
+          "block_change_norm": 0.1340929499626063
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4485222822696327,
+          "block_dense_error_norm": 0.33108869193913326,
+          "attention_change_norm": 0.11575487596536124,
+          "block_change_norm": 0.06768399183094306
+        }
+      }
+    },
+    {
+      "id": "three_spread_rows",
+      "original_video_row_ids": [
+        7,
+        11,
+        16
+      ],
+      "completed_fraction": 0.25,
+      "completed_rows": 3,
+      "missing_qk_pairs_over_all_heads": 54,
+      "current_video_state_dense_error_norm": 2.920888589714822,
+      "next_protected_attention_dense_error_norm": 0.8052851975213924,
+      "next_protected_block_dense_error_norm": 0.5445600835828003,
+      "next_protected_attention_change_norm": 0.4465129804298749,
+      "next_protected_block_change_norm": 0.34293925430727035,
+      "ledger_attention_recompute_max_abs_error": 3.3306690738754696e-16,
+      "ledger_block_recompute_max_abs_error": 4.440892098500626e-16,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.49057600273491914,
+          "block_dense_error_norm": 0.2943651691750895,
+          "attention_change_norm": 0.202774525644593,
+          "block_change_norm": 0.10374855068167291
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.31718741148330304,
+          "block_dense_error_norm": 0.23475082625550428,
+          "attention_change_norm": 0.17034146713944,
+          "block_change_norm": 0.08147514474983167
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.3419701987473577,
+          "block_dense_error_norm": 0.2330740024336544,
+          "attention_change_norm": 0.3034664092876399,
+          "block_change_norm": 0.25741037949591555
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.43619716190377844,
+          "block_dense_error_norm": 0.3169596043191345,
+          "attention_change_norm": 0.19273882963437824,
+          "block_change_norm": 0.18424241556178567
+        }
+      }
+    },
+    {
+      "id": "six_alternating",
+      "original_video_row_ids": [
+        7,
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "completed_fraction": 0.5,
+      "completed_rows": 6,
+      "missing_qk_pairs_over_all_heads": 108,
+      "current_video_state_dense_error_norm": 2.3784526566330175,
+      "next_protected_attention_dense_error_norm": 0.4844971966794764,
+      "next_protected_block_dense_error_norm": 0.3412274179933181,
+      "next_protected_attention_change_norm": 0.7764511615142341,
+      "next_protected_block_change_norm": 0.49638205347955094,
+      "ledger_attention_recompute_max_abs_error": 4.440892098500626e-16,
+      "ledger_block_recompute_max_abs_error": 4.440892098500626e-16,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.2329054090205482,
+          "block_dense_error_norm": 0.1329574974419184,
+          "attention_change_norm": 0.49208448283183914,
+          "block_change_norm": 0.29873977424872095
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.23772274604680388,
+          "block_dense_error_norm": 0.10980228174274687,
+          "attention_change_norm": 0.2975493130694215,
+          "block_change_norm": 0.20017542500272387
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.2498957109174143,
+          "block_dense_error_norm": 0.22205538000232847,
+          "attention_change_norm": 0.40432992821247554,
+          "block_change_norm": 0.25816923549321735
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.2480577225491866,
+          "block_dense_error_norm": 0.1933735292134806,
+          "attention_change_norm": 0.3297134868587186,
+          "block_change_norm": 0.22456209690913007
+        }
+      }
+    },
+    {
+      "id": "six_first",
+      "original_video_row_ids": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "completed_fraction": 0.5,
+      "completed_rows": 6,
+      "missing_qk_pairs_over_all_heads": 108,
+      "current_video_state_dense_error_norm": 2.5219351882618866,
+      "next_protected_attention_dense_error_norm": 0.751400538977828,
+      "next_protected_block_dense_error_norm": 0.5332498209662239,
+      "next_protected_attention_change_norm": 0.5594931029629793,
+      "next_protected_block_change_norm": 0.3015741715902914,
+      "ledger_attention_recompute_max_abs_error": 4.440892098500626e-16,
+      "ledger_block_recompute_max_abs_error": 8.881784197001252e-16,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.40810870257455106,
+          "block_dense_error_norm": 0.2368755747222555,
+          "attention_change_norm": 0.3013951541763456,
+          "block_change_norm": 0.1530928258891336
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.363039234656678,
+          "block_dense_error_norm": 0.2587872859717075,
+          "attention_change_norm": 0.20577565472173395,
+          "block_change_norm": 0.10318575216240551
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.3551847904567846,
+          "block_dense_error_norm": 0.3000430675427444,
+          "attention_change_norm": 0.3246026983859042,
+          "block_change_norm": 0.18235840512606233
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.37429445038251713,
+          "block_dense_error_norm": 0.26692439360135056,
+          "attention_change_norm": 0.27291566724281535,
+          "block_change_norm": 0.15364791004829018
+        }
+      }
+    },
+    {
+      "id": "all",
+      "original_video_row_ids": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "completed_fraction": 1.0,
+      "completed_rows": 12,
+      "missing_qk_pairs_over_all_heads": 216,
+      "current_video_state_dense_error_norm": 1.8006931038825993e-15,
+      "next_protected_attention_dense_error_norm": 1.6743366971296885e-15,
+      "next_protected_block_dense_error_norm": 1.7543329784791177e-15,
+      "next_protected_attention_change_norm": 1.0391325878722981,
+      "next_protected_block_change_norm": 0.6871076895693905,
+      "ledger_attention_recompute_max_abs_error": 6.661338147750939e-16,
+      "ledger_block_recompute_max_abs_error": 5.551115123125783e-16,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 8.23626538342345e-16,
+          "block_dense_error_norm": 8.639967861308817e-16,
+          "attention_change_norm": 0.6337959076122693,
+          "block_change_norm": 0.35952446356714546
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 4.861313004101529e-16,
+          "block_dense_error_norm": 6.977643512971218e-16,
+          "attention_change_norm": 0.3973569067827293,
+          "block_change_norm": 0.24287072920445577
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 1.0342946866598665e-15,
+          "block_dense_error_norm": 9.190826261050972e-16,
+          "attention_change_norm": 0.5236467181424062,
+          "block_change_norm": 0.38949712448995266
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 9.049605298586575e-16,
+          "block_dense_error_norm": 9.998028752637117e-16,
+          "attention_change_norm": 0.4959847637608115,
+          "block_change_norm": 0.3635449574287841
+        }
+      }
+    }
+  ],
+  "per_row_records": [
+    {
+      "original_video_row_id": 7,
+      "original_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_state_error_norm": 1.1284873329823655,
+      "receiver_attention_effect_norm": 0.22284416253389927,
+      "receiver_block_effect_norm": 0.14907007443608858,
+      "receiver_block_dense_error_after_repair": 0.6326018201531315,
+      "receiver_block_dense_error_change": -0.05450586941625857,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.5527210093677094,
+          "block_dense_error_norm": 0.3232422345652055,
+          "attention_change_norm": 0.13427079731508548,
+          "block_change_norm": 0.0881399245497889
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3924904407668405,
+          "block_dense_error_norm": 0.2558570077662191,
+          "attention_change_norm": 0.076406723309673,
+          "block_change_norm": 0.04956858219658661
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.4232943747026201,
+          "block_dense_error_norm": 0.3360611529221831,
+          "attention_change_norm": 0.14591150222882776,
+          "block_change_norm": 0.1004197114920773
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.45837281755784504,
+          "block_dense_error_norm": 0.34249031187447854,
+          "attention_change_norm": 0.06710230930610372,
+          "block_change_norm": 0.04372731406805936
+        }
+      }
+    },
+    {
+      "original_video_row_id": 8,
+      "original_position": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "local_state_error_norm": 0.9323852153249903,
+      "receiver_attention_effect_norm": 0.17919796621928674,
+      "receiver_block_effect_norm": 0.10794308205647055,
+      "receiver_block_dense_error_after_repair": 0.6881795964577175,
+      "receiver_block_dense_error_change": 0.0010719068883274785,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.6290857697582631,
+          "block_dense_error_norm": 0.3675493238883834,
+          "attention_change_norm": 0.12381978473464061,
+          "block_change_norm": 0.08709418715988256
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.40312377208213246,
+          "block_dense_error_norm": 0.24499966878090906,
+          "attention_change_norm": 0.01323316302502119,
+          "block_change_norm": 0.008722417093607403
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5278676611813858,
+          "block_dense_error_norm": 0.4009104926961264,
+          "attention_change_norm": 0.04377374384290932,
+          "block_change_norm": 0.022094297949357126
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.48720365319456893,
+          "block_dense_error_norm": 0.3431393166532995,
+          "attention_change_norm": 0.12119948329809188,
+          "block_change_norm": 0.0591783149893562
+        }
+      }
+    },
+    {
+      "original_video_row_id": 9,
+      "original_position": [
+        0.0,
+        0.0,
+        2.0
+      ],
+      "local_state_error_norm": 0.5525624187008572,
+      "receiver_attention_effect_norm": 0.10074435731230127,
+      "receiver_block_effect_norm": 0.08013421406489443,
+      "receiver_block_dense_error_after_repair": 0.6879517826346723,
+      "receiver_block_dense_error_change": 0.0008440930652822143,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.6225078139751029,
+          "block_dense_error_norm": 0.3569573661812813,
+          "attention_change_norm": 0.03989095742225789,
+          "block_change_norm": 0.028671387752541286
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.38385867619846253,
+          "block_dense_error_norm": 0.23138707348659615,
+          "attention_change_norm": 0.03792919343674856,
+          "block_change_norm": 0.026491808578115693
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5258001247598331,
+          "block_dense_error_norm": 0.3970884517626772,
+          "attention_change_norm": 0.04339861434855397,
+          "block_change_norm": 0.037331211507201215
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4841897276199707,
+          "block_dense_error_norm": 0.36693306972685685,
+          "attention_change_norm": 0.07236071865361368,
+          "block_change_norm": 0.05919466626147016
+        }
+      }
+    },
+    {
+      "original_video_row_id": 10,
+      "original_position": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "local_state_error_norm": 0.8308868409937191,
+      "receiver_attention_effect_norm": 0.12275504602449851,
+      "receiver_block_effect_norm": 0.09278261712715663,
+      "receiver_block_dense_error_after_repair": 0.6969003521485149,
+      "receiver_block_dense_error_change": 0.009792662579124811,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.640701881714043,
+          "block_dense_error_norm": 0.370687359337239,
+          "attention_change_norm": 0.057197426480153475,
+          "block_change_norm": 0.04289256610550309
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.4010079322464899,
+          "block_dense_error_norm": 0.25045502227370664,
+          "attention_change_norm": 0.03781344840001405,
+          "block_change_norm": 0.018534626904199467
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5315873372390193,
+          "block_dense_error_norm": 0.4026887665624595,
+          "attention_change_norm": 0.03888800045925359,
+          "block_change_norm": 0.03792398336006028
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4543613959037575,
+          "block_dense_error_norm": 0.3512478064765542,
+          "attention_change_norm": 0.09410165922503572,
+          "block_change_norm": 0.07061926723973835
+        }
+      }
+    },
+    {
+      "original_video_row_id": 11,
+      "original_position": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "local_state_error_norm": 0.994945549657197,
+      "receiver_attention_effect_norm": 0.1768341776736304,
+      "receiver_block_effect_norm": 0.09759378219145046,
+      "receiver_block_dense_error_after_repair": 0.6488914085362811,
+      "receiver_block_dense_error_change": -0.03821628103310892,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.594246854026598,
+          "block_dense_error_norm": 0.3393111491750424,
+          "attention_change_norm": 0.08697932384762928,
+          "block_change_norm": 0.04318295805692414
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3870572060290137,
+          "block_dense_error_norm": 0.2505386924587406,
+          "attention_change_norm": 0.0894069392130299,
+          "block_change_norm": 0.057584849429340085
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.4593347493159037,
+          "block_dense_error_norm": 0.34590006759222786,
+          "attention_change_norm": 0.104313456780927,
+          "block_change_norm": 0.0523137250865972
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.48282131986305016,
+          "block_dense_error_norm": 0.35144204492130376,
+          "attention_change_norm": 0.06949838538764458,
+          "block_change_norm": 0.040087875219951045
+        }
+      }
+    },
+    {
+      "original_video_row_id": 12,
+      "original_position": [
+        0.0,
+        1.0,
+        2.0
+      ],
+      "local_state_error_norm": 1.2646235007056796,
+      "receiver_attention_effect_norm": 0.21388912700383061,
+      "receiver_block_effect_norm": 0.13502700165847106,
+      "receiver_block_dense_error_after_repair": 0.6134195066429463,
+      "receiver_block_dense_error_change": -0.07368818292644375,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.5419629848719171,
+          "block_dense_error_norm": 0.2975773762720291,
+          "attention_change_norm": 0.14296673331839221,
+          "block_change_norm": 0.100442186860917
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3592142639518487,
+          "block_dense_error_norm": 0.23526282274710322,
+          "attention_change_norm": 0.0782130780194604,
+          "block_change_norm": 0.041474496931726
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.46322276963920567,
+          "block_dense_error_norm": 0.35062353305395894,
+          "attention_change_norm": 0.11389432817749848,
+          "block_change_norm": 0.06583885283818346
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4664983501779126,
+          "block_dense_error_norm": 0.3308258432513324,
+          "attention_change_norm": 0.07886614134371335,
+          "block_change_norm": 0.04570306156796991
+        }
+      }
+    },
+    {
+      "original_video_row_id": 13,
+      "original_position": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "local_state_error_norm": 1.0595307926053552,
+      "receiver_attention_effect_norm": 0.13166524867986956,
+      "receiver_block_effect_norm": 0.08662631932180821,
+      "receiver_block_dense_error_after_repair": 0.7011765657349772,
+      "receiver_block_dense_error_change": 0.014068876165587163,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.6304730130420582,
+          "block_dense_error_norm": 0.3566493707729676,
+          "attention_change_norm": 0.02885063598682865,
+          "block_change_norm": 0.019377806095555086
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.39582540216553314,
+          "block_dense_error_norm": 0.24013543269093468,
+          "attention_change_norm": 0.03960583782638601,
+          "block_change_norm": 0.0304118515294993
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5316292760905584,
+          "block_dense_error_norm": 0.39810578152103043,
+          "attention_change_norm": 0.06077561550112865,
+          "block_change_norm": 0.04034459066196583
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4892970767368601,
+          "block_dense_error_norm": 0.38509292819916896,
+          "attention_change_norm": 0.10602396278019599,
+          "block_change_norm": 0.06764653073907827
+        }
+      }
+    },
+    {
+      "original_video_row_id": 14,
+      "original_position": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "local_state_error_norm": 0.9627526165659984,
+      "receiver_attention_effect_norm": 0.1797174054150831,
+      "receiver_block_effect_norm": 0.08985911717004832,
+      "receiver_block_dense_error_after_repair": 0.6495595270537438,
+      "receiver_block_dense_error_change": -0.0375481625156463,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.5662459048652765,
+          "block_dense_error_norm": 0.33238469054472447,
+          "attention_change_norm": 0.12011943413455185,
+          "block_change_norm": 0.06081294656348317
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3904146402946044,
+          "block_dense_error_norm": 0.24808038253600043,
+          "attention_change_norm": 0.028725603485384537,
+          "block_change_norm": 0.022134590504945505
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5064225128502734,
+          "block_dense_error_norm": 0.3650580561148746,
+          "attention_change_norm": 0.062128566002220935,
+          "block_change_norm": 0.03634573390647709
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.44696771635243193,
+          "block_dense_error_norm": 0.3415212089229477,
+          "attention_change_norm": 0.11482398853563892,
+          "block_change_norm": 0.05065070580777084
+        }
+      }
+    },
+    {
+      "original_video_row_id": 15,
+      "original_position": [
+        1.0,
+        0.0,
+        2.0
+      ],
+      "local_state_error_norm": 1.5298149039929065,
+      "receiver_attention_effect_norm": 0.4968085150210748,
+      "receiver_block_effect_norm": 0.3613888445051055,
+      "receiver_block_dense_error_after_repair": 0.47881817463738846,
+      "receiver_block_dense_error_change": -0.2082895149320016,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.3835182368956022,
+          "block_dense_error_norm": 0.1839018022718863,
+          "attention_change_norm": 0.35906910429357225,
+          "block_change_norm": 0.2255184123171601
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.364141623817554,
+          "block_dense_error_norm": 0.22232072354851334,
+          "attention_change_norm": 0.21828392043969586,
+          "block_change_norm": 0.19463281510803793
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.4419310179201802,
+          "block_dense_error_norm": 0.31919562123249745,
+          "attention_change_norm": 0.12536462084123087,
+          "block_change_norm": 0.0954423161527711
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.32856043378634964,
+          "block_dense_error_norm": 0.21008241894813146,
+          "attention_change_norm": 0.23350357782712491,
+          "block_change_norm": 0.1809756177201711
+        }
+      }
+    },
+    {
+      "original_video_row_id": 16,
+      "original_position": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "local_state_error_norm": 1.1370487666138394,
+      "receiver_attention_effect_norm": 0.2908785436609641,
+      "receiver_block_effect_norm": 0.25202649560818324,
+      "receiver_block_dense_error_after_repair": 0.6315917180059131,
+      "receiver_block_dense_error_change": -0.055515971563476985,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.6123769438348295,
+          "block_dense_error_norm": 0.3547326616964144,
+          "attention_change_norm": 0.06506306191122979,
+          "block_change_norm": 0.03302133028646552
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.33413552818810144,
+          "block_dense_error_norm": 0.21249480764575596,
+          "attention_change_norm": 0.10990720297712299,
+          "block_change_norm": 0.039844262260066175
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5114560747243636,
+          "block_dense_error_norm": 0.3376593040981048,
+          "attention_change_norm": 0.21013672264759248,
+          "block_change_norm": 0.20143154466286334
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4848944331992862,
+          "block_dense_error_norm": 0.3374981304526216,
+          "attention_change_norm": 0.15537081342946352,
+          "block_change_norm": 0.1423541843934969
+        }
+      }
+    },
+    {
+      "original_video_row_id": 17,
+      "original_position": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "local_state_error_norm": 0.6317979454076582,
+      "receiver_attention_effect_norm": 0.22815743487963633,
+      "receiver_block_effect_norm": 0.13126362214309556,
+      "receiver_block_dense_error_after_repair": 0.6407496334320153,
+      "receiver_block_dense_error_change": -0.04635805613737476,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.6175948580801729,
+          "block_dense_error_norm": 0.35585164279308756,
+          "attention_change_norm": 0.04942940426107957,
+          "block_change_norm": 0.02832892232894375
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3301142427990538,
+          "block_dense_error_norm": 0.18324923141580113,
+          "attention_change_norm": 0.14197731590339624,
+          "block_change_norm": 0.08639476439544193
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.45315183979105794,
+          "block_dense_error_norm": 0.350789125838882,
+          "attention_change_norm": 0.16331973029191338,
+          "block_change_norm": 0.08878368942710199
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4937721849120175,
+          "block_dense_error_norm": 0.35678622372988833,
+          "attention_change_norm": 0.05274141211130174,
+          "block_change_norm": 0.03287874441906224
+        }
+      }
+    },
+    {
+      "original_video_row_id": 18,
+      "original_position": [
+        1.0,
+        1.0,
+        2.0
+      ],
+      "local_state_error_norm": 0.5275194884093768,
+      "receiver_attention_effect_norm": 0.14530315704128102,
+      "receiver_block_effect_norm": 0.07405902169565093,
+      "receiver_block_dense_error_after_repair": 0.6644456917044623,
+      "receiver_block_dense_error_change": -0.02266199786492773,
+      "groups": {
+        "context": {
+          "original_protected_row_ids": [
+            0,
+            1
+          ],
+          "attention_dense_error_norm": 0.6540522211395923,
+          "block_dense_error_norm": 0.36379916697596776,
+          "attention_change_norm": 0.0724983164954865,
+          "block_change_norm": 0.03276370982997555
+        },
+        "reference": {
+          "original_protected_row_ids": [
+            2
+          ],
+          "attention_dense_error_norm": 0.3829659827802136,
+          "block_dense_error_norm": 0.2195308816715219,
+          "attention_change_norm": 0.0748709650387658,
+          "block_change_norm": 0.04222061717237194
+        },
+        "audio_L": {
+          "original_protected_row_ids": [
+            3,
+            4
+          ],
+          "attention_dense_error_norm": 0.5059221489593486,
+          "block_dense_error_norm": 0.37242580019899063,
+          "attention_change_norm": 0.07271134961687324,
+          "block_change_norm": 0.03623407750707126
+        },
+        "audio_R": {
+          "original_protected_row_ids": [
+            5,
+            6
+          ],
+          "attention_dense_error_norm": 0.4907406495971732,
+          "block_dense_error_norm": 0.3496333203098342,
+          "attention_change_norm": 0.07045849687965376,
+          "block_change_norm": 0.03627380770596911
+        }
+      }
+    }
+  ],
+  "rankings": {
+    "local_state_error_descending_original_row_ids": [
+      15,
+      12,
+      16,
+      7,
+      13,
+      11,
+      14,
+      8,
+      10,
+      17,
+      9,
+      18
+    ],
+    "receiver_block_effect_descending_original_row_ids": [
+      15,
+      16,
+      7,
+      12,
+      17,
+      8,
+      11,
+      10,
+      14,
+      13,
+      9,
+      18
+    ]
+  },
+  "source_sha256": "b1b497b4445768075f0935b2acf2b48da1e27291304cd7af46ec2b7d0ac655d2"
+}
