@@ -2,6 +2,24 @@
 
 日期：2026-12-15。对象是 [10的具体构造](10_H3_CAUSAL_RECEIVER_SPARSITY.md) 与 [10A的训练目标](10A_RECEIVER_ENERGY_AND_BLOCK_TRAINING.md)。先形成原图推导记录 `assets/receiver_lookahead/DERIVATION_FREEZE.md`，再对照相关工作。下列文献负责定位已有数学与机制，不作为本方法的拼装来源。
 
+## 0. 扩展查重后的收束
+
+后续核查已经覆盖上一轮列出的局部 teacher、分支调度与随机目标缺口。完整比较与模态分块推导见 [第十一讲](11_H3_METHOD_CORE_AND_MODAL_GEOMETRY.md)；逐源阅读范围见 [调度核查](assets/receiver_lookahead/novelty-schedule-audit.md)与[目标核查](assets/receiver_lookahead/novelty-energy-audit.md)。
+
+| 直接近邻 | 已明确覆盖的部分 | 应保留的精确差别 |
+| --- | --- | --- |
+| [Test-time regression, JMLR 2026](https://jmlr.org/papers/volume27/25-0903/25-0903.pdf)，Eq.50 | 正权平方能量以 attention 加权均值为极小点 | 昂贵教师来源原子如何从上游局部 query 跨 FFN 取得 |
+| [Sparse Logit Sampling, ACL 2025](https://aclanthology.org/2025.acl-long.885.pdf)，§4、A.6–A.7 | 随机稀疏教师目标与期望梯度 | 它先完整运行教师；本构造研究首次目标求值的局部访问 |
+| [SAS](https://arxiv.org/html/2609.13141v1)，D.1 | 块 log-gate 及其下游梯度；换元后公式相同 | 特定 next-S 监督的取得成本与作用位点 |
+| [Value-aware Approximate Attention](https://aclanthology.org/2021.emnlp-main.753.pdf)，§3；[SSA](https://arxiv.org/html/2511.20102v2)，§5 | 输出感知目标、full/sparse 输出空间对齐 | 原子是否跨原非线性、是否需要整份教师前向 |
+| [PRR](https://arxiv.org/pdf/2606.30389v1)，§4.3；[FlashInfer](https://docs.flashinfer.ai/tutorials/recursive_attention.html) | 缺边补算、attention 状态合并 | 下一次实际读取的目标构造；加法原语本身不新 |
+| [SparsePR 作者方法页](https://pardistaghavi.github.io/SparsePR-website/) | exact query probes、响应分组、当前调用仿射残差校准 | 当前 query 精算穿过原 FFN/next-KV 后成为下一层教师原子 |
+| [MSA2](https://arxiv.org/html/2612.07395v1)，§3.2.2、§3.3 | selected-set sparse KL 无 dense teacher、早层 residual 驱动 lookahead | 原完整 S 行产生真实 next-Q；抽样目标对应全来源能量 |
+
+据此，正权回归、IPW、门控导数、少数 dense query probes、补缺块与广义 lookahead 都不承担独立新颖性。最窄的待验证命题是：**受保护支路使真实下一层 query 提前可得；当前 query 的独立求值使穿过原 FFN 的完整未来教师原子可按需取得；这种访问机制能否以较低实际成本提供更有用的稀疏监督。** 此条件可出现在其他 Transformer 中，不能称为 H3 独占定理。
+
+已读来源没有覆盖整条访问链；这仍是有限检索结论。SparsePR 的本轮完整论文访问未成功，作者方法页支持的比较范围已在独立记录注明。相同 router/硬预算/probe 成本下，当前 attention 重建、当前 block 出口重建与 next-S 目标的比较，是最直接的贡献检验。
+
 ## 1. 要查重的是哪个完整对象？
 
 共同入口固定，只近似当前VV；S行精算后使实际next-Q_S提前可得；当前任意视频query行可独立执行局部dense；跨原FFN/next-norm/RoPE得到其下一层来源贡献；按ΔZ/ΔU修补真实接收者，或用局部dense来源原子训练当前VV的功能目标。
@@ -19,7 +37,7 @@
 
 vAttention的公开正文用CLT近似和估计方差设置部分预算，文中亦讨论保守Hoeffding替代。其“verified”名称不能直接作为任意小样本、未知重尾或本方法跨层补算的严格有限样本证书。
 
-这些来源没有在已读部分给出本轮的整条H3因果构造。这个有限查新结果不能推出领域内从未有人提出相同方案。下一轮若形成实测收益，应再专门查分支提前执行、局部teacher求值、跨层函数蒸馏及随机二次目标的更广文献。
+这些来源没有在已读部分给出本轮的整条H3因果构造。上面的第0节扩展了分支提前执行、局部teacher求值、跨层函数蒸馏及随机二次目标的核查。有限查新不能推出领域内从未有人提出相同方案。
 
 ## 3. 哪些数学不主张独创？
 

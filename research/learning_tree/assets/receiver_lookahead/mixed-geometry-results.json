@@ -1,0 +1,309 @@
+{
+  "evidence_kind": "deterministic_synthetic_float64_oracle",
+  "seed": 20261215,
+  "dtype": "float64",
+  "tolerance": 1e-12,
+  "real_h3_checkpoint_used": false,
+  "gpu_or_latency_measurement": false,
+  "source_sha256": "ed7e01bca635e9b57afc171ccdc7f5057bfb976482abb6b6a46a6b4199003795",
+  "permutation_and_position": {
+    "query_permutation": [
+      4,
+      1,
+      5,
+      0,
+      3,
+      2
+    ],
+    "kv_permutation": [
+      7,
+      2,
+      5,
+      0,
+      8,
+      3,
+      1,
+      6,
+      4
+    ],
+    "correct_position_and_mask_max_abs_error": 2.220446049250313e-16,
+    "wrong_new_row_number_rope_max_abs_error": 0.9980042595652683,
+    "wrong_new_row_number_rope_l2_error": 1.687844437482614,
+    "scope": "Independent Q/KV layouts preserve attention when logical positions, values and masks travel together."
+  },
+  "equal_budget_partition_counterexamples": {
+    "logical_labels": [
+      "A1",
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "partitions": {
+      "modality_pure": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "mixed": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "budget": {
+      "selected_blocks": 1,
+      "keys_per_block": 2,
+      "retained_mass": 0.5
+    },
+    "cases": {
+      "mixed_wins": {
+        "values": [
+          0.0,
+          0.0,
+          2.0,
+          2.0
+        ],
+        "dense_output": 1.0,
+        "modality_pure": {
+          "candidate_outputs": [
+            0.0,
+            2.0
+          ],
+          "candidate_absolute_errors": [
+            1.0,
+            1.0
+          ],
+          "best_absolute_error": 1.0
+        },
+        "mixed": {
+          "candidate_outputs": [
+            1.0,
+            1.0
+          ],
+          "candidate_absolute_errors": [
+            0.0,
+            0.0
+          ],
+          "best_absolute_error": 0.0
+        }
+      },
+      "pure_wins": {
+        "values": [
+          0.0,
+          2.0,
+          0.0,
+          2.0
+        ],
+        "dense_output": 1.0,
+        "modality_pure": {
+          "candidate_outputs": [
+            1.0,
+            1.0
+          ],
+          "candidate_absolute_errors": [
+            0.0,
+            0.0
+          ],
+          "best_absolute_error": 0.0
+        },
+        "mixed": {
+          "candidate_outputs": [
+            0.0,
+            2.0
+          ],
+          "candidate_absolute_errors": [
+            1.0,
+            1.0
+          ],
+          "best_absolute_error": 1.0
+        }
+      }
+    },
+    "scope": "Constructed equal-cost counterexamples; neither partition family uniformly dominates the other."
+  },
+  "cross_modality_observable_subspace_merge": {
+    "source_labels": [
+      "modality_A",
+      "modality_B",
+      "extra_source"
+    ],
+    "queries": [
+      [
+        0.7,
+        0.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        -1.2,
+        0.0
+      ]
+    ],
+    "already_positioned_keys": [
+      [
+        1.0,
+        -3.0
+      ],
+      [
+        1.0,
+        5.0
+      ],
+      [
+        -0.5,
+        7.0
+      ]
+    ],
+    "values": [
+      [
+        1.0,
+        -2.0
+      ],
+      [
+        3.0,
+        4.0
+      ],
+      [
+        -1.0,
+        2.0
+      ]
+    ],
+    "key_difference_l2": 8.0,
+    "visible_key_difference_max_abs": 0.0,
+    "multiplicity_logit_correction": 0.6931471805599453,
+    "dense_output": [
+      [
+        1.4233214165630639,
+        1.192226194478979
+      ],
+      [
+        1.830357899797224,
+        1.0565473667342584
+      ],
+      [
+        0.0770428320950034,
+        1.6409857226349989
+      ]
+    ],
+    "merged_output": [
+      [
+        1.4233214165630639,
+        1.192226194478979
+      ],
+      [
+        1.8303578997972245,
+        1.0565473667342586
+      ],
+      [
+        0.07704283209500329,
+        1.6409857226349989
+      ]
+    ],
+    "max_abs_error": 4.440892098500626e-16,
+    "scope": "Exact only for this query-visible subspace and matching source visibility; differing modality labels do not obstruct the merge."
+  },
+  "same_modality_phase_pooling": {
+    "source_labels": [
+      "same_modality",
+      "same_modality"
+    ],
+    "pre_rope_keys": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "original_phases": [
+      0.0,
+      3.141592653589793
+    ],
+    "a": 2.0,
+    "scaled_logits": [
+      2.0,
+      -2.0
+    ],
+    "dense_pair_output": 0.9640275800758169,
+    "tanh_a": 0.9640275800758169,
+    "single_mean_pooled_output": 0.0,
+    "true_log_mass": 2.01814992791781,
+    "naive_mean_key_log_mass_with_log2": 0.6931471805599453,
+    "dense_with_extra_source": 0.862652582981255,
+    "mass_and_conditional_value_with_extra_source": 0.8626525829812552,
+    "restored_max_abs_error": 2.220446049250313e-16,
+    "scope": "Same-modality mean pooling loses query-dependent mass/value correlation. The exact summary depends on the query and is not a free compressed KV vector."
+  },
+  "protected_query_tile_cost": {
+    "tokens": 16,
+    "protected_tokens": 4,
+    "video_tokens": 12,
+    "tile_shape": [
+      4,
+      4
+    ],
+    "mixed_original_token_order": [
+      0,
+      4,
+      5,
+      6,
+      1,
+      7,
+      8,
+      9,
+      2,
+      10,
+      11,
+      12,
+      3,
+      13,
+      14,
+      15
+    ],
+    "logical_protected_pairs": 112,
+    "pure_layout_protected_tile_closure_pairs": 112,
+    "mixed_layout_protected_tile_closure_pairs": 256,
+    "target_logical_vv_density": 0.25,
+    "target_logical_vv_pairs": 36,
+    "target_logical_total_pairs": 148,
+    "whole_tiles_can_realize_target_exactly": false,
+    "adjacent_whole_tile_budgets": [
+      {
+        "vv_tiles": 2,
+        "vv_density": 0.2222222222222222,
+        "total_executed_pairs": 144
+      },
+      {
+        "vv_tiles": 3,
+        "vv_density": 0.3333333333333333,
+        "total_executed_pairs": 160
+      }
+    ],
+    "scope": "Pair counts for an all-or-none physical tile protection rule; these are not model speedups or quality predictions."
+  },
+  "single_modality_64_phase_carrier": {
+    "modality": "one_synthetic_audio_channel",
+    "rows": 64,
+    "omega": 1.0,
+    "original_time_step": 1.0,
+    "pre_rope_content": "Identical unit vector in one rotary plane for every row.",
+    "phase_carrier_norm_ratio": 0.017971595588099274,
+    "closed_form_ratio": 0.017971595588099278,
+    "closed_form_abs_error": 3.469446951953614e-18,
+    "scope": "Pure mathematical phase-carrier cancellation with unit-spaced coordinates; not real H3 activations and not an attention or media-quality metric."
+  },
+  "all_assertions_passed": true
+}
