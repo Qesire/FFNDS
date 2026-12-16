@@ -1,0 +1,27 @@
+{
+  "schema": "wan_functional_recovery_diagnostics_v1",
+  "method_version": "gain_objectives_v1",
+  "diagnostics": [
+    {
+      "id": "D1",
+      "name": "u0_effective_operator",
+      "role": "cache_attribution_not_a_new_main_method",
+      "input": "same_current_U_with_only_input_history_decode_changed",
+      "fixed": ["gain", "kernel", "other_caches", "exact_P64_history", "current_residual_and_gate"],
+      "prediction": "-epsilon @ (A0 - J @ diag(gain) @ V)",
+      "required_comparison": "actual_common_input_output_difference_and_gate_centered_error",
+      "precision_residuals": ["FP32_du", "BF16_dub", "GEMM_and_final_cast"],
+      "terminal_selector_transfer": "separate_future_experiment_because_gain_may_change"
+    },
+    {
+      "id": "D2",
+      "name": "early_next_reader",
+      "role": "offline_extension",
+      "input": "common_current_input_with_paid_full_FFN_teacher",
+      "fixed": ["P64_state", "next_query_P64", "original_token_positions", "full_width_QK_norm"],
+      "candidate_family": "original_16_gain_family_with_coupled_kernel_coefficients",
+      "scope": "layers_0_to_38_at_two_hit_steps",
+      "execution_status": "design_only"
+    }
+  ]
+}

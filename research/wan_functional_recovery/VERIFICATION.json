@@ -1,0 +1,82 @@
+{
+  "schema": "wan_functional_recovery_verification_v1",
+  "date": "2026-12-16",
+  "scope": "local CPU reference, source preservation, and repository checks",
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pytorch_available": false
+  },
+  "unit_tests": {
+    "command": "python -B -m unittest discover -s tests -v",
+    "exit_code": 0,
+    "total": 31,
+    "passed": 29,
+    "skipped": 2,
+    "skip_reason": "existing PyTorch-dependent baseline tests; PyTorch unavailable",
+    "new_reference_and_replay_tests": 13,
+    "new_tests_passed": 13
+  },
+  "source_check": {
+    "command": "python -B tools/j11/run.py --check",
+    "exit_code": 0,
+    "result": "J11 source checks passed for the supplied paths"
+  },
+  "reference_cli": {
+    "demo_capture_kinds": [
+      "profile",
+      "terminal",
+      "history"
+    ],
+    "demo_origin": "synthetic",
+    "demo_exit_code": 0,
+    "separate_terminal_replay_exit_code": 0,
+    "constructed_target_alpha": 0.5,
+    "selected_alpha": 0.5,
+    "native_runtime_verified": false
+  },
+  "extracted_algebra_oracle": {
+    "freshly_rerun": true,
+    "script_sha256": "de496b0d3d6a7d99cc9a4576a69fe18ad5c17f7ff4a9fa575c23fa2279724bf5",
+    "status": "synthetic_algebra_only",
+    "metrics": {
+      "gain_elimination_max_abs": 4.9960036108132044e-15,
+      "profile_to_pre_overwrite_error_max_abs": 1.7763568394002505e-15,
+      "real_candidate_rank": 4,
+      "post_overwrite_probe_loss": 0.0,
+      "exact_ln_projection_max_abs": 2.842170943040401e-14,
+      "full_width_rms_projection_max_abs": 2.220446049250313e-15,
+      "terminal_finite_ln_small_gram_loss_max_abs": 3.637978807091713e-12,
+      "gcg_gain_vs_direct_lstsq_max_abs": 1.6653345369377348e-16,
+      "gcg_null_norm": 3.2777442855979103e-15,
+      "ln_row_shift_max_abs": 1.7763568394002505e-15,
+      "isolated_history_error_map_max_abs": 3.197442310920451e-14,
+      "emulated_bf16_candidate_rank_in_this_toy": 64,
+      "emulated_bf16_low_rank_residual_relative": 0.027526049626887174
+    }
+  },
+  "base_preservation": {
+    "commit": "9a282134fc7963ffafc2f7dc63f7061b28323ec7",
+    "files_checked": 43,
+    "files_byte_identical": 39,
+    "changed_base_files": [
+      ".github/workflows/checks.yml",
+      ".gitignore",
+      "README.md",
+      "research/CURRENT_HANDOFF.json"
+    ],
+    "original_production_python_and_evidence_byte_identical": true
+  },
+  "model_execution": {
+    "W1_W2_hook": "OPEN_BINDING",
+    "new_wan_runs": 0,
+    "new_gpu_measurements": 0,
+    "real_capture_available": false
+  },
+  "limits": [
+    "Float64 synthetic checks do not establish native BF16 equivalence or video quality.",
+    "Frozen runtime, model/calibration assets and real block context must be bound on the cluster.",
+    "Historical benchmark numbers remain attributed to frozen wide8192/J11."
+  ],
+  "review_resolution": "Capture gains are promoted to Float64 before candidate-line subtraction and reconstruction; FP32 regression covered."
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "wan_functional_recovery_v1",
+  "method_version": "gain_objectives_v1",
+  "base_commit": "9a282134fc7963ffafc2f7dc63f7061b28323ec7",
+  "model": "Wan2.2-I2V-A14B four-step distilled",
+  "video": {"width": 832, "height": 464, "frames": 81, "fps": 16, "seed": 42},
+  "geometry": {"token_grid": [21, 29, 52], "tokens": 31668, "width": 5120, "ffn_width": 13824, "selected_channels": 2560, "layers_per_expert": 40, "probes": 64, "gain_directions": 16},
+  "schedule": ["high_anchor", "high_hit", "low_anchor", "low_hit"],
+  "fixed": {"attention": "native", "anchor_cache": "original_bfloat16", "kernel_coefficient": 0.5, "selected_set": "original_calibration", "probe_ids": "original_fixed_P64", "production_precision": "original_frozen_runtime", "reference_precision": "float64"},
+  "arms": [
+    {"id": "D4", "role": "quality_reference", "ffn": "native_all_160_sites"},
+    {"id": "W0", "role": "method_control", "ffn": "original_wide8192", "anchors": 80, "hits": 80},
+    {"id": "W1", "role": "main_profile_experiment", "ffn": "gate_centered_profile_at_all_80_hits", "anchors": 80, "hits": 80},
+    {"id": "W2", "role": "main_terminal_experiment", "ffn": "W0_at_78_hits_and_terminal_line_selection_at_2_hits", "anchors": 80, "hits": 80}
+  ],
+  "profile": {"objective": "rowwise_gate_and_center_then_cholesky_whiten", "rank_deficient_solution": "minimum_delta_from_recorded_W0_gain", "preserve_final_exact_P64": true},
+  "terminal": {
+    "sites": [{"step": 1, "expert": "high", "layer": 39}, {"step": 3, "expert": "low", "layer": 39}],
+    "candidate_alphas": [0.0, 0.25, 0.5, 1.0],
+    "gain_line": "g0 + alpha * (g_gate - g0)",
+    "training_rows": 16,
+    "heldout_rows": 16,
+    "row_identity": "external_frozen_geometry_selection_excluding_P64",
+    "selection_loss": "mean_over_training_rows_of_sum_squared_velocity_channels",
+    "tie_break": "smallest_alpha",
+    "alpha_zero_execution": "reuse_original_W0_output_and_coefficients",
+    "candidate_evaluation": "per_row_2_by_2_finite_LayerNorm_Gram",
+    "native_candidate_recheck": "required_before_online_adoption"
+  },
+  "sampling": {"pilot_sources": 1, "mechanism_sources": 5, "source_list": "external_manifest", "new_generalization_sources": "separate_from_existing_development_sources"},
+  "execution_status": "reference_replay_available_production_hooks_open_binding"
+}

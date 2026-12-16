@@ -1,4 +1,20 @@
-# FFNDS · 四步视频生成中的跨步计算复用
+# FFNDS · Wan 四步 FFN 功能恢复
+
+当前分支：**`research/wan-functional-recovery-20261216`**。
+
+本分支从 Wan 主线 `9a28213` 独立建立，提取 H3 研讨中得到的 Wan 新实验，集中研究：**在原 FFN 恢复族内，用当前门控与实际下游读取选择16维增益，并保持核校正联动。**
+
+| 对照 | 本轮改变 |
+|---|---|
+| W0 | 原 BF16 wide8192 |
+| W1 | 全部80个 hit 使用门后中心化 profile 选择增益 |
+| W2 | 其它78处 W0；两末层在四个固定候选中，以真实 velocity 观测选择 |
+
+[研究总览与机制图](research/wan_functional_recovery/README.md) · [核心方法](research/wan_functional_recovery/METHOD.md) · [实验计划](research/wan_functional_recovery/EXPERIMENT_PLAN.md) · [运行绑定](research/wan_functional_recovery/RUNTIME_BINDING.md) · [可执行参考](tools/wan_functional_recovery/README.md) · [验证记录](research/wan_functional_recovery/VERIFICATION.json)
+
+已提供 NumPy 数学参考、三类外部 capture 回放、独立验证和固定实验配置。W1/W2 的真实模型 hook 为 **OPEN_BINDING**，本次没有新生成视频、GPU时间或画质数据。下方性能记录均属于已有冻结基线。
+
+## 冻结主线与已有证据
 
 FFNDS 研究怎样减少 Wan 四步蒸馏模型的重复计算，同时保住主体动作、轮廓和纹理。主线只保留 **BF16 `wide8192`** 和 **`J11`**。前者把近似范围限制在 FFN，适合单独检验 FFN 的影响。后者同时恢复 FFN 和自注意力，在更大样本的同卡计时中验证了整片提速。
 
@@ -32,4 +48,4 @@ python -B -m unittest discover -s tests -v
 python -B tools/j11/run.py --check
 ```
 
-生成视频另需原 LightX2V 环境、模型与蒸馏权重、校准资产和图文输入。这里的性能数字来自已封存实验。当前目录只维护两条方法、证据摘要和测试。[清理前的完整主分支](https://github.com/Qesire/FFNDS/tree/edc58e8ae0faec743c50aeaa208527e3dfc95d9f)和[联合方法研究快照](https://github.com/Qesire/FFNDS/tree/285585b5353099bb2ea3c1ce46725c523660f3d3)保留原始目录，历史提交可按路径查阅。
+生成视频另需原 LightX2V 环境、模型与蒸馏权重、校准资产和图文输入。这里的性能数字来自已封存实验。冻结主线维护两条方法、证据摘要和测试。[清理前的完整主分支](https://github.com/Qesire/FFNDS/tree/edc58e8ae0faec743c50aeaa208527e3dfc95d9f)和[联合方法研究快照](https://github.com/Qesire/FFNDS/tree/285585b5353099bb2ea3c1ce46725c523660f3d3)保留原始目录，历史提交可按路径查阅。
