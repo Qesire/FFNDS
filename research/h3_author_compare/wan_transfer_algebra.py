@@ -97,6 +97,31 @@ def run():
     direct_key /= np.sqrt((direct_key * direct_key).mean(1, keepdims=True) + eps)
     rms_projection_error = np.max(np.abs(fast_key - direct_key))
 
+    # An independently evaluated terminal head versus its small finite-LN
+    # loss Gram. This is a synthetic target, not a model velocity receipt.
+    whead = rng.normal(size=(d, 11))
+    bhead = rng.normal(size=11)
+    velocity_target = rng.normal(size=(n, 11))
+    basis = np.concatenate((a[:, None, :],
+                            np.broadcast_to(centered_direction, (n, rank, d))), axis=1)
+    coords = np.concatenate((np.ones((n, 1)), coefficient), axis=1)
+    gram_norm = basis @ basis.transpose(0, 2, 1)
+    projected_basis = basis @ (ada_scale[:, None] * whead)
+    gram_head = projected_basis @ projected_basis.transpose(0, 2, 1)
+    terminal_bias = ada_shift @ whead + bhead
+    terminal_target = velocity_target - terminal_bias
+    target_cross = np.einsum("nad,nd->na", projected_basis, terminal_target)
+    sigma = np.sqrt(eps + np.einsum("na,nab,nb->n", coords, gram_norm, coords) / d)
+    small_loss = (
+        np.einsum("na,nab,nb->n", coords, gram_head, coords) / sigma**2
+        - 2 * np.sum(coords * target_cross, axis=1) / sigma
+        + np.sum(terminal_target**2, axis=1)
+    )
+    direct_head = (centered_x / np.sqrt(np.mean(centered_x**2, axis=1, keepdims=True) + eps)
+                   * ada_scale + ada_shift) @ whead + bhead
+    direct_loss = np.sum((direct_head - velocity_target)**2, axis=1)
+    terminal_gram_error = np.max(np.abs(small_loss - direct_loss))
+
     centering = np.eye(d) - np.ones((d, d)) / d
     gate_matrix = np.diag(gate)
     metric = gate_matrix @ centering @ gate_matrix
@@ -168,6 +193,7 @@ def run():
             ),
             "exact_ln_projection_max_abs": float(ln_projection_error),
             "full_width_rms_projection_max_abs": float(rms_projection_error),
+            "terminal_finite_ln_small_gram_loss_max_abs": float(terminal_gram_error),
             "gcg_gain_vs_direct_lstsq_max_abs": float(
                 np.max(np.abs(gain_closed - gain_direct))
             ),
@@ -201,6 +227,7 @@ def run():
     assert np.max(np.abs(gain_closed - gain_direct)) < 1e-10
     assert pre_error_difference < 1e-10
     assert history_map_error < 1e-10
+    assert terminal_gram_error < 1e-9
     return result
 
 

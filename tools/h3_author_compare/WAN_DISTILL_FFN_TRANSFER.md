@@ -178,6 +178,16 @@ dO_a=\sum_i p_{ai}dV_i+
 
 若后面还有一次 DiT 调用，要跨过实际 scheduler、patch 和下一步注意力，才重新出现空间混合；step1 到 step2 还会切换专家。最后一步则应读取非 P 的原生 velocity/终端输出，或解码后的视频量。层、去噪步、视频时间分别建模，不能将其混作一个“连续时间”。
 
+这个终端接口同时提供了更便宜的真实教师：选择少量不属于 P 的观测行 H，只在这些行额外计算原生 FFN，再通过该行原 residual、gate 和 final head，就得到相同当前入口下真实的模型 velocity 目标。因为到 velocity 之间没有跨 token 混合，此处无需补算全部非 P 行。选择用的 H_train 与只报告的 H_heldout 应预先分开；额外行的 FFN 与上下文读取仍计入成本。它证明的是这些行的终端预测误差，不是整段视频误差。
+
+16 维动作还能把这里的有限非线性目标缩小。对一条观测行，令 U_i 的 17 行依次为中心化基态和 16 个中心化 postgate 动作，c=(1,Δg)；令 A_i 为 final LN 仿射、时间 scale 与输出投影的合成线性读取，b_i 为固定偏置，则实数下
+
+\[
+v_i(c)=\frac{c^TU_iA_i}{\sqrt{\epsilon+c^TU_iU_i^Tc/D}}+b_i.
+\]
+
+对真实教师 v_i*，其平方误差仅需预计算 17×17 的 U_iU_i^T、U_iA_iA_i^TU_i^T，17 维的 U_iA_i(v_i*−b_i)^T 和常数范数。这样保留完整有限 LN 分母，可以在小参数空间审查候选；原生 BF16 路径仍要验证最终选择。这是两处最后层可单独实施的功能目标，早层的 attention 混合不能被这个公式省略。
+
 ## 7. H3 的工程结构还带来哪些准确的启发
 
 新的 H3 执行器用固定时间集合预计算 AdaLN：这是只依赖时间、层、模态标签的子图可提前求值。迁移到 Wan 时，仍应先标记函数依赖，再讨论近似。
@@ -199,6 +209,7 @@ T_{build}+T_{observe}+T_{choose}+T_{hit}<T_{dense}
 | W1 | 固定 selected、P64、核、η 和缓存；把现有 gain profile 的输出度量换为 GΠ | 非 P 留出行的门后/LN后误差和后继读取是否改善；P64 最终误差不作优化指标 | 需要传入当前 gate；共享性和 rank 问题按实际输入处理；不新增 teacher |
 | W2 | 对固定共同输入回放 BF16-u0 与 INT8-u0 | −εL_eff 对真实代码误差的解释残差；其门后功能误差是否比 raw ε MSE 更能解释失败 | 使用已有 P64 sidecar；先归因，再决定投影 sidecar，不直接新增全宽修复 |
 | W3 | 固定一个 16-gain 候选族，用真实当前原生 FFN 和后继块作离线 teacher | raw、GΠ、真实 next-reader 三种排序在留出位置/来源上的差异；BF16 重算是否保留排序 | 利用 affine+LN 闭包摊销候选；完整 teacher 与基态成本明确记账 |
+| W3-terminal | 仅两处最后层，增设少量非 P 原生 FFN 观测行并读取真实 final head | 小矩阵 finite-LN velocity 目标与原路径一致；训练观测的改善是否迁移到独立留出行 | 不需要全场 FFN teacher；额外行、基态和原生复核费用单列，不能与早层教师成本混用 |
 | W4 | 仅将已通过前三项的一个候选策略放入原四步轨迹 | 同卡配对时间、峰值、既有运动曲线/方向、纹理与盲审；wide8192 与 J11 分别验证 | 需要完整视频；最后层另选观测器；保留专家切换与全部 80 个位点计数 |
 
 不先把所有研究点组合成一个新方法。W1 回答已知当前门控是否提供低成本的额外信息；W2 回答缓存损伤究竟经过什么算子；W3 回答下游目标是否值得其教师和执行成本；W4 才回答整体收益。
@@ -207,7 +218,7 @@ training-free 可以改变推理的观测、拟合目标、候选选择、缓存
 
 ## 9. 验证和来源
 
-独立数学检查见 [wan_transfer_algebra.py](../../research/h3_author_compare/wan_transfer_algebra.py) 与 [结果](../../research/h3_author_compare/WAN_TRANSFER_ALGEBRA.json)。消去核系数、加权增益解、有限 LN 投影、history 误差替换的 Float64 最大差均小于 4×10⁻¹⁴。仅模拟最终 BF16 输出舍入，就将该合成例子的候选差秩从 4 提高到 64。这些检查不加载 Wan/H3 checkpoint，不能替代实际模型的 gate 共享性、接口和速度验证。
+独立数学检查见 [wan_transfer_algebra.py](../../research/h3_author_compare/wan_transfer_algebra.py) 与 [结果](../../research/h3_author_compare/WAN_TRANSFER_ALGEBRA.json)。消去核系数、加权增益解、有限 LN 投影、history 误差替换的 Float64 最大差均小于 4×10⁻¹⁴；终端 finite-LN 小 Gram 的平方损失与直接完整投影相差不超过 3.64×10⁻¹²。仅模拟最终 BF16 输出舍入，就将该合成例子的候选差秩从 4 提高到 64。这些检查不加载 Wan/H3 checkpoint，不能替代实际模型的 gate 共享性、接口和速度验证。
 
 本推导由上述代码的依赖关系与代数得到；尚不据此宣称文献独创。H3 新分支已有以目标端影响分配预算的工作，后续查重应比较双方作为核心的实际计算图，而不是把“功能影响”“低秩”或“adjoint”词汇本身作为独创或重复的证据。
 
