@@ -40,6 +40,33 @@
     "school_h3_assets_verified": false,
     "single_gpu_fit_verified": false
   },
+  "followup_research": {
+    "date": "2026-12-16",
+    "environment_alignment": "tools/h3_author_compare/AUTHOR_ENVIRONMENT_ALIGNMENT.md",
+    "wan_transfer": "tools/h3_author_compare/WAN_DISTILL_FFN_TRANSFER.md",
+    "wan_transfer_algebra": "WAN_TRANSFER_ALGEBRA.json",
+    "verification": {
+      "scope": "Documentation and independent NumPy algebra; historical full torch test record above is retained separately",
+      "command": "python -B -m unittest discover -s tests -v",
+      "tests_discovered": 36,
+      "tests_passed": 25,
+      "tests_or_modules_skipped": 11,
+      "skip_reason": "Current Python interpreter has no PyTorch; a skipped mathematics module accounts for multiple historical tests",
+      "j11_source_check_passed": true,
+      "numpy_algebra_passed": true,
+      "json_and_local_links_passed": true
+    },
+    "wan_scope": "Synthetic Float64 identities and final-output BF16 emulation; production Wan paths unchanged; no model or GPU result",
+    "author_main_complete_e2e_cases": 6,
+    "additional_full_generation_stress_cases": 1,
+    "separate_author_engine_commit": "9c96237b8070f809c386183d7ec287d59bf6c778",
+    "separate_engine_integrated": false,
+    "pending_execution_support": [
+      "Conditioner offload or sharding for 40GB devices",
+      "Exact 30-point schedule AdaLN table and dense bridge for the separate engine",
+      "Full model/software/runtime identity and same-allocation timing receipts"
+    ]
+  },
   "next_action": {
     "phase_1": "One original demo case, seed 0, dense + protected author_m5 + functional_m5; author_first.json",
     "phase_2": "After functional/heldout/cost review, use new output root and coverage_compare.json on original complete case list",

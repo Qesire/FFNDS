@@ -2,6 +2,8 @@
 
 此分支先在原作者用例上建立可复核的 Dense 与作者 M5 对照，再比较 `functional_m5`。同一 case/seed 使用同一原模型、BF16 精度、注意力后端、条件处理、采样设置和设备放置策略。公开仓库保存执行器、冻结的非私有 recipe 和测试；私有作者源码、case 配置、提示词、输入媒体、张量及逐次结果均留在外部授权目录。
 
+环境的已知配置、缺失收据与 40/80GB 接近路线见 [AUTHOR_ENVIRONMENT_ALIGNMENT.md](AUTHOR_ENVIRONMENT_ALIGNMENT.md)。本文固定作者 main M5；独立 kaiqin 分支已有真实 kernel，但其执行器和计时尚未接入本次对照。BF16 设置保留原模型规定的 FP32 模块边界。
+
 ## 1. 三个比较对象
 
 | arm | 执行对象 | 能支持的结论 |
@@ -26,6 +28,8 @@
 ## 3. 资源门槛由原完整 Dense 用例实测
 
 环境预检只核对真实 Slurm 身份、Python/package 版本、外部路径、每张 GPU 各自的可用显存与 BF16 能力。预检进程在启动模型前退出，释放自己的 CUDA context。
+
+当前 group offload 只作用于 Transformer。若实际分到 40GB A100，conditioner 仍需单独的保持精度卸载或分片；这条路径尚未实现。原生组件卸载在 80GB 上是有官方依据的候选路径，原 case 的峰值仍需实测。原作者具体 GPU 型号、完整环境和历史模型 snapshot 尚未归档，首轮结论使用本地同条件对照口径。
 
 模型准入由同一 case、seed、BF16、后端和 placement 的完整 `dense` 运行决定。没有把估算峰值设成静态拒绝阈值；也不把两张 GPU 的显存相加来假定单进程模型可运行。增加 GPU 数只改变实际分配，跨卡放置必须由经过验证的模型执行路径实现。
 
@@ -115,7 +119,7 @@ bash tools/h3_author_compare/cluster/submit.sh /absolute/external/h3.env \
 
 ### 两个预先确定的运行范围
 
-`author_first.json` 是单个完整原 case 的机制入口：1 个窗口、2 个 actor 块、1 个当前 head、每坐标 2 个候选，三臂共 3 次生成。完成真实 H3 的预算/保护检查后，若有通过整块复核的交换且留出读者显示可迁移信号，再用 `coverage_compare.json` 比较完整原 case 集：3 个窗口、每窗 16 块、8 个分散 heads、每坐标 4 候选。作者当前 checkout 有 7 个 case 时，后者为 7 个 case/seed 配对、21 次完整生成；若实际枚举数不同，以冻结矩阵为准并查明来源。
+`author_first.json` 是单个完整原 case 的机制入口：1 个窗口、2 个 actor 块、1 个当前 head、每坐标 2 个候选，三臂共 3 次生成。完成真实 H3 的预算/保护检查后，若有通过整块复核的交换且留出读者显示可迁移信号，再用 `coverage_compare.json` 比较完整原 case 集：3 个窗口、每窗 16 块、8 个分散 heads、每坐标 4 候选。作者当前 checkout 有 7 个 case 时，后者为 7 个 case/seed 配对、21 次完整生成；其中六种已有作者 dense/M5 端到端归档，原第七种多参考 case 是新增端到端压力验证。若实际枚举数不同，以冻结矩阵为准并查明来源。
 
 扩大版不进入参数扫描：先固定这一组覆盖量，记录实际合法坐标数与校准成本。若机制版无交换，应按 `selection_status` 区分无合法候选、无训练改善和整块复核回退；若有训练改善但留出一致恶化，先修正读者/目标构造，再启动完整成片矩阵。原作者仍是两阶段的唯一稀疏对手。
 
@@ -131,5 +135,7 @@ bash tools/h3_author_compare/cluster/submit.sh /absolute/external/h3.env \
 | 端到端 | 完整媒体、预测/输出差异、音画同步与主体运动检查；记录冷启动、暖机和正式窗口 | 缺测保留缺测，不写零，不择优保留重试 |
 
 每个 case/seed 是配对单位。模型加载、编译、缓存、路由和额外观测成本分开记录；正式加速结论要求同卡配对与重复计时。当前执行器给出作者 mask 的质量与预算对照，`request_seconds` 用于核算实际运行成本，不能充当已验证的原生块稀疏内核加速。保留密度相同也不等于实际计算量相同。
+
+实际 receipt 将 request 与 serialization 分开；作者历史 wall time 包含两者，比较时需对齐边界。正式同机计时应使用同一 allocation/设备身份的完整三臂重跑；现有 contract 只绑定 GPU 名称，尚未自动强制这项计时约束。四个 Diffusers 文件绑定是接口检查，完整软件与权重内容身份仍按环境对齐文档补齐。
 
 原完整媒体和音频留给后续复核，指标与人工观察分别报告。本分支中的 CPU 检查和脚本 dry-run 只证明相应接口与控制流，不构成模型、GPU 或生成质量证据。

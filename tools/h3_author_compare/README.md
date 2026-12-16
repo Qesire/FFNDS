@@ -2,7 +2,9 @@
 
 本目录在 FFNDS 独立研究分支上，把功能评分接入原作者 H3 实验。当前交付是执行代码与冻结方案；完整 H3 生成、A100 资源准入和成片结果由集群运行产出。
 
-实施状态见 [IMPLEMENTATION_STATUS.json](../../research/h3_author_compare/IMPLEMENTATION_STATUS.json)。当前 52 项本地单元检查与原 J11 源码绑定检查通过；[真实原块 CPU 绑定记录](../../research/h3_author_compare/CPU_BINDING_CHECK.json)使用随机小权重与较新的依赖模块，完整 pin、checkpoint、CUDA 与成片验证仍由集群运行完成。
+实施状态见 [IMPLEMENTATION_STATUS.json](../../research/h3_author_compare/IMPLEMENTATION_STATUS.json)。执行器交付版本记录了 52 项本地单元检查全部通过；本轮文档与代数补充在当前无 PyTorch 的解释器下重跑，25 项通过、11 项或测试模块跳过，J11 源码绑定检查通过。[真实原块 CPU 绑定记录](../../research/h3_author_compare/CPU_BINDING_CHECK.json)来自前版随机小权重与较新的依赖模块，完整 pin、checkpoint、CUDA 与成片验证仍由集群运行完成。
+
+本轮补充：[原作者环境与 A100 接近方案](AUTHOR_ENVIRONMENT_ALIGNMENT.md)、[对 Wan Distill FFN 的具体迁移推导](WAN_DISTILL_FFN_TRANSFER.md)。作者 `main` 的 M5 与独立的 `kaiqin` 工程线分别记录；本轮直接对照保持冻结的 main。Wan 新推导附合成数学验算，生产 Wan 数值路径保持原版本。
 
 ## 第一轮的直接对照
 
@@ -34,7 +36,7 @@ M5 是作者已有的明确版本，区别于逐步池化的 M0 和保留 T2T �
 ## 状态生命周期
 
 1. 作者在原 warmup 输入上生成 M5 mask，主轨迹照常执行 dense。
-2. 用作者 masked 后端分别得到当前层完整 M5 shadow 和 full-mask shadow。这样把路由影响与 dense FlashAttention 的数值差异分开。
+2. 用作者 masked 后端分别得到当前层完整 M5 shadow 和 full-mask shadow。这样把路由影响与原 dense 调度后端的数值差异分开。原 dense 默认进入 PyTorch SDPA，历史实际 kernel 尚无收据证明。
 3. 固定 M5 的保护位置状态和下一层 Q。全部未交换来源的 K/V 都来自完整 M5 shadow。
 4. 在未保护 query 块执行同预算交换。改变的行经过原 WO、门控、残差、归一化、FFN；token 身份与 RoPE 位置保持。
 5. 下一层固定读者读取候选 K/V，包含所有下一层 heads，再经过原输出投影、门控和 FFN。以同后端 full-mask shadow 为目标，比较按模态分组的误差。
@@ -93,7 +95,7 @@ bash tools/h3_author_compare/cluster/submit.sh /absolute/private/h3-compare.env 
 
 扩大版使用新的输出根目录，将 `H3_CONFIG` 指向 `coverage_compare.json`，枚举 cases 时省去 `--only demo`，其他步骤相同。完整操作与依赖安装以实验计划为准。
 
-作者说明单次运行约需 96GB 显存。`placement=author` 使用原组件卸载；`placement=block_offload` 使用官方相邻两块一组卸载，保持 BF16 与原算子。24→25 在同一驻留组，运行时检查两层确实同卡。三个臂始终使用相同 placement，实际显存是否足够由完整运行验证。
+作者说明单次运行约需 96GB 显存，具体历史 GPU 型号未记录。`placement=author` 使用原组件卸载；`placement=block_offload` 仅给 Transformer 使用官方相邻两块一组卸载，保留原 FP32/BF16 边界。24→25 在同一驻留组，运行时检查两层确实同卡。当前脚本没有 conditioner 分片或逐层卸载；40GB A100 的完整流程仍有条件编码器门槛。三个臂始终使用相同 placement，实际显存是否足够由完整运行验证。
 
 更换 placement 会分开输出目录。OOM 不触发精度、分辨率、帧数或 seed 的自动变更。
 
