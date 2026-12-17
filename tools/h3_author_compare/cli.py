@@ -66,8 +66,8 @@ def git_output(directory: Path, *args: str) -> str:
 
 def validate_recipe(recipe: dict, placement: str) -> None:
     a, f = recipe["author"], recipe["functional"]
-    if recipe.get("sparse_backend", "masked") not in ("masked", "gather", "flex"):
-        raise ValueError("sparse_backend must be masked, gather or flex")
+    if recipe.get("sparse_backend", "masked") not in ("masked", "gather", "flex", "triton"):
+        raise ValueError("sparse_backend must be masked, gather, flex or triton")
     if a["rule"] != "paper" or a["route_from"] != "warmup":
         raise ValueError("This comparison requires the author's protected paper + warmup M5 recipe.")
     if a["refresh_every"] or a["frozen_rows"] != "all" or a["warmup_rows"] != "all":
@@ -252,7 +252,7 @@ def run_one(args) -> int:
                     "tf32_matmul": runtime["tf32_matmul"], "sdp_enabled": runtime["sdp_enabled"]}
         contract_sha = digest_object(contract)
         own_files = {str(path.relative_to(ROOT)): digest_file(path)
-                     for path in sorted(Path(__file__).parent.glob("*.py"))}
+                     for path in sorted(Path(__file__).parent.rglob("*.py"))}
         receipt.update(contract=contract, contract_sha256=contract_sha, runtime=runtime,
                        recipe=recipe, implementation_files=own_files,
                        implementation_sha256=digest_object(own_files), cluster_execution=bool(os.environ.get("SLURM_JOB_ID")))
@@ -316,7 +316,8 @@ def run_one(args) -> int:
                                       "parameter_dtypes": sorted({str(p.dtype) for p in transformer.parameters()}),
                                       "attention_backend_settings": sorted({str(getattr(p, "_attention_backend", None))
                                                                             for p in processors}),
-                                      "sparse_backend": "author_masked_dense_QK_FP32_softmax_cast_PV"}
+                                      "sparse_backend": ("native_dense" if args.arm == "dense" else
+                                                         "author_masked_dense_QK_FP32_softmax_cast_PV")}
             if args.arm == "functional_m5":
                 from .calibrator import CalibrationConfig, install_calibrator
                 options = dict(recipe["functional"])
@@ -526,11 +527,39 @@ def evaluate_task(task: dict) -> int:
                "metrics_against_dense": scores, "pair_density_equal": True,
                "pair_density_by_arm": {arm: receipts[arm]["author_report"]["pair_density"] for arm in ARMS[1:]},
                "request_seconds": {arm: r["request_wall_seconds"] for arm, r in receipts.items()},
+               "sparse_backend": f.get("contract", {}).get("sparse_backend", "masked"),
+               "sparse_execution_by_arm": {arm: receipts[arm].get("sparse_execution") for arm in ARMS[1:]},
+               "functional_overhead": calibration_cost_summary(f.get("calibration")),
                "calibration": f.get("calibration"),
-               "interpretation": "Author masked-attention quality/budget comparison. These distances are not semantic quality or AV-sync scores. No sparse-kernel speedup measured."}
+               "interpretation": ("Paired full-request timings include backend preparation, model execution, "
+                                  "calibration, refresh, and compilation when triggered. Use the dedicated "
+                                  "microbenchmark for isolated kernel timings. Media distances are relative "
+                                  "to dense; semantic quality and AV-sync require separate evaluation.")}
     write_json(directory / "comparison.json", summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
     return 0
+
+
+def calibration_cost_summary(calibration: dict | None) -> dict:
+    """Account for initial fitting, every refresh fit, and refresh probes once."""
+    if not calibration:
+        return {"initial_calibration_seconds": None, "refresh_calibration_seconds": None,
+                "refresh_probe_seconds": None, "calibration_seconds": None,
+                "functional_overhead_seconds": None, "accepted_swaps": None, "selection_status": ""}
+    initial = calibration.get("windows", [])
+    checks = calibration.get("refresh_checks", [])
+    refreshed = [check["calibration"] for check in checks if "calibration" in check]
+    initial_seconds = sum(window.get("wall_seconds", 0.0) for window in initial)
+    refresh_seconds = sum(window.get("wall_seconds", 0.0) for window in refreshed)
+    probes = sum(check.get("probe_seconds", 0.0) for check in checks)
+    windows = initial + refreshed
+    return {"initial_calibration_seconds": initial_seconds,
+            "refresh_calibration_seconds": refresh_seconds, "refresh_probe_seconds": probes,
+            "calibration_seconds": initial_seconds + refresh_seconds,
+            "functional_overhead_seconds": initial_seconds + refresh_seconds + probes,
+            "accepted_swaps": sum(window.get("accepted_swaps", 0) for window in windows),
+            "selection_status": ";".join(window.get("selection_status", window.get("status", "unknown"))
+                                         for window in windows)}
 
 
 def summarize(args) -> int:
@@ -550,13 +579,15 @@ def summarize(args) -> int:
                    "status": receipt.get("status", "pending"), "placement": task["placement"],
                    "request_seconds": receipt.get("request_wall_seconds"),
                    "peak_allocated_bytes": receipt.get("peak_allocated_bytes"),
+                   "execution_backend": ("native_dense" if arm == "dense" else
+                                         receipt.get("contract", {}).get("sparse_backend", "masked")),
                    "receipt": str(path), "video": str(directory / f"gen_{arm}.mp4")}
             if pair is not None and arm != "dense":
                 row.update(pair["metrics_against_dense"][arm])
-            windows = receipt.get("calibration", {}).get("windows", [])
-            row["calibration_seconds"] = sum(w.get("wall_seconds", 0.0) for w in windows) if windows else None
-            row["accepted_swaps"] = sum(w.get("accepted_swaps", 0) for w in windows) if windows else None
-            row["selection_status"] = ";".join(w.get("selection_status", w.get("status", "unknown")) for w in windows)
+            row.update(calibration_cost_summary(receipt.get("calibration")))
+            route_cache = (receipt.get("sparse_execution", {}).get("route_cache") or {})
+            for key in ("builds", "hits", "invalidations", "peak_index_bytes"):
+                row[f"route_cache_{key}"] = route_cache.get(key)
             rows.append(row)
     summary = {"schema": 1, "planned_cases": len(tasks), "completed_comparisons": len(pairs),
                "tasks_sha256": digest_file(Path(args.tasks_file)), "runs": rows, "comparisons": pairs,

@@ -1,0 +1,48 @@
+name: H3 sparse kernel CPU and SM80 checks
+on:
+  push:
+    branches: [research/h3-author-functional-compare-20261216]
+    paths:
+      - 'tools/h3_author_compare/**'
+      - 'configs/h3_author_compare/**'
+      - 'tests/test_h3*'
+      - '.github/workflows/h3-kernel-checks.yml'
+  pull_request:
+    paths:
+      - 'tools/h3_author_compare/**'
+      - 'configs/h3_author_compare/**'
+      - 'tests/test_h3*'
+      - '.github/workflows/h3-kernel-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-interpreter-and-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the locally verified CPU and compiler versions
+        run: |
+          python -m pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy triton==3.9.0
+      - name: Repository CPU tests and preserved J11 binding
+        run: |
+          python -B -m unittest discover -s tests -v
+          python -B tools/j11/run.py --check
+      - name: Execute FP16 Triton source in the CPU interpreter
+        env:
+          TRITON_INTERPRET: '1'
+        run: python -B -m unittest discover -s tests -p 'test_h3_triton_kernel.py' -v
+      - name: Compile eight A100 variants without GPU execution
+        env:
+          H3_COMPILE_TRITON: '1'
+        run: python -B -m unittest discover -s tests -p 'test_h3_triton_kernel.py' -v

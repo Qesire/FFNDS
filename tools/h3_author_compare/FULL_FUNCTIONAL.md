@@ -75,9 +75,10 @@ of these configs with H3_CONFIG:
 | `full_functional.json` | integrated estimator/refresh, three windows, original masked backend |
 | `full_functional_gather.json` | same full method, gather selected keys before native softmax/PV |
 | `full_functional_flex.json` | same full method, CUDA FlexAttention tile skipping |
+| `full_functional_triton.json` | same full method, dedicated original-row CSR Triton kernel and route cache |
 
 The masked recipes isolate selection quality from kernel changes. Both sparse
-arms share the chosen sparse backend in gather/flex recipes; the dense arm
+arms share the chosen sparse backend in gather/flex/triton recipes; the dense arm
 stays the original reference. Gather skips absent tiles but many small
 launches can be slower. Flex uses original block membership, pads ragged tiles
 to 64, excludes padding keys, then scatters real outputs back to original
@@ -92,9 +93,11 @@ CUDA testing, not extrapolation from logical density.
 new interval, finite-action Z/U, modality, rank reuse, gather, integrated
 calibration and refresh fixtures. Set H3_TEST_FLEX=1 on CUDA to exercise the
 optional fused kernel smoke test. Use the original pinned-H3 check and full
-three-arm generation for model validation. No full weights or GPU execution
-were available to the implementation session; previous CPU records remain
-historical and are not evidence of the new path's measured correctness.
+three-arm generation for model validation. The new CPU and FP16 Triton-interpreter checks and offline SM80 compilation are
+recorded in [KERNEL_VALIDATION.json](../../research/h3_author_compare/KERNEL_VALIDATION.json).
+Real GPU execution and full H3 weights were unavailable. See
+[KERNEL_BASELINE.md](KERNEL_BASELINE.md) for the distinct numerical contracts,
+operator timings, route-cache semantics and A100 launch commands.
 The receipts separately report candidate estimates, native finalists, modal
 rejections, partition builds, measured action rank/span/cost, refresh probes,
 calibration time, token-pair invariants and sparse backend invocation count.

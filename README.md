@@ -2,6 +2,8 @@
 
 此独立 H3 研究分支新增：[与原作者 M5 配对的单流多模态稀疏注意力实验](tools/h3_author_compare/README.md)。该入口通过外部授权 checkout 复用作者代码和配置，验证模态保护下的功能评分。H3 完整结果由集群实验产生；下述 Wan 记录沿用当前主线。
 
+12 月 17 日新增：[专用 Triton kernel 与性能基线](tools/h3_author_compare/KERNEL_BASELINE.md)。已接入原始 token 索引、CSR 跳块、在线 softmax、路由缓存和外部作者 kernel 对照；CPU/解释器验证与 A100 离线编译见 [本轮验证记录](research/h3_author_compare/KERNEL_VALIDATION.json)。GPU 数值、速度和完整 H3 成片由独立集群作业记录。
+
 12 月 16 日补充：[作者环境与 A100 接近方案](tools/h3_author_compare/AUTHOR_ENVIRONMENT_ALIGNMENT.md)、[Wan Distill FFN 的迁移推导](tools/h3_author_compare/WAN_DISTILL_FFN_TRANSFER.md)。后者从现有求解器推导门后输出度量、16 维有限候选与 INT8 历史误差算子，附合成数学验证；尚未修改 Wan 生产数值路径或产生新 GPU 结果。
 
 FFNDS 研究怎样减少 Wan 四步蒸馏模型的重复计算，同时保住主体动作、轮廓和纹理。主线只保留 **BF16 `wide8192`** 和 **`J11`**。前者把近似范围限制在 FFN，适合单独检验 FFN 的影响。后者同时恢复 FFN 和自注意力，在更大样本的同卡计时中验证了整片提速。

@@ -30,3 +30,7 @@ D4 是四步原生对照，M00 是 BF16 联合对照。先对每个来源的三�
 ## 后续运动复核
 
 [运动摘要](motion.json)保留了 12 月同源成片复核中两条路线、仅近似注意力与 BF16 联合对照 M00 相对原生 D4 的统计及私有原表的 SHA-256。拥有实验归档时，在仓库根目录运行 `python -B evidence/motion.py "$OUTPUTS/v2/compact22/all_cells.csv"`，可核对五组的来源配对，复算均值、四项交集、方向计数和[图 04](../docs/method/COMPUTATION_GRAPH.md#evidence)的成像与美学交互均值。原表中的 `centered` 对应 M00。区间取自[补充对照与归档索引](DIAGNOSTICS.md)，此脚本不重采样。这里输入的是逐片指标，程序不重新估计光流。工程线与正式非劣检验的区别见[实验回顾](../EXPERIMENTS.md)。
+
+## 独立 H3 kernel 基线
+
+12 月 17 日的 [KERNEL_VALIDATION.json](../research/h3_author_compare/KERNEL_VALIDATION.json) 保存本轮 CPU 测试、Triton FP16 interpreter、A100 SM80 离线编译与 CUDA 不可用的显式收据。入口及计时边界见 [KERNEL_BASELINE.md](../tools/h3_author_compare/KERNEL_BASELINE.md)。该记录属于独立 H3 分支；GPU 耗时、BF16 设备执行及完整成片由集群作业验收。

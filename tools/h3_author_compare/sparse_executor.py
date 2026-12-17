@@ -1,8 +1,8 @@
 """Original-layout tile skipping for the author's M5 mask.
 
-Gather is an actual sparse work reference, not a speed claim. FlexAttention
-is the optional fused GPU backend. Both skip absent tiles and preserve token
-identities; neither is bitwise equivalent to the author's BF16 probability
+Gather is an actual sparse work reference. FlexAttention and the dedicated
+Triton forward kernel are optional GPU backends. They preserve original token
+identities and are not bitwise equivalent to the author's BF16 probability
 cast. The runner applies the same execution backend to both sparse arms.
 """
 from __future__ import annotations
@@ -10,6 +10,7 @@ from __future__ import annotations
 import inspect
 import types
 
+import numpy as np
 import torch
 
 
@@ -120,8 +121,8 @@ class SparseExecution:
 
     def __init__(self, sparse, backend):
         import h3attn.sparse as module
-        if backend not in ("gather", "flex"):
-            raise ValueError("backend must be gather or flex")
+        if backend not in ("gather", "flex", "triton"):
+            raise ValueError("backend must be gather, flex or triton")
         self.sparse, self.backend, self.module = sparse, backend, module
         self.executor = gathered_attention if backend == "gather" else flex_block_attention
         self.original = sparse.attend
@@ -130,7 +131,25 @@ class SparseExecution:
         self.group_calls = 0
         self.removed = False
         self.native = module.masked_attention
+        self._plans = {}
+        self._layout = None
+        self.plan_builds = self.plan_hits = self.plan_invalidations = 0
+        self.layout_invalidations = 0
+        self.peak_index_bytes = 0
+        if backend == "triton":
+            if sparse.recorded_rows != "all" or sparse.dense_quadrants:
+                raise ValueError("triton integration requires frozen all-row masks without dense quadrants")
+            if sparse.head_group < 1:
+                raise ValueError("head_group must be positive")
+            # Import only our dispatch, not Triton itself, until a kernel call.
+            from .kernels import prepare_plan, sparse_attention
+            self.prepare_plan, self.run_plan = prepare_plan, sparse_attention
+
         def wrapper(instance, *args, **kwargs):
+            if self.backend == "triton":
+                # Instance-only dispatch: the native teacher, warmup processor
+                # and unrelated requests never see a replaced module function.
+                return self._attend_recorded(*args, **kwargs)
             # The author executes requests sequentially. Never leave the global
             # binding modified across calls, shadow replays or failures.
             before = module.masked_attention
@@ -141,6 +160,86 @@ class SparseExecution:
                 module.masked_attention = before
         sparse.attend = types.MethodType(wrapper, sparse)
 
+    def _check_layout(self, tiling):
+        """Original Tiling is CPU metadata; changes invalidate every route plan.
+
+        Tensor versions alone are insufficient for inference tensors and numpy
+        aliases. CPU content snapshots detect both replacement and in-place
+        mutation, without copying a GPU tensor or synchronizing a CUDA stream.
+        """
+        ids, sources = tiling.block_id, tiling.block_source
+        if ids.device.type != "cpu" or sources.device.type != "cpu":
+            raise ValueError("triton recorded-route integration requires the author's CPU Tiling metadata")
+        if (ids.ndim != 1 or sources.shape != (tiling.num_blocks,)
+                or ids.dtype not in (torch.int32, torch.int64)):
+            raise ValueError("invalid original Tiling metadata")
+        same = (self._layout is not None and self._layout[0] == tiling.num_blocks
+                and torch.equal(ids, self._layout[1]) and torch.equal(sources, self._layout[2]))
+        if not same:
+            if self._layout is not None:
+                self.layout_invalidations += 1
+                self.plan_invalidations += len(self._plans)
+            self._plans.clear()
+            self._layout = (tiling.num_blocks, ids.clone(), sources.clone())
+
+    def _recorded_plan(self, layer, start, heads, tiling, device):
+        key = (layer, start, str(device))
+        packed = self.sparse.recorded.get((layer, start))
+        expected = (heads, tiling.num_blocks, (tiling.num_blocks + 7) // 8)
+        if packed is None:
+            raise RuntimeError("triton sparse call requires a completed warmup route for every head group")
+        if not isinstance(packed, np.ndarray) or packed.dtype != np.uint8 or packed.shape != expected:
+            raise ValueError(f"recorded mask must have uint8 packed shape {expected}")
+        cached = self._plans.get(key)
+        # Refresh can replace the array or edit its bytes. A CPU comparison of
+        # already-packed masks handles both, including torch inference mode.
+        if cached is not None and np.array_equal(cached[0], packed):
+            self.plan_hits += 1
+            return cached[1], cached[2]
+        snapshot = packed.copy()
+        mask = torch.from_numpy(np.unpackbits(snapshot, axis=-1, count=tiling.num_blocks)).bool()
+        plan = self.prepare_plan(tiling.block_id, mask, device=device)
+        # Retain the author's density definition, evaluating its reductions on
+        # CPU only when a mask changes. Subsequent GPU calls reuse these scalars.
+        density = self.module.pair_density(mask, tiling)
+        self._plans[key] = (snapshot, plan, density)
+        self.plan_builds += 1
+        self.plan_invalidations += int(cached is not None)
+        self.peak_index_bytes = max(self.peak_index_bytes, self._index_bytes())
+        return plan, density
+
+    def _index_bytes(self):
+        return sum(entry[1].metadata()["index_bytes"] for entry in self._plans.values())
+
+    @torch.no_grad()
+    def _attend_recorded(self, layer, query, key, value):
+        """Execute the pinned warmup-mask contract with cached compact indices."""
+        if (query.ndim != 4 or query.shape[0] != 1
+                or key.shape != query.shape or value.shape != query.shape):
+            raise ValueError("expected matching [1, tokens, heads, head_dim] tensors")
+        if self.sparse.recorded_rows != "all" or self.sparse.dense_quadrants:
+            raise ValueError("triton integration requires frozen all-row masks without dense quadrants")
+        if self.sparse.dense_rows is not None and self.sparse.dense_rows() is not None:
+            raise ValueError("dynamic dense-row overrides need a separately prepared route plan")
+        tiling = self.sparse.tiling_of()
+        self._check_layout(tiling)
+        if len(tiling.block_id) != query.shape[1]:
+            raise ValueError("Tiling token count differs from attention input")
+        q, k, v = (x[0].transpose(0, 1) for x in (query, key, value))
+        outputs, densities = [], {}
+        for start in range(0, q.shape[0], self.sparse.head_group):
+            stop = min(start + self.sparse.head_group, q.shape[0])
+            plan, density = self._recorded_plan(layer, start, stop - start, tiling, q.device)
+            outputs.append(self.run_plan(q[start:stop], k[start:stop], v[start:stop], plan))
+            self.group_calls += 1
+            for name, number in density.items():
+                densities[name] = densities.get(name, 0.0) + number * (stop - start) / q.shape[0]
+        result = torch.cat(outputs, 0).transpose(0, 1)[None]
+        for name, number in densities.items():
+            self.sparse.density_sum[name] += number
+        self.sparse.sparse_calls += 1
+        return result
+
     def _execute(self, *args, **kwargs):
         out = self.executor(*args, **kwargs)
         self.group_calls += 1
@@ -150,6 +249,14 @@ class SparseExecution:
         return {"backend": self.backend, "head_group_calls": self.group_calls,
                 "native_probability_rounding_equivalence": False,
                 "actual_skipped_qk_pv": True,
+                "route_cache": {"builds": self.plan_builds, "hits": self.plan_hits,
+                                "invalidations": self.plan_invalidations,
+                                "layout_invalidations": self.layout_invalidations,
+                                "entries": len(self._plans), "index_bytes": self._index_bytes(),
+                                "peak_index_bytes": self.peak_index_bytes,
+                                "validation": "CPU packed-byte and original-layout content snapshots"}
+                               if self.backend == "triton" else None,
+                "teacher_backend": "author_native_masked",
                 "speed_claim": "measure paired request time including compilation and calibration"}
 
     def remove(self):
@@ -159,4 +266,6 @@ class SparseExecution:
             self.sparse.attend = self.old
         elif "attend" in self.sparse.__dict__:
             del self.sparse.attend
+        self._plans.clear()
+        self._layout = None
         self.removed = True

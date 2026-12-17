@@ -4,7 +4,7 @@
   "base_commit": "9a282134fc7963ffafc2f7dc63f7061b28323ec7",
   "upstream_commit": "5c9e21f403f8d9a444028fda4137fc06bbee358b",
   "diffusers_commit": "f53d552036a0d1bd5570782a39cd40cfabf112bc",
-  "status": "implemented_cpu_checked_cluster_pending",
+  "status": "dedicated_sparse_kernel_integrated_cpu_interpreter_sm80_checked_cuda_pending",
   "completed": [
     "Original generate.main and evaluate metric reuse through external authorized checkout",
     "Fixed-reader whole-block candidate evaluation with protected/equal-token-pair constraints",
@@ -26,7 +26,8 @@
     "j11_passed": true,
     "cpu_binding_report": "CPU_BINDING_CHECK.json",
     "cluster_wrapper_report": "CLUSTER_LOCAL_CHECKS.json",
-    "coverage_recipes_valid_for_author_and_two_block_offload": true
+    "coverage_recipes_valid_for_author_and_two_block_offload": true,
+    "scope": "Historical original adapter record; current kernel/functional checks are in KERNEL_VALIDATION.json"
   },
   "not_run": [
     "Actual school Slurm submission or GPU run",
@@ -71,17 +72,20 @@
     "phase_1": "One original demo case, seed 0, dense + protected author_m5 + functional_m5; author_first.json",
     "phase_2": "After functional/heldout/cost review, use new output root and coverage_compare.json on original complete case list",
     "comparison_rules": "Original BF16/geometry/positions/schedule and identical placement; preserve all protected edges and exact row/head token-pair budgets",
-    "artifact_location": "External cluster output directory; no private source/cases/media/checkpoints in public FFNDS"
+    "artifact_location": "External cluster output directory; no private source/cases/media/checkpoints in public FFNDS",
+    "kernel_baseline": "Run cluster/kernel_benchmark.sbatch on one A100 before full H3 generation; no model weights required",
+    "functional_kernel_recipe": "configs/h3_author_compare/full_functional_triton.json"
   },
   "full_functional": {
     "date": "2026-12-17",
-    "status": "integrated_source_added_new_runtime_validation_pending",
+    "status": "cpu_verified_dedicated_kernel_integrated_cuda_pending",
     "doc": "tools/h3_author_compare/FULL_FUNCTIONAL.md",
     "recipes": [
       "full_functional_pilot.json",
       "full_functional.json",
       "full_functional_gather.json",
-      "full_functional_flex.json"
+      "full_functional_flex.json",
+      "full_functional_triton.json"
     ],
     "features": [
       "protected equal-cost finite mask actions",
@@ -91,16 +95,36 @@
       "cost-gated measured span RMS/Ada/SwiGLU evaluation",
       "native finalists and whole-block verification",
       "sampled cross-step coverage/modal drift and periodic refresh",
-      "shared sparse gather and optional CUDA flex backend"
+      "shared sparse gather and optional CUDA flex backend",
+      "dedicated fused original-row CSR Triton attention with mutation-safe request route cache"
     ],
     "new_tests": "tests/test_h3_functional_runtime.py and integrated estimator/refresh fixtures in tests/test_h3_author_calibrator.py",
     "not_run": [
-      "new suite execution",
       "full pinned H3",
       "Slurm",
       "CUDA flex",
-      "generation quality and wall-time comparison"
+      "generation quality and wall-time comparison",
+      "real CUDA Triton execution and timing"
     ],
-    "historical_results_not_reused": true
+    "historical_results_not_reused": true,
+    "current_verification": "KERNEL_VALIDATION.json"
+  },
+  "updated": "2026-12-17",
+  "kernel_baseline": {
+    "date": "2026-12-17",
+    "doc": "tools/h3_author_compare/KERNEL_BASELINE.md",
+    "validation": "KERNEL_VALIDATION.json",
+    "entry": "tools/h3_author_compare/benchmark_kernels.py",
+    "cluster": "tools/h3_author_compare/cluster/kernel_benchmark.sbatch",
+    "author_baseline_commit": "9c96237b8070f809c386183d7ec287d59bf6c778",
+    "implementation_scope": [
+      "fused original-row CSR QK/online-softmax/PV forward",
+      "same-mask external author packed kernel adapter",
+      "frozen route cache and refresh invalidation",
+      "paired operator benchmark and existing three-arm H3 integration"
+    ],
+    "gpu_executed": false,
+    "gpu_performance_measured": false,
+    "full_h3_generation_validated": false
   }
 }
