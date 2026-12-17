@@ -24,7 +24,9 @@ standalone math tests:
    particular screening stage.
 3. Separate source group competition from within-source content. Constrain
    dense-vs-candidate source-share KL relative to the current route and refuse
-   newly lost groups (explicit floor 1e-12 for numerical diagnostic). Original
+   newly lost groups by identity, not count (explicit floor 1e-12 for numerical
+   diagnostic). Cache block/source masses so a swap changes only two source
+   sums. Original
    protected edges remain hard constraints. Recheck the modal constraint using
    native logits on shortlisted finalists.
 4. Build current-head candidate outputs from a fixed complement and finite
@@ -36,7 +38,9 @@ standalone math tests:
    stage is an estimator, not bitwise BF16 equivalence. If rank/cost gates fail,
    use the original row block for each candidate instead.
 5. Keep protected next-layer query rows fixed. Compute their complement Z/U
-   once per actor block. For each actor candidate project its actual next K/V
+   once per window as a positive partition table (fixed background plus
+   disjoint actor blocks). Each actor complement merges cached contributions;
+   accepted actions update only their actor term. For each actor candidate project its actual next K/V
    at the original position and combine its contribution with that complement.
    Feed the joint readout through the next original output projection, residual,
    norm and FFN. Score only training readers, with equal weighting by modality.

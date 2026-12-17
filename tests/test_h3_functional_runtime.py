@@ -15,6 +15,7 @@ if torch is not None:
         key_moments, log_mass_intervals, probability_bounds, exact_block_mass,
         interval_boundary, modal_competition, finite_head_outputs,
         next_reader_partition, next_reader_replace, finite_tail_estimate, drift_probe,
+        ReaderPartitionTable, ModalMassTable,
     )
     from tools.h3_author_compare.math_ops import masked_row_attention
     from tools.h3_author_compare.sparse_executor import gathered_attention, packed_layout, flex_block_attention
@@ -71,6 +72,35 @@ class FunctionalRuntimeTests(unittest.TestCase):
         newk[:, rows], newv[:, rows] = kb, vb
         expected = masked_row_attention(q, newk, newv)
         torch.testing.assert_close(actual, expected, atol=2e-6, rtol=2e-6)
+
+    def test_cached_reader_table_combines_committed_and_candidate_states(self):
+        q, k, v = self.q[None], self.k[None], self.v[None]
+        a, b = torch.tensor([0, 3]), torch.tensor([2, 5, 8, 12])
+        table = ReaderPartitionTable(q, k, v, {0: a, 2: b})
+        ka, va = k[:, a] + .2, v[:, a] + .4
+        table.replace(0, ka, va)
+        kb, vb = k[:, b] - .3, v[:, b] + .1
+        result = next_reader_replace(q, table.complement(2), kb, vb)
+        kk, vv = k.clone(), v.clone()
+        kk[:, a], vv[:, a] = ka, va
+        kk[:, b], vv[:, b] = kb, vb
+        torch.testing.assert_close(result, masked_row_attention(q, kk, vv), atol=2e-6, rtol=2e-6)
+
+    def test_cached_modal_table_preserves_group_identity(self):
+        source = torch.tensor([0, 0, 1, 2, 3])
+        table = ModalMassTable(self.logits, self.ids, source)
+        retained = table.retained(self.keep)
+        kl, lost, mask = table.swapped(self.keep, retained, 4, 3)
+        keep = self.keep.clone()
+        keep[4], keep[3] = False, True
+        expected, count, missing = modal_competition(
+            self.logits, source[self.ids], keep[self.ids], return_missing=True)
+        self.assertAlmostEqual(kl, expected, places=6)
+        self.assertEqual(lost, count)
+        self.assertTrue(torch.equal(mask, missing))
+        _, _, before = table.score(retained)
+        self.assertTrue(bool((mask & ~before).any()))
+        self.assertEqual(int(before.sum()), int(mask.sum()))
 
     def test_modal_competition_captures_shared_denominator(self):
         logits = torch.zeros(1, 4)

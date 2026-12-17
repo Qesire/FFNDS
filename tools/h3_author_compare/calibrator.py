@@ -26,7 +26,7 @@ import torch
 from .math_ops import masked_row_attention, modal_state_objective
 from .functional_runtime import (
     key_moments, interval_boundary, modal_competition, finite_head_outputs,
-    finite_tail_estimate, next_reader_partition, next_reader_replace, drift_probe,
+    finite_tail_estimate, ReaderPartitionTable, ModalMassTable, next_reader_replace, drift_probe,
 )
 
 
@@ -374,9 +374,10 @@ class InstalledCalibrator:
                 keep = masks[group][head - group, b][ids]
                 logits = self._probe_logits(q, k, head, rows)
                 mass = (logits.softmax(-1) * keep).sum(-1)
-                kl, lost = modal_competition(logits, source, keep)
+                kl, lost, missing = modal_competition(logits, source, keep, return_missing=True)
                 probes.append(dict(head=head, rows=rows.cpu(), logits=logits.cpu(),
-                                   keep=keep.cpu(), mass=mass.cpu(), kl=kl, lost=lost))
+                                   keep=keep.cpu(), mass=mass.cpu(), kl=kl, lost=lost,
+                                   missing=missing.cpu()))
         if probes:
             self._refresh_state[layer] = dict(step=self.tracker.step, probes=probes)
 
@@ -392,10 +393,10 @@ class InstalledCalibrator:
             metric, _ = drift_probe(logits, p["logits"], p["keep"], p["mass"],
                                     mass_drop=self.config.refresh_mass_drop,
                                     absolute_floor=self.config.refresh_mass_floor)
-            kl, lost = modal_competition(logits, source, p["keep"])
+            kl, lost, missing = modal_competition(logits, source, p["keep"], return_missing=True)
             metric.update(modal_kl=kl, lost_source_groups=lost,
                           modal_drift=bool(kl > p["kl"] + self.config.refresh_modal_kl_growth
-                                           or lost > p["lost"]))
+                                           or (missing & ~p["missing"].to(missing.device)).any()))
             results.append(metric)
         failed = sum(x["failed_rows"] for x in results)
         uncertified = sum(x["uncertified_rows"] for x in results)
@@ -514,7 +515,9 @@ class InstalledCalibrator:
                    "runtime_is_sparse_speedup": False,
                    "functional_estimator": self.config.functional_estimator,
                    "estimated_candidates": 0, "native_candidate_rechecks": 0,
-                   "partition_builds": 0, "tail_amortized_coordinates": 0,
+                   "partition_builds": 0, "partition_source_terms": 0,
+                   "partition_complement_merges": 0, "partition_source_updates": 0,
+                   "tail_amortized_coordinates": 0,
                    "modal_rejections": 0}
         if not actors:
             receipt["status"] = "no_legal_swap_coordinates"
@@ -562,16 +565,22 @@ class InstalledCalibrator:
             receipt["baseline_heldout"] = _metric_dict(score(state, held_slice))
         sizes = tiling.block_sizes().to(device)
         block_ids = tiling.block_id.to(device)
-        token_source = tiling.block_source.to(device)[block_ids]
         moments_by_head = {}
+        actor_rows = {b: torch.nonzero(block_ids == b).flatten() for b in actors}
+        partition = None
+        if self.config.functional_estimator:
+            partition = ReaderPartitionTable(reader_q, next_k, next_v, actor_rows)
+            receipt["partition_builds"] = 1
+            receipt["partition_source_terms"] = len(actors) + 1
 
         for query_block in actors:
-            rows = torch.nonzero(block_ids == query_block).flatten()
+            rows = actor_rows[query_block]
             complement = None
-            if self.config.functional_estimator:
-                # All other actor blocks are fixed during this block's head search.
-                complement = next_reader_partition(reader_q, next_k, next_v, rows)
-                receipt["partition_builds"] += 1
+            if partition is not None:
+                # Cached terms for all other actors already include accepted
+                # actions. The complement stays fixed throughout this actor.
+                complement = partition.complement(query_block)
+                receipt["partition_complement_merges"] += 1
             for head in self.config.actor_heads:
                 group = head // self.sparse.head_group * self.sparse.head_group
                 mask = self._unpack(packed[group], tiling.num_blocks, device)
@@ -627,7 +636,9 @@ class InstalledCalibrator:
                               "interval": interval_info}
                 best = None
                 if self.config.functional_estimator:
-                    base_kl, base_lost = modal_competition(logits, token_source, keep[block_ids])
+                    modal = ModalMassTable(logits, block_ids, tiling.block_source)
+                    retained = modal.retained(keep)
+                    base_kl, base_lost, base_missing = modal.score(retained)
                     coordinate["baseline_modal_kl"] = base_kl
                     coordinate["baseline_lost_source_groups"] = base_lost
                     legal = []
@@ -638,12 +649,12 @@ class InstalledCalibrator:
                         after = int(sizes[candidate_keep].sum()) * len(rows)
                         if before != after or bool(protected[drop]) or drop == query_block:
                             raise AssertionError("illegal equal-budget action")
-                        kl, lost = modal_competition(logits, token_source, candidate_keep[block_ids])
+                        kl, lost, missing = modal.swapped(keep, retained, drop, add)
                         item = {"drop": drop, "add": add, "modal_kl": kl, "lost_source_groups": lost,
                                 "token_pair_delta": after - before}
                         coordinate["candidates"].append(item)
                         receipt["candidate_count"] += 1
-                        if lost > base_lost or kl > base_kl + self.config.modal_kl_slack:
+                        if bool((missing & ~base_missing).any()) or kl > base_kl + self.config.modal_kl_slack:
                             item["rejected"] = "modal_competition"
                             receipt["modal_rejections"] += 1
                         else:
@@ -679,8 +690,9 @@ class InstalledCalibrator:
                         if not ranked:
                             ranked = [(math.inf, i) for i in range(len(legal))]
                         native_logits = ((q[head, rows] @ k[head].T) * q.shape[-1] ** -0.5).float()
-                        native_base_kl, native_base_lost = modal_competition(
-                            native_logits, token_source, keep[block_ids])
+                        native_modal = ModalMassTable(native_logits, block_ids, tiling.block_source)
+                        native_retained = native_modal.retained(keep)
+                        native_base_kl, native_base_lost, native_missing = native_modal.score(native_retained)
                         coordinate["native_baseline_modal_kl"] = native_base_kl
                         rechecked = 0
                         for _, i in ranked:
@@ -689,11 +701,11 @@ class InstalledCalibrator:
                             drop, add, item = legal[i]
                             candidate_keep = keep.clone()
                             candidate_keep[drop], candidate_keep[add] = False, True
-                            native_kl, native_lost = modal_competition(
-                                native_logits, token_source, candidate_keep[block_ids])
+                            native_kl, native_lost, missing = native_modal.swapped(
+                                keep, native_retained, drop, add)
                             item["native_modal_kl"] = native_kl
                             item["native_lost_source_groups"] = native_lost
-                            if (native_lost > native_base_lost or
+                            if (bool((missing & ~native_missing).any()) or
                                     native_kl > native_base_kl + self.config.modal_kl_slack):
                                 item["rejected"] = "native_modal_competition"
                                 receipt["modal_rejections"] += 1
@@ -738,6 +750,9 @@ class InstalledCalibrator:
                     current_score, drop, add, selected_heads, kb, vb, state = best
                     current_heads[:, rows] = selected_heads
                     next_k[:, rows], next_v[:, rows] = kb, vb
+                    if partition is not None:
+                        partition.replace(query_block, kb, vb)
+                        receipt["partition_source_updates"] += 1
                     mask[head - group, query_block, drop] = False
                     mask[head - group, query_block, add] = True
                     packed[group] = np.packbits(mask.cpu().numpy(), axis=-1)
@@ -806,7 +821,10 @@ class InstalledCalibrator:
             "current_row_native_tail_replays": len(receipt["coordinates"]) + receipt["native_candidate_rechecks"],
             "current_row_tail_replays": len(receipt["coordinates"]) + receipt["native_candidate_rechecks"] + receipt["estimated_candidates"],
             "next_fullkey_allhead_reader_evaluations": 3 + len(receipt["coordinates"]) + receipt["native_candidate_rechecks"] + verification_count,
-            "next_complement_builds": receipt["partition_builds"],
+            "next_partition_builds": receipt["partition_builds"],
+            "next_partition_source_terms": receipt["partition_source_terms"],
+            "next_complement_merges": receipt["partition_complement_merges"],
+            "next_partition_source_updates": receipt["partition_source_updates"],
             "next_candidate_partial_reads": receipt["estimated_candidates"],
             "calibration_cost_in_author_pair_density": False,
         }

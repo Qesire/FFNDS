@@ -151,7 +151,54 @@ def interval_boundary(q, k, ids, keep, protected, sizes, query_block, limit, mom
     return mass, logits, possible_drop, possible_add, info
 
 
-def modal_competition(logits, token_source, token_keep, *, floor=1e-12):
+def _competition_from_mass(dense, retained, floor=1e-12):
+    total = retained.sum(-1, keepdim=True)
+    if bool((total <= 0).any()):
+        raise ValueError("empty retained support")
+    selected = retained / total
+    lost = (dense > floor) & (selected <= 0)
+    kl = (dense * (dense.clamp_min(floor).log() - selected.clamp_min(floor).log())).sum(-1)
+    return float(kl.clamp_min(0).mean()), lost
+
+
+class ModalMassTable:
+    """One full row softmax, small block/source statistics for every swap.
+
+    The candidate normalizer and source numerators change jointly. The
+    missing-group identity is preserved, not merely its cardinality.
+    """
+    def __init__(self, logits, block_ids, block_source):
+        p = logits.float().softmax(-1)
+        ids = block_ids.to(p.device).expand_as(p)
+        self.source = block_source.to(p.device)
+        self.groups = int(self.source.max().item()) + 1
+        self.blocks = p.new_zeros((p.shape[0], len(self.source))).scatter_add_(1, ids, p)
+        self.source_indices = self.source.expand_as(self.blocks)
+        self.dense = p.new_zeros((p.shape[0], self.groups)).scatter_add_(
+            1, self.source_indices, self.blocks)
+
+    def retained(self, keep):
+        return self.dense.new_zeros(self.dense.shape).scatter_add_(
+            1, self.source_indices, self.blocks * keep.to(self.blocks.device))
+
+    def score(self, retained):
+        kl, lost = _competition_from_mass(self.dense, retained)
+        return kl, int(lost.sum()), lost
+
+    def swapped(self, keep, retained, drop, add):
+        # Direct source recomposition avoids cancellation when the last
+        # selected block of a source is removed.
+        updated = retained.clone()
+        sd, sa = int(self.source[drop]), int(self.source[add])
+        new_keep = keep.clone()
+        new_keep[drop], new_keep[add] = False, True
+        for group in set((sd, sa)):
+            chosen = new_keep & (self.source == group)
+            updated[:, group] = self.blocks[:, chosen].sum(-1)
+        return self.score(updated)
+
+
+def modal_competition(logits, token_source, token_keep, *, floor=1e-12, return_missing=False):
     """D_KL(dense source shares || masked source shares), averaged over rows.
 
     A clipped diagnostic (floor specified) for zero-source mass, plus an
@@ -164,13 +211,9 @@ def modal_competition(logits, token_source, token_keep, *, floor=1e-12):
     indices = token_source.expand_as(p)
     dense = p.new_zeros((p.shape[0], groups)).scatter_add_(1, indices, p)
     retained = p * token_keep.to(p.device)
-    total = retained.sum(-1, keepdim=True)
-    if bool((total <= 0).any()):
-        raise ValueError("empty retained support")
-    selected = p.new_zeros(dense.shape).scatter_add_(1, indices, retained) / total
-    lost = (dense > floor) & (selected <= 0)
-    kl = (dense * (dense.clamp_min(floor).log() - selected.clamp_min(floor).log())).sum(-1)
-    return float(kl.clamp_min(0).mean()), int(lost.sum())
+    group_mass = p.new_zeros(dense.shape).scatter_add_(1, indices, retained)
+    kl, lost = _competition_from_mass(dense, group_mass, floor)
+    return (kl, int(lost.sum()), lost) if return_missing else (kl, int(lost.sum()))
 
 
 def _zu_from_logits(logits, values):
@@ -212,6 +255,31 @@ def next_reader_partition(q, k, v, rows):
     complement = torch.ones(k.shape[1], dtype=torch.bool, device=k.device)
     complement[rows] = False
     return scaled_zu(q, k[:, complement], v[:, complement])
+
+
+class ReaderPartitionTable:
+    """Request-local positive Z/U table for the disjoint actor row blocks.
+
+    Initialize with one full-key pass partitioned into fixed background and
+    actors. Subsequent complements merge cached contributions, and a committed
+    actor replaces only its own term. No total-minus-old subtraction.
+    """
+    def __init__(self, q, k, v, actors):
+        self.q = q
+        stable = torch.ones(k.shape[1], dtype=torch.bool, device=k.device)
+        self.terms = {}
+        for block, rows in actors.items():
+            if not bool(stable[rows].all()):
+                raise ValueError("actor row partitions overlap")
+            stable[rows] = False
+            self.terms[block] = scaled_zu(q, k[:, rows], v[:, rows])
+        self.fixed = scaled_zu(q, k[:, stable], v[:, stable])
+
+    def complement(self, block):
+        return merge_zu([self.fixed] + [x for b, x in self.terms.items() if b != block])
+
+    def replace(self, block, kb, vb):
+        self.terms[block] = scaled_zu(self.q, kb, vb)
 
 
 def next_reader_replace(q, complement, kb, vb):
