@@ -52,9 +52,19 @@ if torch is not None:
             return attn.to_out[1](attn.to_out[0](heads.flatten(2, 3)))
 
         def attend(self, q, k, v, attention_mask):
-            self.sparse.record_routes(self.layer, q, k)
             self.sparse.attention_calls += 1
-            heads = masked_row_attention(*(x[0].transpose(0, 1) for x in (q, k, v)))
+            if self.sparse.mode(self.layer) == "record":
+                self.sparse.record_routes(self.layer, q, k)
+                heads = masked_row_attention(*(x[0].transpose(0, 1) for x in (q, k, v)))
+            elif self.sparse.mode(self.layer) == "sparse":
+                mask = torch.from_numpy(np.unpackbits(
+                    self.sparse.recorded[(self.layer, 0)], axis=-1,
+                    count=self.sparse.tiling.num_blocks)).bool()
+                heads = fixture_masked_attention(
+                    *(x[0].transpose(0, 1) for x in (q, k, v)),
+                    mask, self.sparse.tiling.block_id, self.sparse.row_chunk)
+            else:
+                raise AssertionError("unexpected fixture mode")
             return heads.transpose(0, 1)[None]
 
     class FixtureAttention(nn.Module):
@@ -260,6 +270,48 @@ class H3CalibratorTests(unittest.TestCase):
         for block, original in zip(self.model.transformer_blocks, original_processors):
             self.assertIs(block.attn.processor, original)
             self.assertNotIn("attend", original.__dict__)
+
+    def test_full_estimator_is_used_and_native_rechecks_preserve_budget(self):
+        installed = self.install(functional_estimator=True, candidate_swaps=4,
+                                 native_finalists=4, modal_kl_slack=100.0)
+        try:
+            with torch.no_grad():
+                self.model(*self.args)
+            window = installed.finalize()["windows"][0]
+            self.assertGreater(window["partition_builds"], 0)
+            self.assertGreater(window["estimated_candidates"], 0)
+            self.assertGreater(window["native_candidate_rechecks"], 0)
+            self.assertTrue(window["joint_train_nonincrease"])
+            self.assertTrue(all(c["interval"] is not None for c in window["coordinates"]))
+            mask = torch.from_numpy(np.unpackbits(self.sparse.recorded[(0, 0)],
+                                    axis=-1, count=8)).bool()
+            self.assertTrue(torch.equal(mask.sum(-1), self.sparse.base_mask.sum(-1)))
+            self.assertTrue(bool(mask[:, :3, :].all()) and bool(mask[:, :, :3].all()))
+        finally:
+            installed.remove()
+
+    def test_refresh_precedes_sparse_execution_and_preserves_pair_budget(self):
+        self.sparse.mode = lambda layer: "record" if self.tracker.step == 5 else "sparse"
+        installed = self.install(functional_estimator=True, candidate_swaps=3,
+                                 native_finalists=3, modal_kl_slack=100.,
+                                 refresh_check_every=1, refresh_max_interval=1, max_refreshes=1)
+        try:
+            with torch.no_grad():
+                self.model(*self.args)
+                self.tracker.step = 6
+                self.model(self.hidden + 0.1, *self.args[1:])
+                self.tracker.step = 7
+                self.model(self.hidden + 0.2, *self.args[1:])
+            report = installed.finalize()
+            self.assertEqual(len(report["refresh_checks"]), 1)
+            self.assertTrue(report["refresh_checks"][0]["trigger"])
+            self.assertTrue(report["refresh_checks"][0]["periodic_functional_recheck"])
+            self.assertEqual(report["refresh_counts"][0], 1)
+            mask = torch.from_numpy(np.unpackbits(self.sparse.recorded[(0, 0)],
+                                    axis=-1, count=8)).bool()
+            self.assertTrue(torch.equal(mask.sum(-1), self.sparse.base_mask.sum(-1)))
+        finally:
+            installed.remove()
 
     def test_failure_restores_processors_and_does_not_commit_partial_masks(self):
         installed = self.install()

@@ -5,8 +5,9 @@ H3 blocks, their projections, and the author's masked attention backend.  Only
 the recorded masks of selected layers are changed.  The dense warmup's returned
 hidden states are never changed.
 
-This first implementation evaluates every proposal with all keys and all next
-attention heads.  It is an exact-evaluation research path, not a speedup kernel.
+The original exact-evaluation path is retained. The functional estimator uses
+fixed-reader Z/U, a finite action span, modal constraints, and native finalist
+replays. The final whole-block check remains the acceptance authority.
 Row-restricted GEMMs can have a different rounding floor from full-sequence
 GEMMs; an unchanged-route replay is measured for every coordinate search.
 """
@@ -23,6 +24,10 @@ import numpy as np
 import torch
 
 from .math_ops import masked_row_attention, modal_state_objective
+from .functional_runtime import (
+    key_moments, interval_boundary, modal_competition, finite_head_outputs,
+    finite_tail_estimate, next_reader_partition, next_reader_replace, drift_probe,
+)
 
 
 @dataclass(frozen=True)
@@ -45,6 +50,20 @@ class CalibrationConfig:
     selection_seed: int = 0
     min_relative_improvement: float = 0.0
     enabled: bool = True
+    # The original exact mechanism recipe remains a control.
+    functional_estimator: bool = False
+    moment_rank: int = 2
+    native_finalists: int = 2
+    modal_kl_slack: float = 0.005
+    rank_rtol: float = 1e-4
+    span_rtol: float = 5e-4
+    refresh_check_every: int = 0
+    refresh_max_interval: int = 12
+    max_refreshes: int = 2
+    refresh_probes_per_block: int = 1
+    refresh_mass_drop: float = 0.05
+    refresh_mass_floor: float = 0.90
+    refresh_modal_kl_growth: float = 0.02
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "layers", tuple(self.layers))
@@ -64,6 +83,17 @@ class CalibrationConfig:
             raise ValueError("heldout_readers_per_modality cannot be negative")
         if not 0 <= self.min_relative_improvement < 1:
             raise ValueError("min_relative_improvement must lie in [0, 1)")
+        if self.moment_rank < 0 or self.native_finalists < 1 or self.refresh_probes_per_block < 1:
+            raise ValueError("invalid estimator dimensions")
+        if self.refresh_check_every < 0 or self.refresh_max_interval < 1 or self.max_refreshes < 0:
+            raise ValueError("invalid refresh schedule")
+        if self.refresh_check_every and not self.functional_estimator:
+            raise ValueError("adaptive refresh requires functional_estimator")
+        if any(not math.isfinite(x) or x < 0 for x in (
+                self.modal_kl_slack, self.rank_rtol, self.span_rtol, self.refresh_modal_kl_growth)):
+            raise ValueError("estimator tolerances must be finite and nonnegative")
+        if not 0 <= self.refresh_mass_drop < 1 or not 0 < self.refresh_mass_floor <= 1:
+            raise ValueError("invalid coverage thresholds")
 
 
 @dataclass
@@ -183,12 +213,17 @@ def _reader_split(protected_rows: torch.Tensor, modality_ids: torch.Tensor,
 
 
 def _equal_size_swaps(keep: torch.Tensor, mass: torch.Tensor, sizes: torch.Tensor,
-                      protected: torch.Tensor, query_block: int, limit: int) -> list[tuple[int, int]]:
+                      protected: torch.Tensor, query_block: int, limit: int,
+                      possible_drop=None, possible_add=None) -> list[tuple[int, int]]:
     """Propose near-boundary exchanges with identical valid-token pair cost."""
     keep, mass, sizes, protected = (x.detach().cpu() for x in (keep, mass, sizes, protected))
     droppable = keep & ~protected
     droppable[query_block] = False
     addable = ~keep & ~protected
+    if possible_drop is not None:
+        droppable &= possible_drop.detach().cpu()
+    if possible_add is not None:
+        addable &= possible_add.detach().cpu()
     proposals = []
     for size in sorted(set(sizes[droppable].tolist()) & set(sizes[addable].tolist())):
         drops = torch.nonzero(droppable & (sizes == size)).flatten().tolist()
@@ -225,6 +260,9 @@ class InstalledCalibrator:
         self._masked_attention = masked_attention
         self._handles, self._patched, self._inputs = [], [], {}
         self._completed: dict[int, dict] = {}
+        self._refresh_state: dict[int, dict] = {}
+        self._refresh_count: dict[int, int] = {}
+        self._refresh_receipts: list[dict] = []
         self._running = False
         self._removed = False
         blocks = transformer.transformer_blocks
@@ -261,15 +299,43 @@ class InstalledCalibrator:
             self.remove()
             raise
 
+    def _refresh_due(self, layer):
+        step = self.tracker.step
+        return (self.config.refresh_check_every > 0 and layer in self._refresh_state
+                and self.sparse.mode(layer) == "sparse" and step > self.config.record_step
+                and (step - self.config.record_step) % self.config.refresh_check_every == 0
+                and self._refresh_count.get(layer, 0) < self.config.max_refreshes)
+
     def _pre_hook(self, layer):
         def capture(module, args, kwargs):
-            if (not self._running and self.tracker.step == self.config.record_step
-                    and self.sparse.mode(layer) == "record" and layer not in self._completed):
+            if self._running:
+                return
+            record = (self.tracker.step == self.config.record_step
+                      and self.sparse.mode(layer) == "record" and layer not in self._completed)
+            if record or self._refresh_due(layer):
                 self._inputs[layer] = _BlockInput.from_call(args, kwargs)
         return capture
 
     def _observer(self, layer, original):
         def observe(processor, query, key, value, attention_mask):
+            # In sparse mode the decision must precede the actual read.
+            if layer in self._inputs and not self._running and self._refresh_due(layer):
+                if attention_mask is not None:
+                    raise ValueError("Masked multi-document H3 attention is outside this comparison")
+                self._running = True
+                try:
+                    with torch.no_grad():
+                        probe = self._probe_refresh(layer, query, key)
+                        if probe["trigger"]:
+                            window = self._calibrate(layer, self._inputs[layer], query, key, value)
+                            self._refresh_count[layer] = self._refresh_count.get(layer, 0) + 1
+                            self._remember_probes(layer, query, key, window)
+                            probe["calibration"] = window
+                        self._refresh_receipts.append(probe)
+                finally:
+                    self._inputs.pop(layer, None)
+                    self._running = False
+                return original(query, key, value, attention_mask)
             output = original(query, key, value, attention_mask)
             if layer in self._inputs and not self._running:
                 if attention_mask is not None:
@@ -277,12 +343,75 @@ class InstalledCalibrator:
                 self._running = True
                 try:
                     with torch.no_grad():
-                        self._completed[layer] = self._calibrate(layer, self._inputs[layer], query, key, value)
+                        window = self._calibrate(layer, self._inputs[layer], query, key, value)
+                        self._completed[layer] = window
+                        if self.config.refresh_check_every:
+                            self._remember_probes(layer, query, key, window)
                 finally:
                     self._inputs.pop(layer, None)
                     self._running = False
             return output
         return observe
+
+    def _probe_logits(self, q, k, head, rows):
+        return q[head, rows].float() @ k[head].float().T * q.shape[-1] ** -0.5
+
+    def _remember_probes(self, layer, query, key, window):
+        q, k = (x[0].transpose(0, 1) for x in (query, key))
+        tiling = self.sparse.tiling_of()
+        ids = tiling.block_id.to(q.device)
+        source = tiling.block_source.to(q.device)[ids]
+        probes = []
+        masks = {}
+        for b in window["actor_block_ids"]:
+            members = torch.where(ids == b)[0]
+            take = min(len(members), self.config.refresh_probes_per_block)
+            rows = members[torch.arange(take, device=q.device) * len(members) // take]
+            for head in self.config.actor_heads:
+                group = head // self.sparse.head_group * self.sparse.head_group
+                if group not in masks:
+                    masks[group] = self._unpack(self.sparse.recorded[(layer, group)], tiling.num_blocks, q.device)
+                keep = masks[group][head - group, b][ids]
+                logits = self._probe_logits(q, k, head, rows)
+                mass = (logits.softmax(-1) * keep).sum(-1)
+                kl, lost = modal_competition(logits, source, keep)
+                probes.append(dict(head=head, rows=rows.cpu(), logits=logits.cpu(),
+                                   keep=keep.cpu(), mass=mass.cpu(), kl=kl, lost=lost))
+        if probes:
+            self._refresh_state[layer] = dict(step=self.tracker.step, probes=probes)
+
+    def _probe_refresh(self, layer, query, key):
+        started = time.perf_counter()
+        saved = self._refresh_state[layer]
+        q, k = (x[0].transpose(0, 1) for x in (query, key))
+        tiling = self.sparse.tiling_of()
+        source = tiling.block_source.to(q.device)[tiling.block_id.to(q.device)]
+        results = []
+        for p in saved["probes"]:
+            logits = self._probe_logits(q, k, p["head"], p["rows"].to(q.device))
+            metric, _ = drift_probe(logits, p["logits"], p["keep"], p["mass"],
+                                    mass_drop=self.config.refresh_mass_drop,
+                                    absolute_floor=self.config.refresh_mass_floor)
+            kl, lost = modal_competition(logits, source, p["keep"])
+            metric.update(modal_kl=kl, lost_source_groups=lost,
+                          modal_drift=bool(kl > p["kl"] + self.config.refresh_modal_kl_growth
+                                           or lost > p["lost"]))
+            results.append(metric)
+        failed = sum(x["failed_rows"] for x in results)
+        uncertified = sum(x["uncertified_rows"] for x in results)
+        modal_drift = any(x["modal_drift"] for x in results)
+        periodic = self.tracker.step - saved["step"] >= self.config.refresh_max_interval
+        if q.device.type == "cuda":
+            torch.cuda.synchronize(q.device)
+        return {"layer": layer, "step": self.tracker.step, "reference_step": saved["step"],
+                "sampled_rows": sum(len(p["rows"]) for p in saved["probes"]),
+                "uncertified_rows": uncertified, "failed_rows": failed,
+                "modal_drift": modal_drift, "periodic_functional_recheck": periodic,
+                "trigger": bool(failed or modal_drift or periodic),
+                "min_certificate": min(x["min_certificate"] for x in results),
+                "min_actual": min(x["min_actual"] for x in results),
+                "probe_seconds": time.perf_counter() - started,
+                "scope": "sampled actor rows only; no full-layer coverage certificate"}
 
     def _unpack(self, packed, blocks: int, device):
         return torch.from_numpy(np.unpackbits(packed, axis=-1, count=blocks)).to(device=device, dtype=torch.bool)
@@ -382,7 +511,11 @@ class InstalledCalibrator:
                    "deployment_token_pair_delta": 0, "candidate_count": 0,
                    "tokens": int(q.shape[1]), "heads": int(q.shape[0]),
                    "eligible_query_head_positions_at_layer": int((q.shape[1] - len(protected_rows)) * q.shape[0]),
-                   "runtime_is_sparse_speedup": False}
+                   "runtime_is_sparse_speedup": False,
+                   "functional_estimator": self.config.functional_estimator,
+                   "estimated_candidates": 0, "native_candidate_rechecks": 0,
+                   "partition_builds": 0, "tail_amortized_coordinates": 0,
+                   "modal_rejections": 0}
         if not actors:
             receipt["status"] = "no_legal_swap_coordinates"
             receipt["selection_status"] = "unchanged_no_equal_pair_swap"
@@ -429,22 +562,45 @@ class InstalledCalibrator:
             receipt["baseline_heldout"] = _metric_dict(score(state, held_slice))
         sizes = tiling.block_sizes().to(device)
         block_ids = tiling.block_id.to(device)
+        token_source = tiling.block_source.to(device)[block_ids]
+        moments_by_head = {}
 
         for query_block in actors:
             rows = torch.nonzero(block_ids == query_block).flatten()
+            complement = None
+            if self.config.functional_estimator:
+                # All other actor blocks are fixed during this block's head search.
+                complement = next_reader_partition(reader_q, next_k, next_v, rows)
+                receipt["partition_builds"] += 1
             for head in self.config.actor_heads:
                 group = head // self.sparse.head_group * self.sparse.head_group
                 mask = self._unpack(packed[group], tiling.num_blocks, device)
                 keep = mask[head - group, query_block].clone()
-                # Proposal ranks use exact full attention mass for this query
-                # block. They never read the held-out or training objectives.
-                logits = q[head, rows].float() @ k[head].float().T * q.shape[-1] ** -0.5
-                token_mass = logits.softmax(-1).mean(0)
-                mass = torch.zeros(tiling.num_blocks, dtype=torch.float32, device=device)
-                mass.scatter_add_(0, block_ids, token_mass)
-                swaps = _equal_size_swaps(keep, mass, sizes, protected, query_block,
-                                          self.config.candidate_swaps)
-                del logits, token_mass, mass
+                interval_info = None
+                if self.config.functional_estimator:
+                    if head not in moments_by_head:
+                        moments_by_head[head] = key_moments(k[head], block_ids, tiling.num_blocks,
+                                                            self.config.moment_rank)
+                    mass, logits, possible_drop, possible_add, interval_info = interval_boundary(
+                        q[head, rows], k[head], block_ids, keep, protected, sizes, query_block,
+                        self.config.candidate_swaps, moments_by_head[head])
+                    # Interval pruning precedes pair enumeration. The measured
+                    # per-block probability must lie within the FP32 intervals;
+                    # otherwise fall back to the unpruned exact proposal rule.
+                    if interval_info["exact_boundary_guard_fallback"]:
+                        swaps = _equal_size_swaps(keep, mass, sizes, protected, query_block,
+                                                  self.config.candidate_swaps)
+                    else:
+                        swaps = _equal_size_swaps(keep, mass, sizes, protected, query_block,
+                                                  self.config.candidate_swaps,
+                                                  possible_drop, possible_add)
+                else:
+                    logits = q[head, rows].float() @ k[head].float().T * q.shape[-1] ** -0.5
+                    token_mass = logits.softmax(-1).mean(0)
+                    mass = torch.zeros(tiling.num_blocks, dtype=torch.float32, device=device)
+                    mass.scatter_add_(0, block_ids, token_mass)
+                    swaps = _equal_size_swaps(keep, mass, sizes, protected, query_block,
+                                              self.config.candidate_swaps)
                 if not swaps:
                     continue
                 saved_k, saved_v = next_k[:, rows].clone(), next_v[:, rows].clone()
@@ -467,28 +623,116 @@ class InstalledCalibrator:
                               "query_tokens": int(len(rows)), "baseline_train_loss": current_score,
                               "identity_train_loss": identity_score,
                               "observed_identity_loss_margin": rounding_margin,
-                              "candidates": [], "accepted": None}
+                              "candidates": [], "accepted": None,
+                              "interval": interval_info}
                 best = None
-                for drop, add in swaps:
-                    candidate_keep = keep.clone()
-                    candidate_keep[drop], candidate_keep[add] = False, True
-                    before = int(sizes[keep].sum()) * len(rows)
-                    after = int(sizes[candidate_keep].sum()) * len(rows)
-                    if before != after or bool(protected[drop]) or drop == query_block:
-                        raise AssertionError("A candidate violated protected/diagonal/equal-pair constraints")
-                    candidate_heads = heads_b.clone()
-                    token_keep = candidate_keep[block_ids][None, None, :]
-                    candidate_heads[head:head + 1] = masked_row_attention(
-                        q[head:head + 1, rows], k[head:head + 1], v[head:head + 1], token_keep)
-                    evaluated, kb, vb = candidate_state(candidate_heads)
-                    loss = _float(score(evaluated).total)
-                    if not math.isfinite(loss):
-                        raise FloatingPointError("Nonfinite candidate next-reader objective")
-                    coordinate["candidates"].append({"drop": drop, "add": add,
-                                                     "train_loss": loss, "token_pair_delta": after - before})
-                    receipt["candidate_count"] += 1
-                    if best is None or loss < best[0]:
-                        best = (loss, drop, add, candidate_heads, kb, vb, evaluated)
+                if self.config.functional_estimator:
+                    base_kl, base_lost = modal_competition(logits, token_source, keep[block_ids])
+                    coordinate["baseline_modal_kl"] = base_kl
+                    coordinate["baseline_lost_source_groups"] = base_lost
+                    legal = []
+                    for drop, add in swaps:
+                        candidate_keep = keep.clone()
+                        candidate_keep[drop], candidate_keep[add] = False, True
+                        before = int(sizes[keep].sum()) * len(rows)
+                        after = int(sizes[candidate_keep].sum()) * len(rows)
+                        if before != after or bool(protected[drop]) or drop == query_block:
+                            raise AssertionError("illegal equal-budget action")
+                        kl, lost = modal_competition(logits, token_source, candidate_keep[block_ids])
+                        item = {"drop": drop, "add": add, "modal_kl": kl, "lost_source_groups": lost,
+                                "token_pair_delta": after - before}
+                        coordinate["candidates"].append(item)
+                        receipt["candidate_count"] += 1
+                        if lost > base_lost or kl > base_kl + self.config.modal_kl_slack:
+                            item["rejected"] = "modal_competition"
+                            receipt["modal_rejections"] += 1
+                        else:
+                            legal.append((drop, add, item))
+                    if legal:
+                        action_heads = finite_head_outputs(logits, v[head], block_ids, keep,
+                                                           [(d, a) for d, a, _ in legal])
+                        tails, tail_info = finite_tail_estimate(
+                            block, context, rows, heads_b, head, action_heads,
+                            rank_rtol=self.config.rank_rtol, span_rtol=self.config.span_rtol)
+                        coordinate["tail_estimator"] = tail_info
+                        receipt["tail_amortized_coordinates"] += int(tail_info["used"])
+                        ranked = []
+                        for i, (drop, add, item) in enumerate(legal):
+                            if tails is None:
+                                estimate_heads = heads_b.clone()
+                                estimate_heads[head] = action_heads[i].to(estimate_heads.dtype)
+                                y_b = _shadow_block(block, context, estimate_heads, rows=rows)
+                            else:
+                                y_b = tails[i]
+                            _, kb, vb = _project(next_block, y_b, next_context, self._apply_rope, rows=rows)
+                            estimated_heads = next_reader_replace(reader_q, complement, kb, vb)
+                            estimated_state = _shadow_block(next_block, next_context, estimated_heads,
+                                                            rows=readers, hidden=fixed_p)[0]
+                            loss = _float(score(estimated_state).total)
+                            item["estimated_train_loss"] = loss if math.isfinite(loss) else None
+                            receipt["estimated_candidates"] += 1
+                            if math.isfinite(loss):
+                                ranked.append((loss, i))
+                        # Native BF16 exact finalists. A cheap estimator is never
+                        # allowed to commit a mask by itself.
+                        ranked.sort()
+                        if not ranked:
+                            ranked = [(math.inf, i) for i in range(len(legal))]
+                        native_logits = ((q[head, rows] @ k[head].T) * q.shape[-1] ** -0.5).float()
+                        native_base_kl, native_base_lost = modal_competition(
+                            native_logits, token_source, keep[block_ids])
+                        coordinate["native_baseline_modal_kl"] = native_base_kl
+                        rechecked = 0
+                        for _, i in ranked:
+                            if rechecked >= self.config.native_finalists:
+                                break
+                            drop, add, item = legal[i]
+                            candidate_keep = keep.clone()
+                            candidate_keep[drop], candidate_keep[add] = False, True
+                            native_kl, native_lost = modal_competition(
+                                native_logits, token_source, candidate_keep[block_ids])
+                            item["native_modal_kl"] = native_kl
+                            item["native_lost_source_groups"] = native_lost
+                            if (native_lost > native_base_lost or
+                                    native_kl > native_base_kl + self.config.modal_kl_slack):
+                                item["rejected"] = "native_modal_competition"
+                                receipt["modal_rejections"] += 1
+                                continue
+                            rechecked += 1
+                            candidate_heads = heads_b.clone()
+                            candidate_heads[head:head + 1] = masked_row_attention(
+                                q[head:head + 1, rows], k[head:head + 1], v[head:head + 1],
+                                candidate_keep[block_ids][None, None, :])
+                            evaluated, kb, vb = candidate_state(candidate_heads)
+                            loss = _float(score(evaluated).total)
+                            receipt["native_candidate_rechecks"] += 1
+                            item["train_loss"] = loss
+                            if not math.isfinite(loss):
+                                raise FloatingPointError("Nonfinite native finalist")
+                            if best is None or loss < best[0]:
+                                best = (loss, drop, add, candidate_heads, kb, vb, evaluated)
+                else:
+                    for drop, add in swaps:
+                        candidate_keep = keep.clone()
+                        candidate_keep[drop], candidate_keep[add] = False, True
+                        before = int(sizes[keep].sum()) * len(rows)
+                        after = int(sizes[candidate_keep].sum()) * len(rows)
+                        if before != after or bool(protected[drop]) or drop == query_block:
+                            raise AssertionError("A candidate violated protected/diagonal/equal-pair constraints")
+                        candidate_heads = heads_b.clone()
+                        token_keep = candidate_keep[block_ids][None, None, :]
+                        candidate_heads[head:head + 1] = masked_row_attention(
+                            q[head:head + 1, rows], k[head:head + 1], v[head:head + 1], token_keep)
+                        evaluated, kb, vb = candidate_state(candidate_heads)
+                        loss = _float(score(evaluated).total)
+                        if not math.isfinite(loss):
+                            raise FloatingPointError("Nonfinite candidate next-reader objective")
+                        coordinate["candidates"].append({"drop": drop, "add": add,
+                                                         "train_loss": loss, "token_pair_delta": after - before})
+                        receipt["candidate_count"] += 1
+                        receipt["native_candidate_rechecks"] += 1
+                        if best is None or loss < best[0]:
+                            best = (loss, drop, add, candidate_heads, kb, vb, evaluated)
                 threshold = max(rounding_margin, self.config.min_relative_improvement * current_score)
                 if best is not None and best[0] + threshold < current_score:
                     current_score, drop, add, selected_heads, kb, vb, state = best
@@ -500,7 +744,7 @@ class InstalledCalibrator:
                     coordinate["accepted"] = {"drop": drop, "add": add, "train_loss": current_score}
                     receipt["accepted_swaps"] += 1
                 receipt["coordinates"].append(coordinate)
-                del mask, saved_k, saved_v, heads_b, identity_state, best
+                del mask, saved_k, saved_v, heads_b, identity_state, best, logits, mass
 
         # Score the combined states, not a sum of independent candidate gains.
         final_state = read_state()
@@ -559,8 +803,11 @@ class InstalledCalibrator:
         verification_count = int(receipt["whole_block_verification_performed"])
         receipt["cost_counts"] = {
             "current_whole_block_attention_and_tail": 2 + verification_count,
-            "current_row_tail_replays": len(receipt["coordinates"]) + receipt["candidate_count"],
-            "next_fullkey_allhead_reader_evaluations": 3 + len(receipt["coordinates"]) + receipt["candidate_count"] + verification_count,
+            "current_row_native_tail_replays": len(receipt["coordinates"]) + receipt["native_candidate_rechecks"],
+            "current_row_tail_replays": len(receipt["coordinates"]) + receipt["native_candidate_rechecks"] + receipt["estimated_candidates"],
+            "next_fullkey_allhead_reader_evaluations": 3 + len(receipt["coordinates"]) + receipt["native_candidate_rechecks"] + verification_count,
+            "next_complement_builds": receipt["partition_builds"],
+            "next_candidate_partial_reads": receipt["estimated_candidates"],
             "calibration_cost_in_author_pair_density": False,
         }
         return receipt
@@ -568,6 +815,8 @@ class InstalledCalibrator:
     def report(self) -> dict:
         return {"config": asdict(self.config), "windows": list(self._completed.values()),
                 "completed_layers": sorted(self._completed), "removed": self._removed,
+                "refresh_checks": self._refresh_receipts,
+                "refresh_counts": self._refresh_count,
                 "quality_claim": "requires paired full-H3 generation; unit checks are not quality evidence",
                 "heldout_used_for_selection": False, "author_warmup_output_changed": False}
 
@@ -590,6 +839,7 @@ class InstalledCalibrator:
         self._handles.clear()
         self._patched.clear()
         self._inputs.clear()
+        self._refresh_state.clear()
         self._removed = True
 
 

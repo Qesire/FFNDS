@@ -66,6 +66,8 @@ def git_output(directory: Path, *args: str) -> str:
 
 def validate_recipe(recipe: dict, placement: str) -> None:
     a, f = recipe["author"], recipe["functional"]
+    if recipe.get("sparse_backend", "masked") not in ("masked", "gather", "flex"):
+        raise ValueError("sparse_backend must be masked, gather or flex")
     if a["rule"] != "paper" or a["route_from"] != "warmup":
         raise ValueError("This comparison requires the author's protected paper + warmup M5 recipe.")
     if a["refresh_every"] or a["frozen_rows"] != "all" or a["warmup_rows"] != "all":
@@ -225,6 +227,7 @@ def run_one(args) -> int:
     receipt = {"schema": 1, "status": "starting", "phase": "preflight", "arm": args.arm, "case": args.case, "seed": args.seed,
                "placement": args.placement, "started_unix": time.time(), "cluster_execution": False}
     installed = None
+    executor = None
     try:
         recipe = read_json(Path(args.config).resolve())
         if args.seed < 0:
@@ -242,6 +245,7 @@ def run_one(args) -> int:
         contract = {"source": source, "case": case, "model": model_info,
                     "diffusers_blobs": blobs, "author_recipe": recipe["author"],
                     "seed": args.seed, "placement": args.placement,
+                    "sparse_backend": recipe.get("sparse_backend", "masked"),
                     "group_offload": recipe["group_offload"] if args.placement == "block_offload" else None,
                     "packages": runtime["packages"], "cuda": runtime["cuda"],
                     "gpu_names": [d["name"] for d in runtime["devices"]],
@@ -298,7 +302,7 @@ def run_one(args) -> int:
             return pipe
 
         def install(transformer, tracker, make_processor):
-            nonlocal installed
+            nonlocal installed, executor
             processors = []
             def factory(layer):
                 processor = make_processor(layer)
@@ -319,6 +323,11 @@ def run_one(args) -> int:
                 options["layers"] = tuple(options["layers"])
                 options["actor_heads"] = tuple(options["actor_heads"])
                 installed = install_calibrator(transformer, tracker, processors[0].sparse, CalibrationConfig(**options))
+            backend = recipe.get("sparse_backend", "masked")
+            if args.arm != "dense" and backend != "masked":
+                from .sparse_executor import SparseExecution
+                executor = SparseExecution(processors[0].sparse, backend)
+                receipt["transformer"]["sparse_backend"] = backend
 
         def run_request(pipe, namespace):
             receipt["phase"] = "full_request"
@@ -352,7 +361,12 @@ def run_one(args) -> int:
                 generate.main()
             if installed is not None:
                 receipt["calibration"] = installed.finalize()
+            if executor is not None:
+                receipt["sparse_execution"] = executor.report()
         finally:
+            if executor is not None:
+                executor.remove()
+
             if installed is not None:
                 installed.remove()
             generate.load_pipeline, generate.install = original_load, original_install
@@ -382,6 +396,10 @@ def run_one(args) -> int:
         receipt["status"] = "resource_blocked" if "OutOfMemory" in name or "out of memory" in str(exc).lower() else "failed"
         receipt["error"] = {"type": name, "message": str(exc), "traceback": traceback.format_exc()}
         receipt["attempt_elapsed_seconds"] = time.time() - receipt["started_unix"]
+        if executor is not None:
+            with contextlib.suppress(Exception):
+                receipt["sparse_execution"] = executor.report()
+                executor.remove()
         if installed is not None:
             with contextlib.suppress(Exception):
                 receipt["calibration"] = installed.report()

@@ -1,5 +1,7 @@
 # H3：先与原作者做配对比较
 
+**完整功能路由执行入口（2026-12-17）：** [FULL_FUNCTIONAL.md](FULL_FUNCTIONAL.md)。新增全方法配置、Z/U 候选组合、实际低维尾部求值、模态竞争、区间筛选、等预算跨步刷新及可选 gather/FlexAttention。原精确配置继续作为独立参照。新代码的实际 CPU/GPU 结果需独立测试，不沿用下文历史 52 项测试结论。
+
 本目录在 FFNDS 独立研究分支上，把功能评分接入原作者 H3 实验。当前交付是执行代码与冻结方案；完整 H3 生成、A100 资源准入和成片结果由集群运行产出。
 
 实施状态见 [IMPLEMENTATION_STATUS.json](../../research/h3_author_compare/IMPLEMENTATION_STATUS.json)。执行器交付版本记录了 52 项本地单元检查全部通过；本轮文档与代数补充在当前无 PyTorch 的解释器下重跑，25 项通过、11 项或测试模块跳过，J11 源码绑定检查通过。[真实原块 CPU 绑定记录](../../research/h3_author_compare/CPU_BINDING_CHECK.json)来自前版随机小权重与较新的依赖模块，完整 pin、checkpoint、CUDA 与成片验证仍由集群运行完成。

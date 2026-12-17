@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "upstream_commit": "5c9e21f403f8d9a444028fda4137fc06bbee358b",
+  "diffusers_commit": "f53d552036a0d1bd5570782a39cd40cfabf112bc",
+  "diffusers_blobs": {
+    "models/transformers/transformer_minimax_h3.py": "02d45e7350cf473ec99ee885c1a2b264b2e075a7",
+    "models/modeling_utils.py": "61dfc3133fbd702d69a4d055eeea08b2ee5049ee",
+    "modular_pipelines/components_manager.py": "87b43bc3a630d1746b8d03b2bba61292b6d5ace0",
+    "hooks/group_offloading.py": "10d3f0c245a1a4ace45f8f0e710b049ae2df35e6"
+  },
+  "author": {
+    "num_inference_steps": 30,
+    "rule": "paper",
+    "top_p": 0.9,
+    "pooling": "sub",
+    "short_segment_tokens": 1024,
+    "head_group": 8,
+    "row_chunk": 2048,
+    "route_from": "warmup",
+    "refresh_every": 0,
+    "frozen_rows": "all",
+    "warmup_rows": "all",
+    "dense_step_fraction": 0.2,
+    "dense_layers": [
+      0
+    ],
+    "dense_quadrants": []
+  },
+  "functional": {
+    "layers": [
+      12,
+      24,
+      36
+    ],
+    "record_step": 5,
+    "actor_blocks": 8,
+    "actor_heads": [
+      0,
+      7,
+      14,
+      21,
+      28,
+      35,
+      42,
+      49
+    ],
+    "candidate_swaps": 16,
+    "train_readers_per_modality": 8,
+    "heldout_readers_per_modality": 8,
+    "selection_seed": 0,
+    "min_relative_improvement": 0,
+    "enabled": true,
+    "functional_estimator": true,
+    "native_finalists": 2,
+    "moment_rank": 2,
+    "modal_kl_slack": 0.005,
+    "rank_rtol": 0.0001,
+    "span_rtol": 0.0005,
+    "refresh_check_every": 4,
+    "refresh_max_interval": 12,
+    "max_refreshes": 2,
+    "refresh_probes_per_block": 1,
+    "refresh_mass_drop": 0.05,
+    "refresh_mass_floor": 0.9,
+    "refresh_modal_kl_growth": 0.02
+  },
+  "group_offload": {
+    "num_blocks_per_group": 2,
+    "use_stream": false
+  },
+  "sparse_backend": "masked"
+}
