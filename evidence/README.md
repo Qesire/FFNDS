@@ -37,6 +37,8 @@ D4 是四步原生对照，M00 是 BF16 联合对照。先对每个来源的三�
 
 ## 独立 H3 保护查询实验
 
+[教师、读者与真实后缀](H3_OBSERVABILITY.md)在同入口检验响应选点、归约顺序与成组支持调整。[五组配对重放的汇总](../research/h3_author_compare/OBSERVABILITY_RESULTS.json)分别报告隐藏状态、原始 velocity 与增量计时。
+
 [部署一致的按需求值](H3_DEPLOYED_SEARCH.md)复核同一批四份快照，覆盖注意力与尾部拆分、真实 GPU 访问、相同批量的原生 FFN 和 M5 替代校准。[汇总数值](../research/h3_author_compare/DEPLOYED_RESULTS.json)不含输入、私有收据或逐候选数据。
 
 12 月 18 日的 [A100 实验摘要](H3_PROTECTED_JOINT.md) 记录两次完整生成、18 个在线窗口、四个固定窗口的部署穷举及共享投影计时。使用不同口径分别检验搜索能力、后端数值一致性、留出误差和运行成本。

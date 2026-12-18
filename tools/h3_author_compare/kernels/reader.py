@@ -30,7 +30,16 @@ class Routes:
         )
 
 
-def routes(block_id, mask, readers, actors, *, width=16):
+def background_order(tiles, actors):
+    """Stable partition of *key* tiles. Keep original IDs, rows and RoPE."""
+    if not actors or len(set(actors)) != len(actors) or min(actors) < 0 or max(actors) >= tiles:
+        raise ValueError("need distinct actor blocks in range")
+    variable = torch.zeros(tiles, dtype=torch.bool)
+    variable[list(actors)] = True
+    return torch.cat((torch.where(~variable)[0], torch.where(variable)[0]))
+
+
+def routes(block_id, mask, readers, actors, *, width=16, background_first=False):
     if width not in (16, 32, 64):
         raise ValueError("query tile width must be 16, 32 or 64")
     ids = torch.as_tensor(block_id, device="cpu")
@@ -73,7 +82,7 @@ def routes(block_id, mask, readers, actors, *, width=16):
     pos = torch.minimum(torch.arange(64)[None], counts[:, None] - 1)
     rows = order[(counts.cumsum(0) - counts)[:, None] + pos]
     owner = torch.full((t,), len(actors), dtype=torch.int32)
-    owner[actors] = torch.arange(len(actors), dtype=torch.int32)
+    owner[list(actors)] = torch.arange(len(actors), dtype=torch.int32)
     # Exact byte equality, no hashing approximation. Each query occurs once.
     supports = mask.cpu()[:, ids[r]].transpose(0, 1).contiguous()
     buckets = {}
@@ -85,8 +94,15 @@ def routes(block_id, mask, readers, actors, *, width=16):
     if not live.any(-1).all():
         raise ValueError("empty reader support")
     ptr = F.pad(live.sum(-1).cumsum(0), (1, 0))
-    cols = live.nonzero()[:, 1].contiguous()
-    at = live.cumsum(-1)[:, actors] - 1 + ptr[:-1, None]
+    if background_first:
+        order = background_order(t, actors)
+        ordered = live.index_select(1, order)
+        cols = order[ordered.nonzero()[:, 1]]
+        rank = ordered.cumsum(-1)[:, order.argsort()[list(actors)]]
+    else:
+        cols = live.nonzero()[:, 1].contiguous()
+        rank = live.cumsum(-1)[:, actors]
+    at = rank - 1 + ptr[:-1, None]
     cuts = torch.where(live[:, actors], at, ptr[1:, None])
     if int(ptr[-1]) >= 2**31:
         raise OverflowError("reader CSR exceeds int32")
@@ -100,7 +116,7 @@ class ReaderKernel:
     changing the mask or advancing to another layer/step requires a new plan.
     """
 
-    def __init__(self, q, k, v, ids, mask, readers, actors, groups, *, width=None):
+    def __init__(self, q, k, v, ids, mask, readers, actors, groups, *, width=None, background_first=False):
         if (
             q.ndim != 3
             or q.shape != k.shape
@@ -123,7 +139,9 @@ class ReaderKernel:
             width = 16 if narrow else 64
         if width != 64 and not (width == 16 and narrow):
             raise ValueError("use deployment width 64 outside the BF16 d=128 profile")
-        self.meta = meta = routes(ids, mask, readers, actors, width=width)
+        self.meta = meta = routes(
+            ids, mask, readers, actors, width=width, background_first=background_first
+        )
         dev = q.device
         for name, cpu in vars(meta).items():
             setattr(self, name, cpu.to(dev))

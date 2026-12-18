@@ -1,5 +1,7 @@
 # FFNDS · 四步视频生成中的跨步计算复用
 
+[H3 的读者与真实模型后缀](evidence/H3_OBSERVABILITY.md)　四窗共检验 1,024 个等成本组合，并把 45 个非零候选送过真实后缀。12 个候选同时改善下一层音画状态，其中 3 个保留了两种 velocity 的改善。固定背景优先降低了增量校准成本，成组删块的最低测试档仍使两种角色的后缀误差上升。[复现方法](tools/h3_author_compare/OBSERVABILITY.md)说明归约顺序、教师和计算口径。生产配置不变。
+
 此独立 H3 研究分支新增：[与原作者 M5 配对的单流多模态稀疏注意力实验](tools/h3_author_compare/README.md)。该入口通过外部授权 checkout 复用作者代码和配置，验证模态保护下的功能评分。H3 完整结果由集群实验产生；下述 Wan 记录沿用当前主线。
 
 12 月 18 日复核中，[部署一致的按需求解](tools/h3_author_compare/DEPLOYED_SEARCH.md)在四个冻结窗口实际评分 352 个组合，四次命中原部署菜单最优。回到 M5 后，等预算和净删块两种策略各有一次写入，但均未同时通过独立音画审计。见 [A100 数值、成本与读者覆盖](evidence/H3_DEPLOYED_SEARCH.md)。

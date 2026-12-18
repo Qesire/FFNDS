@@ -1,6 +1,8 @@
 # H3：先与原作者做配对比较
 
-**当前入口**　[部署一致的按需双组求解](DEPLOYED_SEARCH.md)使用[独立替代配置](../../configs/h3_author_compare/protected_deployed_triton.json)，直接从 M5 搜索。原四窗均复现有限菜单的部署最优，受约束的 M5 读者审计仍有退化。[四窗复核](../../evidence/H3_DEPLOYED_SEARCH.md)说明真实加速范围和净删块限制。下文保留前版生成协议。
+**当前入口**　[教师、读者和分组支持实验](OBSERVABILITY.md)与[四窗真实后缀结果](../../evidence/H3_OBSERVABILITY.md)。主线 P1 已推进到全目标、单步音画 velocity 与校准成本配对。固定背景优先需要独立数值验证。生产路由不变，P2 保留为诊断。
+
+**前版部署复核**　[部署一致的按需双组求解](DEPLOYED_SEARCH.md)使用[独立替代配置](../../configs/h3_author_compare/protected_deployed_triton.json)，直接从 M5 搜索。原四窗均复现有限菜单的部署最优，受约束的 M5 读者审计仍有退化。[四窗复核](../../evidence/H3_DEPLOYED_SEARCH.md)说明真实加速范围和净删块限制。下文保留前版生成协议。
 
 **真实 H3 实验进展（2026-12-18）**　[保护查询联合求解](PROTECTED_JOINT.md)通过[独立配置](../../configs/h3_author_compare/protected_joint_triton.json)启用。两次完整生成和四份部署重放的[实验摘要](../../evidence/H3_PROTECTED_JOINT.md)区分了表内搜索、实际部署和成片表现。共享投影暂时只做数值和成本对照。
 

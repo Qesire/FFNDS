@@ -15,14 +15,18 @@
 # controls produced by the protected_joint_triton experiment.
 set -euo pipefail
 umask 077
-if [[ $# != 4 ]]; then
-    echo 'Usage: sbatch deployed_replay.sbatch REPO ORIGINAL_OUT ORACLE_DIR OUTPUT_PARENT' >&2
+if [[ $# != 4 && $# != 5 ]]; then
+    echo 'Usage: sbatch deployed_replay.sbatch REPO ORIGINAL_OUT ORACLE_DIR OUTPUT_PARENT [STAGE]' >&2
     exit 2
 fi
 repo=$(realpath -e -- "$1")
 original=$(realpath -e -- "$2")
 oracle=$(realpath -e -- "$3")
 parent=$(realpath -e -- "$4")
+case ${5:-} in
+    ""|teacher_replay|background_replay|support_replay|transfer_replay|background_full) ;;
+    *) echo 'Unknown experiment' >&2; exit 2 ;;
+esac
 : "${SLURM_JOB_ID:?Run in a Slurm allocation}"
 : "${H3_PYTHON:?Use the H3 Python environment}"
 : "${H3_MODEL_PATH:?Set H3_MODEL_PATH}"
@@ -49,13 +53,23 @@ sha256sum "${files[@]}" > "$dest/inputs.sha256"
 find tools/h3_author_compare tests configs/h3_author_compare -type f \
     \( -name '*.py' -o -name '*.json' -o -name '*.sbatch' \) -print0 |
     sort -z | xargs -0 sha256sum > "$dest/code.sha256"
-H3_TEST_TRITON=1 "$H3_PYTHON" -B -m unittest discover -s tests -p 'test_h3_deploy*.py' -v
-for stage in deploy_replay deploy_check deploy_profile deploy_m5; do
+stages=(deploy_replay deploy_check deploy_profile deploy_m5)
+pattern='test_h3_deploy*.py'
+if [[ -n ${5:-} ]]; then
+    stages=("$5")
+    pattern='test_h3_background*.py'
+fi
+H3_TEST_TRITON=1 "$H3_PYTHON" -B -m unittest discover -s tests -p "$pattern" -v
+for stage in "${stages[@]}"; do
     "$H3_PYTHON" -B -u -m "tools.h3_author_compare.$stage" \
         --prefix "${prefixes[@]}" --oracle "$oracle" --output "$dest/$stage"
 done
 sha256sum --quiet -c "$dest/inputs.sha256"
 sha256sum --quiet -c "$dest/code.sha256"
+if [[ -n ${5:-} ]]; then
+    printf 'Checked private experiment folder %s\n' "$dest/$5"
+    exit 0
+fi
 "$H3_PYTHON" -B -m tools.h3_author_compare.deploy_summary \
     --isolation "$dest/deploy_replay" --exact "$dest/deploy_check" \
     --profile "$dest/deploy_profile" --replacement "$dest/deploy_m5" > "$dest/summary.json"
