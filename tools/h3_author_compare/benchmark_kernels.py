@@ -35,7 +35,7 @@ def source_identity():
     paths = sorted((ROOT / "tools/h3_author_compare/kernels").glob("*.py"))
     paths += [Path(__file__), ROOT / "tools/h3_author_compare/author_kernel_baseline.py",
               ROOT / "tools/h3_author_compare/sparse_executor.py"]
-    hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+    hashes = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
               for p in paths if p.is_file()}
     try:
         head = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"],

@@ -324,6 +324,11 @@ def run_one(args) -> int:
                 options["layers"] = tuple(options["layers"])
                 options["actor_heads"] = tuple(options["actor_heads"])
                 installed = install_calibrator(transformer, tracker, processors[0].sparse, CalibrationConfig(**options))
+                if "joint" in recipe:
+                    if recipe.get("sparse_backend") != "triton":
+                        raise ValueError("joint verification requires triton")
+                    from .joint_runtime import attach
+                    attach(installed, out / "joint", recipe["joint"])
             backend = recipe.get("sparse_backend", "masked")
             if args.arm != "dense" and backend != "masked":
                 from .sparse_executor import SparseExecution

@@ -34,3 +34,7 @@ D4 是四步原生对照，M00 是 BF16 联合对照。先对每个来源的三�
 ## 独立 H3 kernel 基线
 
 12 月 17 日的 [KERNEL_VALIDATION.json](../research/h3_author_compare/KERNEL_VALIDATION.json) 保存本轮 CPU 测试、Triton FP16 interpreter、A100 SM80 离线编译与 CUDA 不可用的显式收据。入口及计时边界见 [KERNEL_BASELINE.md](../tools/h3_author_compare/KERNEL_BASELINE.md)。该记录属于独立 H3 分支；GPU 耗时、BF16 设备执行及完整成片由集群作业验收。
+
+## 独立 H3 保护查询实验
+
+12 月 18 日的 [A100 实验摘要](H3_PROTECTED_JOINT.md) 记录两次完整生成、18 个在线窗口、四个固定窗口的部署穷举及共享投影计时。使用不同口径分别检验搜索能力、后端数值一致性、留出误差和运行成本。
