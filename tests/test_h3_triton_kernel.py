@@ -205,6 +205,26 @@ class SparseKernelTests(unittest.TestCase):
 @unittest.skipUnless(_TRITON and os.environ.get("H3_COMPILE_TRITON") == "1" and not _INTERPRET,
                      "opt-in offline SM80 compilation")
 class SparseKernelCompileTests(unittest.TestCase):
+    def test_a100_compact_reader_full_checkpoint_and_resume(self):
+        import triton
+        from triton.backends.compiler import GPUTarget
+        from triton.compiler import ASTSource
+        from tools.h3_author_compare.kernels._reader_triton import _reader
+        pointers = dict(Q="*bf16", K="*bf16", V="*bf16", Rows="*i32",
+                        Counts="*i32", QIds="*i32", Ptr="*i32", Cols="*i32",
+                        Owner="*i32", Alt="*i32", Cuts="*i32", Actions="*i32",
+                        Mass="*fp32", Numerator="*fp32", Out="*bf16")
+        for mode in (0, 1, 2):
+            with self.subTest(mode=mode):
+                constants = dict(H=56, R=16, N=26500, T=9, D=128, G=4,
+                                 SCALE_LOG2=128**-.5*1.4426950408889634, MODE=mode, M=16, B=64)
+                compiled = triton.compile(ASTSource(_reader, pointers, constants),
+                                           target=GPUTarget("cuda", 80, 32),
+                                           options={"num_warps": 4, "num_stages": 2,
+                                                    "enable_fp_fusion": True})
+                self.assertTrue(compiled.asm["cubin"])
+                self.assertIn(".target sm_80", compiled.asm["ptx"])
+
     def test_a100_bf16_fp16_head_dimensions_and_lse_compile(self):
         import triton
         from triton.backends.compiler import GPUTarget

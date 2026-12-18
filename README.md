@@ -2,7 +2,9 @@
 
 此独立 H3 研究分支新增：[与原作者 M5 配对的单流多模态稀疏注意力实验](tools/h3_author_compare/README.md)。该入口通过外部授权 checkout 复用作者代码和配置，验证模态保护下的功能评分。H3 完整结果由集群实验产生；下述 Wan 记录沿用当前主线。
 
-12 月 18 日更新：[保护查询联合求解与共享投影](tools/h3_author_compare/PROTECTED_JOINT.md) 已接入独立配置。四个 H3 真实窗口中，双组搜索均找到部署后端的菜单最优解，在线候选表却四次都选中了其他动作。见 [A100 实验摘要与适用范围](evidence/H3_PROTECTED_JOINT.md)。
+12 月 18 日复核中，[部署一致的按需求解](tools/h3_author_compare/DEPLOYED_SEARCH.md)在四个冻结窗口实际评分 352 个组合，四次命中原部署菜单最优。回到 M5 后，等预算和净删块两种策略各有一次写入，但均未同时通过独立音画审计。见 [A100 数值、成本与读者覆盖](evidence/H3_DEPLOYED_SEARCH.md)。
+
+[前版联合求解与共享投影](tools/h3_author_compare/PROTECTED_JOINT.md) 的在线候选表四次都选中了其他动作。[前版 A100 记录](evidence/H3_PROTECTED_JOINT.md)保留当时的完整生成与计时边界。
 
 12 月 17 日新增：[专用 Triton kernel 与性能基线](tools/h3_author_compare/KERNEL_BASELINE.md)。已接入原始 token 索引、CSR 跳块、在线 softmax、路由缓存和外部作者 kernel 对照；CPU/解释器验证与 A100 离线编译见 [本轮验证记录](research/h3_author_compare/KERNEL_VALIDATION.json)。GPU 数值、速度和完整 H3 成片由独立集群作业记录。
 

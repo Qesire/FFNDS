@@ -345,7 +345,7 @@ class InstalledCalibrator:
                     with torch.no_grad():
                         window = self._calibrate(layer, self._inputs[layer], query, key, value)
                         self._completed[layer] = window
-                        if self.config.refresh_check_every:
+                        if self.config.refresh_check_every and not window.get("deferred_probes"):
                             self._remember_probes(layer, query, key, window)
                 finally:
                     self._inputs.pop(layer, None)

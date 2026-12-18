@@ -1,5 +1,7 @@
 # H3：先与原作者做配对比较
 
+**当前入口**　[部署一致的按需双组求解](DEPLOYED_SEARCH.md)使用[独立替代配置](../../configs/h3_author_compare/protected_deployed_triton.json)，直接从 M5 搜索。原四窗均复现有限菜单的部署最优，受约束的 M5 读者审计仍有退化。[四窗复核](../../evidence/H3_DEPLOYED_SEARCH.md)说明真实加速范围和净删块限制。下文保留前版生成协议。
+
 **真实 H3 实验进展（2026-12-18）**　[保护查询联合求解](PROTECTED_JOINT.md)通过[独立配置](../../configs/h3_author_compare/protected_joint_triton.json)启用。两次完整生成和四份部署重放的[实验摘要](../../evidence/H3_PROTECTED_JOINT.md)区分了表内搜索、实际部署和成片表现。共享投影暂时只做数值和成本对照。
 
 **当前研究总纲（2026-12-18）：** [RESEARCH_THESIS.md](RESEARCH_THESIS.md)。主线为保护查询不变量驱动的跨层有限动作求解（P1），RMS/FFN 投影摊销为第二优先级（P2）；条件更新跳过与其他工程优化作为后续应用。先在共同真实窗口、同菜单和同预算下验证联合求解相对现有坐标搜索的增量，再比较构表成本并推进净删块。下文保留原版本的执行与实验协议。

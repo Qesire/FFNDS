@@ -66,6 +66,15 @@ def git_output(directory: Path, *args: str) -> str:
 
 def validate_recipe(recipe: dict, placement: str) -> None:
     a, f = recipe["author"], recipe["functional"]
+    if "deployed" in recipe:
+        opt = recipe["deployed"]
+        if "joint" in recipe or recipe.get("sparse_backend") != "triton":
+            raise ValueError("the deployment solver replaces legacy search and requires Triton")
+        if (set(opt) != {"readers_per_role_split", "allow_drop", "bucket"} or
+                type(opt["readers_per_role_split"]) is not int or opt["readers_per_role_split"] < 1 or
+                not all(type(opt[k]) is bool for k in ("allow_drop", "bucket")) or
+                any(i+1 in f["layers"] for i in f["layers"])):
+            raise ValueError("invalid deployment options or mutable next-layer mask")
     if recipe.get("sparse_backend", "masked") not in ("masked", "gather", "flex", "triton"):
         raise ValueError("sparse_backend must be masked, gather, flex or triton")
     if a["rule"] != "paper" or a["route_from"] != "warmup":
@@ -324,7 +333,10 @@ def run_one(args) -> int:
                 options["layers"] = tuple(options["layers"])
                 options["actor_heads"] = tuple(options["actor_heads"])
                 installed = install_calibrator(transformer, tracker, processors[0].sparse, CalibrationConfig(**options))
-                if "joint" in recipe:
+                if "deployed" in recipe:
+                    from .deploy_runtime import attach
+                    attach(installed, out / "deployed", recipe["deployed"])
+                elif "joint" in recipe:
                     if recipe.get("sparse_backend") != "triton":
                         raise ValueError("joint verification requires triton")
                     from .joint_runtime import attach

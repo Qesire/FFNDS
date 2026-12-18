@@ -117,7 +117,9 @@ def _apply(masks, menus, action):
         if j:
             row = result[group["head"], group["block"]]
             a = group["options"][j]
-            row[a["drop"]], row[a["add"]] = False, True
+            row[a["drop"]] = False
+            if a["add"] is not None:
+                row[a["add"]] = True
     return result
 
 
