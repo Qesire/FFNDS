@@ -37,6 +37,8 @@ D4 是四步原生对照，M00 是 BF16 联合对照。先对每个来源的三�
 
 ## 独立 H3 保护查询实验
 
+[终端响应和等预算删块](H3_TERMINAL.md)在原四窗和两个新种子窗口上分别评估修复与保持。比较有符号响应、精确读者交互、稠密后缀伴随和冻结 M5 真实稀疏后缀。[六窗分组统计](../research/h3_author_compare/TERMINAL_RESULTS.json)分别列出角色误差、首选遗憾、超限次数及 A100 时间。
+
 [教师、读者与真实后缀](H3_OBSERVABILITY.md)在同入口检验响应选点、归约顺序与成组支持调整。[五组配对重放的汇总](../research/h3_author_compare/OBSERVABILITY_RESULTS.json)分别报告隐藏状态、原始 velocity 与增量计时。
 
 [部署一致的按需求值](H3_DEPLOYED_SEARCH.md)复核同一批四份快照，覆盖注意力与尾部拆分、真实 GPU 访问、相同批量的原生 FFN 和 M5 替代校准。[汇总数值](../research/h3_author_compare/DEPLOYED_RESULTS.json)不含输入、私有收据或逐候选数据。

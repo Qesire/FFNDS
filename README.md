@@ -1,5 +1,7 @@
 # FFNDS · 四步视频生成中的跨步计算复用
 
+[H3 六窗终端响应实验](evidence/H3_TERMINAL.md)　冻结 M5 后缀下，向量读者核的等预算修复首选在 0/6 窗同时改善音画。相同删量下，较 mass 的等权损失合计下降 1.84%，视频损失增加 12.38%。下一层全位置对照的两项损失分别下降 12.62% 和 8.68%。假定复用 22 次仍未收回菜单构造成本。保留原路由。见[方法](tools/h3_author_compare/TERMINAL.md)和[分组数值](research/h3_author_compare/TERMINAL_RESULTS.json)。
+
 [H3 的读者与真实模型后缀](evidence/H3_OBSERVABILITY.md)　四窗共检验 1,024 个等成本组合，并把 45 个非零候选送过真实后缀。12 个候选同时改善下一层音画状态，其中 3 个保留了两种 velocity 的改善。固定背景优先降低了增量校准成本，成组删块的最低测试档仍使两种角色的后缀误差上升。[复现方法](tools/h3_author_compare/OBSERVABILITY.md)说明归约顺序、教师和计算口径。生产配置不变。
 
 此独立 H3 研究分支新增：[与原作者 M5 配对的单流多模态稀疏注意力实验](tools/h3_author_compare/README.md)。该入口通过外部授权 checkout 复用作者代码和配置，验证模态保护下的功能评分。H3 完整结果由集群实验产生；下述 Wan 记录沿用当前主线。
