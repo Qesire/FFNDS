@@ -1,12 +1,14 @@
 # H3：先与原作者做配对比较
 
+**当前研究总纲（2026-12-18）：** [RESEARCH_THESIS.md](RESEARCH_THESIS.md)。主线为保护查询不变量驱动的跨层有限动作求解（P1），RMS/FFN 投影摊销为第二优先级（P2）；条件更新跳过与其他工程优化作为后续应用。先在共同真实窗口、同菜单和同预算下验证联合求解相对现有坐标搜索的增量，再比较构表成本并推进净删块。下文保留原版本的执行与实验协议。
+
 **完整功能路由执行入口（2026-12-17）：** [FULL_FUNCTIONAL.md](FULL_FUNCTIONAL.md)。新增全方法配置、Z/U 候选组合、实际低维尾部求值、模态竞争、区间筛选、等预算跨步刷新及可选 gather/FlexAttention/Triton。原精确配置继续作为独立参照。本轮新鲜 CPU、Triton interpreter 与 SM80 编译记录见 [KERNEL_VALIDATION.json](../../research/h3_author_compare/KERNEL_VALIDATION.json)；历史 52 项检查单独保留。
 
-**专用硬件基线（2026-12-17）：** [KERNEL_BASELINE.md](KERNEL_BASELINE.md) 提供专用 CSR kernel、方法集成、dense Flash/外部作者 kernel 对照，以及不依赖模型权重的 A100 作业入口。真实 GPU 数值与耗时待该作业产出。
+**专用硬件基线（2026-12-17）：** [KERNEL_BASELINE.md](KERNEL_BASELINE.md) 提供专用 CSR kernel、方法集成、dense Flash/外部作者 kernel 对照，以及不依赖模型权重的 A100 作业入口。独立 GPU kernel 数值与耗时仍需同 mask 的基准收据。
 
-本目录在 FFNDS 独立研究分支上，把功能评分接入原作者 H3 实验。当前交付是执行代码与冻结方案；完整 H3 生成、A100 资源准入和成片结果由集群运行产出。
+本目录在 FFNDS 独立研究分支上，把功能评分接入原作者 H3 实验。当前交付为执行代码与冻结方案。2026-12-18 研究者汇报两次单卡 A100 80GB 完整生成成功；详细运行收据及同后端 M5 配对仍待核对，见研究总纲。
 
-实施状态见 [IMPLEMENTATION_STATUS.json](../../research/h3_author_compare/IMPLEMENTATION_STATUS.json)。执行器交付版本记录了 52 项本地单元检查全部通过；12 月 16 日文档与代数补充曾在无 PyTorch 的解释器下重跑，25 项通过、11 项或测试模块跳过，J11 源码绑定检查通过。[真实原块 CPU 绑定记录](../../research/h3_author_compare/CPU_BINDING_CHECK.json)来自前版随机小权重与较新的依赖模块，完整 pin、checkpoint、CUDA 与成片验证仍由集群运行完成。
+实施状态见 [IMPLEMENTATION_STATUS.json](../../research/h3_author_compare/IMPLEMENTATION_STATUS.json)。执行器交付版本记录了 52 项本地单元检查全部通过；12 月 16 日文档与代数补充曾在无 PyTorch 的解释器下重跑，25 项通过、11 项或测试模块跳过，J11 源码绑定检查通过。[真实原块 CPU 绑定记录](../../research/h3_author_compare/CPU_BINDING_CHECK.json)来自前版随机小权重与较新的依赖模块，完整 pin、checkpoint 与同后端配对由集群收据核对；历史检查范围保持原记录。
 
 本轮补充：[原作者环境与 A100 接近方案](AUTHOR_ENVIRONMENT_ALIGNMENT.md)、[对 Wan Distill FFN 的具体迁移推导](WAN_DISTILL_FFN_TRANSFER.md)。作者 `main` 的 M5 与独立的 `kaiqin` 工程线分别记录；本轮直接对照保持冻结的 main。Wan 新推导附合成数学验算，生产 Wan 数值路径保持原版本。
 

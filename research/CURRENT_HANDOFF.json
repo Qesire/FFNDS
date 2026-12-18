@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "context_path": "README.md",
   "findings_path": "EXPERIMENTS.md",
   "evidence_index_path": "evidence/README.md",
@@ -50,14 +50,44 @@
       "wan_transfer": "tools/h3_author_compare/WAN_DISTILL_FFN_TRANSFER.md",
       "wan_transfer_algebra": "research/h3_author_compare/WAN_TRANSFER_ALGEBRA.json",
       "status": "research/h3_author_compare/IMPLEMENTATION_STATUS.json",
-      "evidence_scope": "Current CPU and Triton FP16 interpreter verification plus offline SM80 compilation; real CUDA execution/performance and full H3 generation pending",
+      "evidence_scope": "Existing CPU/interpreter/SM80 checks retained; researcher reported two full single-A100 80GB generations on 2026-12-18, raw receipts and paired M5 timing/quality pending audit; new P1/P2 synthetic prototypes only, not integrated",
       "full_method": "tools/h3_author_compare/FULL_FUNCTIONAL.md",
       "full_recipe": "configs/h3_author_compare/full_functional.json",
       "kernel_baseline": "tools/h3_author_compare/KERNEL_BASELINE.md",
       "kernel_benchmark": "tools/h3_author_compare/benchmark_kernels.py",
       "kernel_cluster_entry": "tools/h3_author_compare/cluster/kernel_benchmark.sbatch",
       "kernel_validation": "research/h3_author_compare/KERNEL_VALIDATION.json",
-      "triton_recipe": "configs/h3_author_compare/full_functional_triton.json"
+      "triton_recipe": "configs/h3_author_compare/full_functional_triton.json",
+      "research_thesis": "tools/h3_author_compare/RESEARCH_THESIS.md",
+      "research_priorities": [
+        {
+          "id": "P1",
+          "name": "Protected-query invariant driven cross-layer finite-action solver",
+          "scope": "Disjoint row-group legal attention actions, actual next-mask fixed-reader Z/U states, joint optimization of complete reader tails; head-level SOC only as restricted subproblem",
+          "next": "E1 same-menu same-budget greedy vs pair search vs exhaustive, preceded by paired input/backend bridge E0",
+          "status": "derived_and_reported_synthetic_prototype_not_integrated"
+        },
+        {
+          "id": "P2",
+          "name": "Finite-action RMS/FFN projection amortization",
+          "scope": "Shared head-to-up/gate projection by actual modulation group; optional measured low-rank hybrid",
+          "next": "E3 same candidate set numerical and GPU cost comparison after P1/E2",
+          "status": "derived_and_reported_synthetic_prototype_not_integrated"
+        }
+      ],
+      "supporting_directions": [
+        "modal competition and moment bounds",
+        "reader coverage and cross-step drift",
+        "actual tile cost and CSR kernel"
+      ],
+      "secondary_applications": [
+        "conditional FFN update skipping",
+        "terminal target-only row execution",
+        "AdaLN schedule table",
+        "Wan FFN transfer"
+      ],
+      "next_research_experiment": "E0/E1: bind reported A100 run receipts and same-backend M5; freeze real two-layer windows and common action menu; compare coordinate/pair/exhaustive full-tail quality under equal budget; then E2 role-specific reader and natural suffix audit",
+      "original_implementation_status_is_historical": true
     }
   },
   "history": {
