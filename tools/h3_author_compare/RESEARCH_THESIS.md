@@ -1,5 +1,7 @@
 # 从模态保护到跨层功能求解：单流多模态 DiT 稀疏注意力研究总纲
 
+**2026-12-19 补充**　[保护查询的条件写入和跨层读回](CHAIN.md)将固定查询行与保护列分开处理。[八窗干预](../../evidence/H3_CHAIN.md)显示非目标行在更深层仍能改变终端输出。共同分母在当前剂量未改变首选，保留其诊断价值。下文保留原始研究定义。
+
 日期：2026-12-18。研究对象：MiniMax-H3 Ref2VA；现有 M5 与 Functional-M5 路径。本文作为本分支后续研究的主入口。此前的 [执行说明](FULL_FUNCTIONAL.md)、[实验计划](EXPERIMENT_PLAN.md)、[内核基线](KERNEL_BASELINE.md) 和 [实现状态](../../research/h3_author_compare/IMPLEMENTATION_STATUS.json) 保留其版本意义。
 
 ## 1. 最初研究问题及其收束

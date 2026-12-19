@@ -1,6 +1,8 @@
 # H3：先与原作者做配对比较
 
-**当前入口**　[终端响应与冻结 M5 实验](TERMINAL.md)和[六窗证据](../../evidence/H3_TERMINAL.md)。读者核降低了相对两种模型对照的向量预测误差，但首选动作没有稳定优势。单层节省未抵消构造开销。P1 保留原 CSR，P2 暂停，默认路由不变。
+**当前入口**　[保护查询的计算链与复现](CHAIN.md) · [八窗结果](../../evidence/H3_CHAIN.md) · [公开汇总](../../research/h3_author_compare/CHAIN_RESULTS.json)。当前写入、完整动作行、后继读回和真实后缀分别评分。新 CSR 构造只在离线对照中启用。
+
+**前轮记录**　[终端响应与冻结 M5 实验](TERMINAL.md)和[六窗证据](../../evidence/H3_TERMINAL.md)。读者核降低了相对两种模型对照的向量预测误差，但首选动作没有稳定优势。单层节省未抵消构造开销。P1 保留原 CSR，P2 暂停，默认路由不变。
 
 **前轮读者实验**　[教师、读者和分组支持实验](OBSERVABILITY.md)与[四窗真实后缀结果](../../evidence/H3_OBSERVABILITY.md)。
 
