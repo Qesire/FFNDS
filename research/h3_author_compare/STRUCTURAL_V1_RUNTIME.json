@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "version": "structural-p1-v1.1",
+  "snapshot": "2026-12-20",
+  "kind": "deployment_record_not_cli_recipe",
+  "scope": "private single-GPU research deployment; public documentation only",
+  "status_at_snapshot": "submitted_pending_no_new_generation_results",
+  "documentation": "tools/h3_author_compare/STRUCTURAL_RUNTIME_V1_1.md",
+  "design_commit": "db5306f918c35f9948402f0a79a7aec8874a34e4",
+  "design_spec": "research/h3_author_compare/STRUCTURAL_V1_SPEC.json",
+  "trace_contract": "research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json",
+  "upstream_commit": "5c9e21f403f8d9a444028fda4137fc06bbee358b",
+  "diffusers_commit": "f53d552036a0d1bd5570782a39cd40cfabf112bc",
+  "placement": "single_idle",
+  "backend": "triton-original-csr",
+  "dtype": "bf16",
+  "author": {
+    "num_inference_steps": 30,
+    "rule": "paper",
+    "top_p": 0.9,
+    "pooling": "sub",
+    "short_segment_tokens": 1024,
+    "head_group": 8,
+    "row_chunk": 2048,
+    "route_from": "warmup",
+    "refresh_every": 0,
+    "frozen_rows": "all",
+    "warmup_rows": "all",
+    "dense_step_fraction": 0.2,
+    "dense_layers": [
+      0
+    ],
+    "dense_quadrants": []
+  },
+  "seed": 0,
+  "run_order": [
+    "structural_p1_v1_1",
+    "budget_matched_mass"
+  ],
+  "metrics_after_each_arm": true,
+  "regenerate_baselines": false,
+  "deployments": {
+    "smoke2": {
+      "cases": [
+        "image_audio"
+      ],
+      "actor_layers": [
+        24
+      ],
+      "successor_offset": 1,
+      "depends_on_success_of": null,
+      "archive_sha256": "723123763075f001ff23a0cca15c57817b0d31529848785fe595c558fec36732",
+      "recipe_file_sha256": "16cf8c94eb87345d525e673e3933540c47e66be6ae5cccdf3a159aa2fbdd5b8a"
+    },
+    "full3": {
+      "cases": [
+        "image_audio",
+        "dancer_audio"
+      ],
+      "actor_layers": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48
+      ],
+      "successor_offset": 1,
+      "depends_on_success_of": "smoke2",
+      "archive_sha256": "51e8aedb2bea0131daa3bada6a32bc0134984481b9f9e1964309c7fb6d9ab41e",
+      "recipe_file_sha256": "3146d6657b8e28c59c02b9ecd49dda4f1168dd03a69440f84020028feb731abe"
+    }
+  },
+  "withdrawn_before_execution": {
+    "tag": "full2",
+    "actual_actor_layers": [
+      24
+    ],
+    "changed_member_in_full3": "recipe.json",
+    "only_changed_setting": "structural.layers"
+  },
+  "sha256_deployed_files": {
+    "cli.py": "56e007d5aaac1e5532c4e7576120681e745a4e8f18db52eb61c6bd19af2426d1",
+    "run.sbatch": "be7b7131b855cc03576b575bdb6da81b127e16bab8bfd92b0ee1d282f0a0cb0a",
+    "structural_atoms.py": "05b1afb36dc65ba3eee6ea5b9235ef1453b40855438be5c023560b4765a16345",
+    "structural_bank.py": "6ac7039c52933c858f00e36dacfc13a03c8036038960e0ce82457f5290665dbd",
+    "structural_capture.py": "cbdc64fc4957a8675fa858d7e474d6bebad413b66b537fac232fd676a8e29be0",
+    "structural_history.py": "4a294d08ed175a5df5d9f8f1c1a6a385a6a2438a657fb394ee572842cd82a17f",
+    "structural_local.py": "c9a644bae46e58506d0d436f986cdc467de360be35292fa7e92a09c3c02b64c8",
+    "structural_master.py": "eaf2fafaada54271a08d021be6b4d0b640001df2b3e953b58078b0530b421aad",
+    "structural_metrics.py": "75527c75cf687aa18a370bcfdc219c95549a2b50292c4084d6f4561b7a09dd5e",
+    "structural_pricing.py": "4ba1bb631756ab2f3cbee29f731b00d15826d3b72c4ee8bca3a183eb3281f2d5",
+    "structural_probe.py": "826816d9dff8a57d3c19552bd087d045a4e40bd11b44b98ab7e01fc6a18eb82a",
+    "structural_routes.py": "1b714ff40e92396dff468aec66afa6092b27d913ac8afc87da24ee05573e56a1",
+    "structural_runtime.py": "e8776a110180f9590f3f971d6f3cfa450afc1ff36d362c45190aee7f15239ba9",
+    "structural_states.py": "549617925abeadb5168291a3a3947d6523e73a322a0fd1910c2b87911a45caf0"
+  },
+  "timeline": {
+    "model_calls": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "dense_calls": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "record_m5": 5,
+    "paid_capture": 6,
+    "first_possible_change": 7,
+    "last": 28,
+    "probe_if_active": [
+      10,
+      14,
+      18,
+      22,
+      26
+    ],
+    "rebuild_implemented": false,
+    "p2": false
+  },
+  "window_paths": {
+    "p1_with_eligible_edges": [
+      "N0/M0",
+      "N1",
+      "N2",
+      "N3",
+      "N5/init",
+      "N4+N5/columns",
+      "N6",
+      "N7/loop",
+      "N8/verify",
+      "N8/register"
+    ],
+    "p1_empty": [
+      "N0/M0",
+      "N1",
+      "N2",
+      "N3",
+      "N8/register M0"
+    ],
+    "mass": [
+      "N0/M0",
+      "N1",
+      "N2",
+      "N3/matched",
+      "N8/register matched"
+    ],
+    "dispatch": "N9 begins on call 6; N10 follows complete generation",
+    "mass_depends_on_p1": [
+      "N10.contract_sha256",
+      "N9.json",
+      "l<L>-support.pt"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "N0",
+      "entry": "Runtime.post / Capture.solve",
+      "output": "M0.npz, source counts, M0 budget, outside-eligible budget, anchor digest",
+      "assembled": "N0 is completed after the window solve"
+    },
+    {
+      "id": "N1",
+      "entry": "Capture.enter / Registry.attend / Capture.leave",
+      "output": "two paid block states and l<L>-entry.json",
+      "guard": "resident pair, Y0 equals successor hidden"
+    },
+    {
+      "id": "N2",
+      "entry": "_geometry / AtomBatch",
+      "output": "signed atoms, anchors, eligible domain, independent per-query mass ceiling"
+    },
+    {
+      "id": "N3",
+      "entry": "build_local",
+      "output": "integer reference, cost, repair or one priced move per head/query; matched mask for mass"
+    },
+    {
+      "id": "N4",
+      "entry": "_Window.bucket / candidate",
+      "output": "changed heads, native block tail, successor projections, actor gate"
+    },
+    {
+      "id": "N5",
+      "entry": "_Window.init_bank / ReaderBank.delta",
+      "output": "exploration bank, per-group z,t and reference limits",
+      "order": "initialize bank before N4, compute deltas after each surviving N4 candidate"
+    },
+    {
+      "id": "N6",
+      "entry": "structural_master.solve / _integer",
+      "output": "outer LP, cut directions, prices and enumerated discrete choice",
+      "scope": "finite current menus only"
+    },
+    {
+      "id": "N7",
+      "entry": "_Window.price / head_vjp",
+      "output": "proposal, measured reduced cost and admitted new columns",
+      "loop": "N3 -> N4 -> N5 -> N6 if admitted; try reserve price only after no cost addition"
+    },
+    {
+      "id": "N8",
+      "entry": "_Window.verify / Capture.solve / compile_subset",
+      "output": "final pending plan and window JSON",
+      "fallback": "identity if chosen identity; accepted solver, otherwise accepted nonidentity reference, otherwise M0"
+    },
+    {
+      "id": "N9",
+      "entry": "Capture.before / Registry.attend / Registry.finish",
+      "output": "N9.json real sparse layer dispatches, events and routing",
+      "guard": "mass must replay P1 nonbase, tiles, pairs and rollback"
+    },
+    {
+      "id": "N10",
+      "entry": "Runtime.finalize / structural_metrics.run",
+      "output": "N10.json timing first, then two quality comparisons and work reductions"
+    }
+  ],
+  "search": {
+    "reference_quota_fraction_before_floor": 0.25,
+    "hard_cap_fraction_before_floor": 0.5,
+    "min_retained_mass": 0.9,
+    "min_retained_source_fraction": 0.8,
+    "source_share_multipliers": [
+      0.8,
+      1.2
+    ],
+    "actor_groups": 4,
+    "exploration_per_modality": 16,
+    "audit_per_modality": 8,
+    "max_lp_solves_per_cut_loop": 4,
+    "max_new_cuts_per_pass": 32,
+    "max_pricing_rounds": 2,
+    "admit_if_actual_reduced_cost_lt": -1e-09,
+    "max_probes_per_active_layer_per_probe_call": 8
+  },
+  "expected_per_arm": {
+    "real_sparse_calls": 1127,
+    "head_group_invocations": 7889,
+    "fixed_slots": 528,
+    "fixed_layers": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48
+    ],
+    "fixed_calls": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "active_predicate": "fixed and using_nonbase",
+    "full_scope_proof": "recipe and receipt actor layers plus exact completed window set; fixed slot count alone is insufficient"
+  },
+  "measurement": {
+    "primary": "N10.request_wall_ms",
+    "excluded": [
+      "queue",
+      "preflight",
+      "model load",
+      "output serialization",
+      "finalize",
+      "separate quality evaluation"
+    ],
+    "overlap": "plan_wall_ms inside calibration_wall_ms; offload_wall_ms partly overlaps calibration",
+    "work_reference": "repeat own call 6 layer counts over fixed slots",
+    "paired_m5_timing_available": false,
+    "quality_top_level": "historical Dense NPZ",
+    "against_historical_m5": "historical author_m5 NPZ",
+    "metrics": [
+      "video_metrics.psnr",
+      "video_metrics.ssim",
+      "audio_metrics.snr",
+      "audio_metrics.log_mel_l1"
+    ],
+    "sync_review": "manual_pending"
+  }
+}

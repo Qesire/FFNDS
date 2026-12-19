@@ -1,5 +1,7 @@
 # H3 结构化稀疏支持合成 V1.1：完整方法与计算图节点
 
+**版本说明**　本文保留 2026-12-19 的设计约定和当时的实施状态。学校部署的实际控制流、未启用分支和记录差异见 [V1.1 实现与计算图](STRUCTURAL_RUNTIME_V1_1.md) 及[运行清单](../../research/h3_author_compare/STRUCTURAL_V1_RUNTIME.json)。
+
 **详细实施手册（V1.1）**　[STRUCTURAL_IMPLEMENTATION_V1.md](STRUCTURAL_IMPLEMENTATION_V1.md) · [关键节点记录契约](../../research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json)。补全质量上界/拒绝分因、原始对偶与µ尺度、实际删改行探针、M0/active双CSR及固定528槽核计时。接口、单位与时间线细节以实施手册为准；以下数学方法及初始参数保留。
 
 2026-12-19 · 当前实施契约（V1.1）。[风险审查与修订依据](STRUCTURAL_V1_AUDIT.md)。继承 [数学发现](STRUCTURAL_METHODS.md) 与 [原研究总纲](RESEARCH_THESIS.md)。先完成一个能执行全部去噪、解码并保存音画的真实方法，直接报告质量、稀疏率与净延迟，再依据同一次运行的中间记录定位问题。节点检查是实现验收与诊断接口，不是逐项开展的前置科研实验。

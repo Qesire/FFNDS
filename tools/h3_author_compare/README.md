@@ -1,12 +1,8 @@
 # H3：先与原作者做配对比较
 
-**V1.1 详细实现入口：** [计算图与实施手册](STRUCTURAL_IMPLEMENTATION_V1.md) · [节点记录契约](../../research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json)。质量上界与截断分因、原始/余量对偶尺度、实际删除行探针、双CSR回退及活动核/整轨计时按此执行，仍先实现并完成完整生成。
+**当前研究部署**　[Structural-P1 V1.1 实现与计算图](STRUCTURAL_RUNTIME_V1_1.md) · [部署清单与源码指纹](../../research/h3_author_compare/STRUCTURAL_V1_RUNTIME.json)。调用 6 在真实 M5 前向中校准，调用 7 起逐层切换，漂移失败当次回退。P1 先生成，mass 使用自身状态匹配预算和回退日程。学校适配器及私有输入留在实验环境。核对时尚未产出本轮结果。
 
-**V1.1 启动修订：** [风险审查](STRUCTURAL_V1_AUDIT.md) · [完整方法](STRUCTURAL_PIPELINE_V1.md)。参考剂量1/4、可编辑上限1/2；原子按 CSR 分块，显式 LP 对偶与零价格定价，带预算的漂移恢复/刷新；仍先实现和运行完整生成，再依据 N0–N10 定位。
-
-**当前完整方法实施契约（2026-12-19）**　[STRUCTURAL_PIPELINE_V1.md](STRUCTURAL_PIPELINE_V1.md)。先实现并运行 P1 全链路：step6 真实捕获 → 有向支持生成 → 跨层主问题与对偶定价 → 原生 CSR → step7–28 真实生成。节点 N0–N10 在同一次执行中记录；先得到质量/稀疏率/净延迟，再按记录定位问题。
-
-**当前研究路线（2026-12-19）：** [数学发现与稀疏支持构造](STRUCTURAL_METHODS.md)。P1 以自然保护查询不变量为基础，直接从合法连接变量构造不同预算和响应方向的真实有限状态，联合求解功能约束下的最小执行成本；P2 保留为第二研究方向，按同批量实际成本启用。下一任务为当前层向量原子约束求解及跨层联合成本前沿。以下为历史实验记录与冻结执行协议。
+[设计流程](STRUCTURAL_PIPELINE_V1.md) · [实施手册](STRUCTURAL_IMPLEMENTATION_V1.md) · [风险核查](STRUCTURAL_V1_AUDIT.md) · [节点契约](../../research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json) · [数学依据](STRUCTURAL_METHODS.md)。原设计与历史实测按各自版本保留。
 
 **离线诊断记录**　[第二次读回与删块选择](DELAY.md) · [八窗条件恢复与自由演化](../../evidence/H3_DELAY.md) · [汇总](../../research/h3_author_compare/DELAY_RESULTS.json)。用相同后缀标签核对第二次读回能否弥补第一次读回的误判，仅作离线诊断。
 

@@ -1,12 +1,8 @@
 # FFNDS · 四步视频生成中的跨步计算复用
 
-**H3 V1.1 详细实施：** [计算图、接口与关键节点](tools/h3_author_compare/STRUCTURAL_IMPLEMENTATION_V1.md) · [记录契约](research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json)。保持完整方法优先，实际运行后定位。
+**H3 Structural-P1 V1.1**　[实际实现与六张计算图](tools/h3_author_compare/STRUCTURAL_RUNTIME_V1_1.md) · [部署清单和源码指纹](research/h3_author_compare/STRUCTURAL_V1_RUNTIME.json)。单卡研究部署只生成 P1 与同预算 mass，复用对应的历史 M5、Dense。2026-12-20 核对时处于排队阶段，尚无本轮成片质量或端到端加速结论。生产默认不变。
 
-**H3 V1.1 启动修订：** [完整流程](tools/h3_author_compare/STRUCTURAL_PIPELINE_V1.md) · [风险核查](tools/h3_author_compare/STRUCTURAL_V1_AUDIT.md)。扩大支持构造范围，固定流式内存、定价和时效性合同；生产默认未变。
-
-**独立 H3 当前完整方法：** [结构化稀疏支持合成 V1：完整方法与计算图节点](tools/h3_author_compare/STRUCTURAL_PIPELINE_V1.md) · [方法快照](research/h3_author_compare/STRUCTURAL_V1_SPEC.json)。先实现有向支持生成、跨层对偶定价与实际CSR的完整生成链路，再按运行记录定位质量与成本。生产默认不变。
-
-**独立 H3 当前方法探索：** [数学发现与稀疏支持构造](tools/h3_author_compare/STRUCTURAL_METHODS.md)。主线为保护查询不变量驱动的跨层有限动作求解（P1），先构造真实可执行的多预算支持，再比较联合与独立成本前沿；有限动作 RMS/FFN 投影摊销（P2）保留为第二研究方向。下列 H3 记录为历史实测与机制诊断，生产默认不变。
+[设计流程](tools/h3_author_compare/STRUCTURAL_PIPELINE_V1.md) · [实施手册](tools/h3_author_compare/STRUCTURAL_IMPLEMENTATION_V1.md) · [风险核查](tools/h3_author_compare/STRUCTURAL_V1_AUDIT.md) · [设计快照](research/h3_author_compare/STRUCTURAL_V1_SPEC.json) · [节点契约](research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json) · [数学依据](tools/h3_author_compare/STRUCTURAL_METHODS.md)。下列 H3 结果来自此前实验。
 
 [H3 第二次读回与删块选择](evidence/H3_DELAY.md)　固定八窗 16 个等预算候选，恢复查询与自由多算一层都只在一窗改选。较第一次读回，终端音频误差合计下降 2.72%，视频下降 0.19%。完整受控重算每窗额外耗时中位数为 3.02 秒。仅作离线诊断。[计算图](tools/h3_author_compare/DELAY.md) · [汇总](research/h3_author_compare/DELAY_RESULTS.json)
 

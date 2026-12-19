@@ -1,5 +1,7 @@
 # 两次四步成片实验的证据
 
+[H3 Structural-P1 V1.1 部署记录](../tools/h3_author_compare/STRUCTURAL_RUNTIME_V1_1.md)与[程序指纹](../research/h3_author_compare/STRUCTURAL_V1_RUNTIME.json)记录了程序包和生效配置。2026-12-20 核对时尚未运行完新的请求。历史 M5、Dense 只提供已有参照。本轮质量须看两臂评测回填后的 N10，历史 M5 缺同卡分槽计时。
+
 独立 H3 的当前数学发现、实验边界与后续支持构造路线见 [STRUCTURAL_METHODS.md](../tools/h3_author_compare/STRUCTURAL_METHODS.md)。以下记录保留原实验口径。
 
 [H3 第二次读回实验](H3_DELAY.md)在同一批候选上比较恢复查询和自由演化，报告终端音画误差、可选动作和额外计算时间。

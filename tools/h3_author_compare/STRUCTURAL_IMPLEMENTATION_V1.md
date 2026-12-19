@@ -1,5 +1,7 @@
 # Structural-P1 V1.1 实现手册：计算图、数据契约与端到端运行
 
+**版本说明**　本文保留 2026-12-19 的设计约定和当时的实施状态。学校部署的实际控制流、未启用分支和记录差异见 [V1.1 实现与计算图](STRUCTURAL_RUNTIME_V1_1.md) 及[运行清单](../../research/h3_author_compare/STRUCTURAL_V1_RUNTIME.json)。
+
 2026-12-19。上位方法：[STRUCTURAL_PIPELINE_V1.md](STRUCTURAL_PIPELINE_V1.md)，[参数快照](../../research/h3_author_compare/STRUCTURAL_V1_SPEC.json)，[数学工具](STRUCTURAL_METHODS.md)。本手册细化 V1.1 的执行语义；保持参考剂量1/4、搜索上限1/2、24个层对、4组、2轮定价、原生 CSR、P2 暂停的选择。关于接口、成本、计数和时间线的歧义以本文为准。新增模块尚待实现；已有源码绑定与历史实验不代表新方法已运行。
 
 ## 0. 四项补充审查结论
