@@ -1,6 +1,8 @@
 # H3：先与原作者做配对比较
 
-**当前入口**　[保护查询的计算链与复现](CHAIN.md) · [八窗结果](../../evidence/H3_CHAIN.md) · [公开汇总](../../research/h3_author_compare/CHAIN_RESULTS.json)。当前写入、完整动作行、后继读回和真实后缀分别评分。新 CSR 构造只在离线对照中启用。
+**当前入口**　[第二次读回与删块选择](DELAY.md) · [八窗条件恢复与自由演化](../../evidence/H3_DELAY.md) · [汇总](../../research/h3_author_compare/DELAY_RESULTS.json)。用相同后缀标签核对第二次读回能否弥补第一次读回的误判，仅作离线诊断。
+
+**前轮记录**　[保护查询的计算链与复现](CHAIN.md) · [八窗结果](../../evidence/H3_CHAIN.md) · [公开汇总](../../research/h3_author_compare/CHAIN_RESULTS.json)。当前写入、完整动作行、后继读回和真实后缀分别评分。新 CSR 构造只在离线对照中启用。
 
 **前轮记录**　[终端响应与冻结 M5 实验](TERMINAL.md)和[六窗证据](../../evidence/H3_TERMINAL.md)。读者核降低了相对两种模型对照的向量预测误差，但首选动作没有稳定优势。单层节省未抵消构造开销。P1 保留原 CSR，P2 暂停，默认路由不变。
 

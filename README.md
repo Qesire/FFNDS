@@ -1,5 +1,7 @@
 # FFNDS · 四步视频生成中的跨步计算复用
 
+[H3 第二次读回与删块选择](evidence/H3_DELAY.md)　固定八窗 16 个等预算候选，恢复查询与自由多算一层都只在一窗改选。较第一次读回，终端音频误差合计下降 2.72%，视频下降 0.19%。完整受控重算每窗额外耗时中位数为 3.02 秒。仅作离线诊断。[计算图](tools/h3_author_compare/DELAY.md) · [汇总](research/h3_author_compare/DELAY_RESULTS.json)
+
 [H3 保护查询与路径干预](evidence/H3_CHAIN.md)　八窗同删量下，联合读回较 mass 的音画等权损失合计下降 11.51%，与独立组相加选到相同动作。单独改变非目标行仍可影响终端视频。给定基础掩码和 Q/K，单排序计划从 CPU 物化改为设备侧构造后，中位耗时从 81.88 ms 降至 21.50 ms。仅测单层，默认生成不变。[方法](tools/h3_author_compare/CHAIN.md) · [分组数据](research/h3_author_compare/CHAIN_RESULTS.json)
 
 [H3 六窗终端响应实验](evidence/H3_TERMINAL.md)　冻结 M5 后缀下，向量读者核的等预算修复首选在 0/6 窗同时改善音画。相同删量下，较 mass 的等权损失合计下降 1.84%，视频损失增加 12.38%。下一层全位置对照的两项损失分别下降 12.62% 和 8.68%。假定复用 22 次仍未收回菜单构造成本。保留原路由。见[方法](tools/h3_author_compare/TERMINAL.md)和[分组数值](research/h3_author_compare/TERMINAL_RESULTS.json)。
