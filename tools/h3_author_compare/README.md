@@ -1,6 +1,8 @@
 # H3：先与原作者做配对比较
 
-**当前入口**　[第二次读回与删块选择](DELAY.md) · [八窗条件恢复与自由演化](../../evidence/H3_DELAY.md) · [汇总](../../research/h3_author_compare/DELAY_RESULTS.json)。用相同后缀标签核对第二次读回能否弥补第一次读回的误判，仅作离线诊断。
+**当前研究路线（2026-12-19）：** [数学发现与稀疏支持构造](STRUCTURAL_METHODS.md)。P1 以自然保护查询不变量为基础，直接从合法连接变量构造不同预算和响应方向的真实有限状态，联合求解功能约束下的最小执行成本；P2 保留为第二研究方向，按同批量实际成本启用。下一任务为当前层向量原子约束求解及跨层联合成本前沿。以下为历史实验记录与冻结执行协议。
+
+**离线诊断记录**　[第二次读回与删块选择](DELAY.md) · [八窗条件恢复与自由演化](../../evidence/H3_DELAY.md) · [汇总](../../research/h3_author_compare/DELAY_RESULTS.json)。用相同后缀标签核对第二次读回能否弥补第一次读回的误判，仅作离线诊断。
 
 **前轮记录**　[保护查询的计算链与复现](CHAIN.md) · [八窗结果](../../evidence/H3_CHAIN.md) · [公开汇总](../../research/h3_author_compare/CHAIN_RESULTS.json)。当前写入、完整动作行、后继读回和真实后缀分别评分。新 CSR 构造只在离线对照中启用。
 
@@ -12,7 +14,7 @@
 
 **真实 H3 实验进展（2026-12-18）**　[保护查询联合求解](PROTECTED_JOINT.md)通过[独立配置](../../configs/h3_author_compare/protected_joint_triton.json)启用。两次完整生成和四份部署重放的[实验摘要](../../evidence/H3_PROTECTED_JOINT.md)区分了表内搜索、实际部署和成片表现。共享投影暂时只做数值和成本对照。
 
-**当前研究总纲（2026-12-18）：** [RESEARCH_THESIS.md](RESEARCH_THESIS.md)。主线为保护查询不变量驱动的跨层有限动作求解（P1），RMS/FFN 投影摊销为第二优先级（P2）；条件更新跳过与其他工程优化作为后续应用。先在共同真实窗口、同菜单和同预算下验证联合求解相对现有坐标搜索的增量，再比较构表成本并推进净删块。下文保留原版本的执行与实验协议。
+**原始研究总纲（2026-12-18）：** [RESEARCH_THESIS.md](RESEARCH_THESIS.md)。主线为保护查询不变量驱动的跨层有限动作求解（P1），RMS/FFN 投影摊销为第二优先级（P2）；条件更新跳过与其他工程优化作为后续应用。先在共同真实窗口、同菜单和同预算下验证联合求解相对现有坐标搜索的增量，再比较构表成本并推进净删块。下文保留原版本的执行与实验协议。
 
 **完整功能路由执行入口（2026-12-17）：** [FULL_FUNCTIONAL.md](FULL_FUNCTIONAL.md)。新增全方法配置、Z/U 候选组合、实际低维尾部求值、模态竞争、区间筛选、等预算跨步刷新及可选 gather/FlexAttention/Triton。原精确配置继续作为独立参照。本轮新鲜 CPU、Triton interpreter 与 SM80 编译记录见 [KERNEL_VALIDATION.json](../../research/h3_author_compare/KERNEL_VALIDATION.json)；历史 52 项检查单独保留。
 
