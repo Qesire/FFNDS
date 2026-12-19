@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "structural-p1-v1",
+  "version": "structural-p1-v1.1",
   "status": "method_design_not_executable_config",
   "reference_commit": "a454b2da2fae1baea5782fd007c39b632d316a11",
   "method_doc": "tools/h3_author_compare/STRUCTURAL_PIPELINE_V1.md",
@@ -34,8 +34,21 @@
     "first_new_mask_call": 7,
     "last_call": 28,
     "nominal_reuses": 22,
-    "refresh": "observe_only",
-    "legacy_functional": "disabled"
+    "refresh": "guarded_epoch; original M5 fixed; rollback before attention; at most one profitable rebuild per layer",
+    "legacy_functional": "disabled",
+    "drift_probe_calls": [
+      10,
+      14,
+      18,
+      22,
+      26
+    ],
+    "probe_query_heads_per_active_layer": 8,
+    "probe_head_relative_limit_multiplier": 1.25,
+    "refresh_max_per_layer": 1,
+    "refresh_min_remaining_calls": 8,
+    "refresh_profit_condition": "estimated actual remaining savings > rebuild + verification + compilation + remaining probes; absent reliable paired time, restore M5 without rebuild",
+    "matched_mass_schedule": "replay P1 actual per-layer activation/rollback/refresh and keylength quotas, own states, record own probe risk; not standalone online policy"
   },
   "windows": {
     "smoke_actor_layers": [
@@ -79,9 +92,9 @@
     "domain": "retained M5 support only"
   },
   "local": {
-    "reference_dose_denominator": 16,
-    "max_dose_denominator": 8,
-    "atom_shortlist": 64,
+    "reference_dose_denominator": 4,
+    "max_dose_denominator": 2,
+    "atom_shortlist": null,
     "include_all_reference_deletions": true,
     "total_mass_floor": 0.9,
     "per_source_mass_floor": 0.8,
@@ -93,12 +106,19 @@
     "response_floor_relative": 0.001,
     "response_floor_absolute": 1e-8,
     "pair_pool": 8,
-    "solver": "batched directional integer greedy/pair/exchange under shared-query constraints"
+    "solver": "batched directional integer greedy/pair/exchange under shared-query constraints",
+    "atom_pool_initial": "min(E,max(128,2*floor(E/4)+32)); include reference, expand in deterministic batches",
+    "atom_working_set_mib_per_head_tile": 32,
+    "query_tile_max_tokens": 64,
+    "key_chunk_max_tokens": 512,
+    "statistics": "two-pass FP32 streaming on M5 CSR; own consistent denominator and center; reuse validated LSE only",
+    "dense_probability_materialization": false,
+    "validate_positive_denominator_before_division": true
   },
   "cross_layer": {
     "exploration_readers_per_role": 16,
     "audit_readers_per_role": 8,
-    "next_den_floor": "min(0.1,D_s(reference)) > 0",
+    "next_den_floor": 0.1,
     "initial_group_states": [
       "identity",
       "mass_reference",
@@ -112,7 +132,26 @@
     "max_cuts_per_round": 32,
     "objective": "min tiles; effective pairs secondary",
     "pricing": "local K/V price VJP -> new legal mask -> actual column",
-    "incumbent": "actual feasible state; no global claim for heuristic pricing"
+    "incumbent": "actual feasible state; no global claim for heuristic pricing",
+    "reference_incumbent": "only if actual constraints pass; identity always feasible",
+    "lp_required": true,
+    "lp_solver": "SciPy HiGHS or equivalent with duals; integer enumeration oracle only",
+    "pricing_zero_signal": [
+      "cost_only_local_construct",
+      "reserve_master_min_rho_at_cost_le_incumbent",
+      "finite_action_fallback_or_stop"
+    ],
+    "reserve_master": "min rho; ||sum t_s|| <= epsilon_s*(D_s+rho); D_s>=.1; C<=C_inc; one-hot continuous, same cuts; cost upper-bound price replaces unit c coefficient",
+    "pricing_trace": [
+      "lp_status",
+      "actual_solved_cuts",
+      "dual_norms_lambda_nu_eta_b",
+      "onehot_prices",
+      "reduced_cost",
+      "pricing_mode",
+      "new_real_columns",
+      "actual_incumbent_gain"
+    ]
   },
   "p2": {
     "enabled": false,
@@ -136,8 +175,8 @@
     "seed": 0,
     "arms": [
       "author_m5",
-      "structural_p1_v1",
-      "row_head_keylength_budget_matched_mass"
+      "structural_p1_v1_1",
+      "row_head_keylength_budget_and_epoch_matched_mass"
     ],
     "smoke": "complete request with one window",
     "full": "complete requests with all 24 windows",
@@ -160,7 +199,8 @@
       "video PSNR/SSIM",
       "audio SNR/logmel",
       "AV sync/human review"
-    ]
+    ],
+    "dose_design": "reference 1/4 and maximum 1/2 editable edges; desired diagnostic range 10-25% active-layer M5 effective-pair reduction, not forced or a gate; record achieved dose; optional matched guard-only high-dose mass after full result if under-dosed"
   },
   "trace_nodes": [
     "N0_layout",
@@ -175,5 +215,7 @@
     "N9_denoise",
     "N10_media"
   ],
-  "production_changed": false
+  "production_changed": false,
+  "audit_doc": "tools/h3_author_compare/STRUCTURAL_V1_AUDIT.md",
+  "previous_design_commit": "4c7bbb0e2f3cc155941ea884c2054909c5e939f4"
 }
