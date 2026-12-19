@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "version": "structural-p1-v1",
+  "status": "method_design_not_executable_config",
+  "reference_commit": "a454b2da2fae1baea5782fd007c39b632d316a11",
+  "method_doc": "tools/h3_author_compare/STRUCTURAL_PIPELINE_V1.md",
+  "model": "MiniMax-H3 Ref2VA",
+  "baseline": {
+    "route": "paper M5",
+    "upstream_commit": "5c9e21f403f8d9a444028fda4137fc06bbee358b",
+    "diffusers_commit": "f53d552036a0d1bd5570782a39cd40cfabf112bc",
+    "top_p": 0.9,
+    "short_segment_tokens": 1024,
+    "head_group": 8,
+    "row_chunk": 2048,
+    "backend": "original-order CSR Triton BF16",
+    "dense_layers": [
+      0
+    ]
+  },
+  "timeline": {
+    "sigma_points": 30,
+    "model_calls": 29,
+    "dense_call_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "record_m5_call": 5,
+    "base_capture_call": 6,
+    "first_new_mask_call": 7,
+    "last_call": 28,
+    "nominal_reuses": 22,
+    "refresh": "observe_only",
+    "legacy_functional": "disabled"
+  },
+  "windows": {
+    "smoke_actor_layers": [
+      24
+    ],
+    "full_actor_layers": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48
+    ],
+    "successor_offset": 1,
+    "actor_groups": 4,
+    "grouping": "disjoint editable condition query blocks, source/original-order round robin; all heads",
+    "hard_guards": [
+      "original protected rows and columns",
+      "target query rows",
+      "diagonal",
+      "one fixed anchor for every originally visible source"
+    ],
+    "domain": "retained M5 support only"
+  },
+  "local": {
+    "reference_dose_denominator": 16,
+    "max_dose_denominator": 8,
+    "atom_shortlist": 64,
+    "include_all_reference_deletions": true,
+    "total_mass_floor": 0.9,
+    "per_source_mass_floor": 0.8,
+    "source_share_ratio_band": [
+      0.8,
+      1.2
+    ],
+    "relative_response_multiplier": 1.25,
+    "response_floor_relative": 0.001,
+    "response_floor_absolute": 1e-8,
+    "pair_pool": 8,
+    "solver": "batched directional integer greedy/pair/exchange under shared-query constraints"
+  },
+  "cross_layer": {
+    "exploration_readers_per_role": 16,
+    "audit_readers_per_role": 8,
+    "next_den_floor": "min(0.1,D_s(reference)) > 0",
+    "initial_group_states": [
+      "identity",
+      "mass_reference",
+      "signed_cost_construct",
+      "same_cost_vector_repair"
+    ],
+    "pricing_rounds": 2,
+    "new_columns_per_group_per_round": 1,
+    "lp_cut_rounds": 4,
+    "integer_cut_rounds": 4,
+    "max_cuts_per_round": 32,
+    "objective": "min tiles; effective pairs secondary",
+    "pricing": "local K/V price VJP -> new legal mask -> actual column",
+    "incumbent": "actual feasible state; no global claim for heuristic pricing"
+  },
+  "p2": {
+    "enabled": false,
+    "revisit_if": "N4 actual bottleneck, same-batch native comparison with bounded decision regret"
+  },
+  "native_verify": {
+    "max_replay_arms_per_window": 2,
+    "reference": "guarded mass reference",
+    "roles": [
+      "audio",
+      "video"
+    ],
+    "audit_used_for_selection": false,
+    "record_fallback_source": true
+  },
+  "first_test": {
+    "external_cases": [
+      "image_audio",
+      "dancer_audio"
+    ],
+    "seed": 0,
+    "arms": [
+      "author_m5",
+      "structural_p1_v1",
+      "row_head_keylength_budget_matched_mass"
+    ],
+    "smoke": "complete request with one window",
+    "full": "complete requests with all 24 windows",
+    "dense": "same-contract reference if available or rerun",
+    "private_snapshot_windows": [
+      [
+        6,
+        24
+      ],
+      [
+        6,
+        36
+      ]
+    ],
+    "metrics": [
+      "actual tiles/pairs",
+      "complete request and denoiser time including calibration",
+      "node time",
+      "peak VRAM",
+      "video PSNR/SSIM",
+      "audio SNR/logmel",
+      "AV sync/human review"
+    ]
+  },
+  "trace_nodes": [
+    "N0_layout",
+    "N1_paid_forward",
+    "N2_atoms",
+    "N3_support",
+    "N4_actor_state",
+    "N5_reader_bank",
+    "N6_master",
+    "N7_pricing",
+    "N8_native_compile",
+    "N9_denoise",
+    "N10_media"
+  ],
+  "production_changed": false
+}
