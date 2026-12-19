@@ -1,5 +1,7 @@
 # H3 作者方法优先对照：执行与验收
 
+**V1.1 详细实现入口：** [计算图与实施手册](STRUCTURAL_IMPLEMENTATION_V1.md) · [节点记录契约](../../research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json)。质量上界与截断分因、原始/余量对偶尺度、实际删除行探针、双CSR回退及活动核/整轨计时按此执行，仍先实现并完成完整生成。
+
 **V1.1 启动修订：** [风险审查](STRUCTURAL_V1_AUDIT.md) · [完整方法](STRUCTURAL_PIPELINE_V1.md)。参考剂量1/4、可编辑上限1/2；原子按 CSR 分块，显式 LP 对偶与零价格定价，带预算的漂移恢复/刷新；仍先实现和运行完整生成，再依据 N0–N10 定位。
 
 **当前实验入口：** [完整方法 V1 §7](STRUCTURAL_PIPELINE_V1.md#7-先运行完整方法再根据记录展开实验)。先接通真实完整请求，再执行 full 配方的24个不重叠层对；报告真实质量、稀疏率、净延迟及 N0–N10。原实验流程仅作为基线复现和事后诊断依据。

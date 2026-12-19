@@ -1,5 +1,7 @@
 # FFNDS · 四步视频生成中的跨步计算复用
 
+**H3 V1.1 详细实施：** [计算图、接口与关键节点](tools/h3_author_compare/STRUCTURAL_IMPLEMENTATION_V1.md) · [记录契约](research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json)。保持完整方法优先，实际运行后定位。
+
 **H3 V1.1 启动修订：** [完整流程](tools/h3_author_compare/STRUCTURAL_PIPELINE_V1.md) · [风险核查](tools/h3_author_compare/STRUCTURAL_V1_AUDIT.md)。扩大支持构造范围，固定流式内存、定价和时效性合同；生产默认未变。
 
 **独立 H3 当前完整方法：** [结构化稀疏支持合成 V1：完整方法与计算图节点](tools/h3_author_compare/STRUCTURAL_PIPELINE_V1.md) · [方法快照](research/h3_author_compare/STRUCTURAL_V1_SPEC.json)。先实现有向支持生成、跨层对偶定价与实际CSR的完整生成链路，再按运行记录定位质量与成本。生产默认不变。

@@ -1,5 +1,7 @@
 # H3：先与原作者做配对比较
 
+**V1.1 详细实现入口：** [计算图与实施手册](STRUCTURAL_IMPLEMENTATION_V1.md) · [节点记录契约](../../research/h3_author_compare/STRUCTURAL_V1_TRACE_CONTRACT.json)。质量上界与截断分因、原始/余量对偶尺度、实际删除行探针、双CSR回退及活动核/整轨计时按此执行，仍先实现并完成完整生成。
+
 **V1.1 启动修订：** [风险审查](STRUCTURAL_V1_AUDIT.md) · [完整方法](STRUCTURAL_PIPELINE_V1.md)。参考剂量1/4、可编辑上限1/2；原子按 CSR 分块，显式 LP 对偶与零价格定价，带预算的漂移恢复/刷新；仍先实现和运行完整生成，再依据 N0–N10 定位。
 
 **当前完整方法实施契约（2026-12-19）**　[STRUCTURAL_PIPELINE_V1.md](STRUCTURAL_PIPELINE_V1.md)。先实现并运行 P1 全链路：step6 真实捕获 → 有向支持生成 → 跨层主问题与对偶定价 → 原生 CSR → step7–28 真实生成。节点 N0–N10 在同一次执行中记录；先得到质量/稀疏率/净延迟，再按记录定位问题。
