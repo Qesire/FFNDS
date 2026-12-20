@@ -1,5 +1,7 @@
 # H3 执行机制复盘：从原信号、原 token 到联合注意力与声画输出
 
+> 更新：[Ref2VA证据支路](12_H3_REF2VA_STRUCTURE_EVIDENCE.md)按本篇12节点连接真实行为与成本；本篇原FL2VA及合成范围保持。
+
 更新：2026-12-14（北京时间）。本篇收束 [02B](02B_H3_INPUT_AND_LOOP.md)、[05B](05B_H3_SINGLE_STREAM.md)、[05C](05C_H3_SPARSE_ROPE_TRANSFER.md)、[05D](05D_H3_FUNCTIONAL_SPARSE_METHOD.md)、[05E](05E_H3_NATIVE_BORDER_COMPLETION.md)、[05F](05F_H3_NATIVE_GEOMETRY_AND_LAYOUT.md) 和 [06B](06B_H3_FFN.md)，作为本轮 H3 机制与候选方法的总入口。文档整理基线为 FFNDS 6a88fd1ea1be580c94306fe471def03a174e086c。
 
 **H3 的每一行先有来源、角色和原位置，再进入共享主干。共享 QKV 和 FFN 不会抹去这些身份；一次联合 softmax 则让所有可见来源共同竞争权重。** 稀疏方法在哪个边界改变了什么，必须沿这条执行链定位。原始 token、用于分析的几何块、GPU 执行 tile 和被保留的注意力边是四个不同对象。

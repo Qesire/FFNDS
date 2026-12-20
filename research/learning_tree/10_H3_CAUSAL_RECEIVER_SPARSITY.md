@@ -1,5 +1,7 @@
 # 第十讲：从 H3 的因果执行顺序导出跨模态稀疏方法
 
+> 定位修订：[真实后缀与适用范围](12_H3_REF2VA_STRUCTURE_EVIDENCE.md)。保留本讲数学与合成工具；后续真实Ref2VA条件actor/保护目标是不同作用域，旧在线候选未建立可推广净收益，本讲的前视/训练构造也尚未获真实生成验证。当前不作为默认方法。
+
 日期：2026-12-15。接续 [08A 的因果与生命周期](08A_H3_CAUSAL_LIFECYCLE.md)、[05F 的原坐标与重排](05F_H3_NATIVE_GEOMETRY_AND_LAYOUT.md)及 [09 的恢复构造](09_CONSTRUCTIVE_PHASE_RECOVERY.md)。本讲优先级高于继续增加通用摘要形式。
 
 ## 0. 本轮得到的具体结果

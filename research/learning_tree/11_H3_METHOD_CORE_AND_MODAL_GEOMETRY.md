@@ -1,5 +1,7 @@
 # 第十一讲：收束接收者方法，并重新判断模态分块
 
+> 定位修订：[第十二讲](12_H3_REF2VA_STRUCTURE_EVIDENCE.md)。保留几何反例与固定query有限响应；接收者前视是分析工具和历史候选，单跳精确性不构成完整生成保真或净加速证据。
+
 日期：2026-12-15。接续 [第十讲](10_H3_CAUSAL_RECEIVER_SPARSITY.md)与[训练目标](10A_RECEIVER_ENERGY_AND_BLOCK_TRAINING.md)。本讲区分数学推导、原实现事实、文献证据与尚待验证的 H3 效果。
 
 ## 1. 本轮的两个结论

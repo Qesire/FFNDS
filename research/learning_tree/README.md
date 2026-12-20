@@ -1,5 +1,7 @@
 # Wan 机制学习与开放研究树
 
+> 2026-12-20：新增[第十二讲：Ref2VA结构与真实行为拆解](12_H3_REF2VA_STRUCTURE_EVIDENCE.md)，补全多参考输入、角色/时钟、值与写回、层/步动力学、真实后缀与成本。旧保护查询方法为机制工具和历史实验，当前不预设新稀疏算法。私有协作资料留在授权研究笔记。
+
 更新：[第十一讲：方法核心与模态几何](11_H3_METHOD_CORE_AND_MODAL_GEOMETRY.md)完成逐机制查重，明确加权能量、随机教师、log-gate 梯度与缺块补算的已有先例。保留的研究命题是：受保护行提前提供真实 next-Q，当前 query 的局部精算穿过原 FFN，按需提供下一次读取的教师来源。几何分析区分物理布局、共同选边、来源池化与角色保护；相同预算下纯模态和混模态分区均可胜出。新增 [可复算反例与相位见证](assets/receiver_lookahead/mixed_geometry_oracle.py)，尚无真实 H3 媒体或 GPU 性能结论。
 
 更新：第十讲从 H3 原计算图导出 [真实接收者前视与稀疏方法](10_H3_CAUSAL_RECEIVER_SPARSITY.md)、[正权能量与细粒度块训练](10A_RECEIVER_ENERGY_AND_BLOCK_TRAINING.md)，并以 [针对性查新](10B_RECEIVER_METHOD_LITERATURE_BOUNDARY.md)划定机制边界。已独立复算双层增量恢复与穿过完整FFN的块门梯度；真实H3训练、成片与GPU收益仍待测量。
